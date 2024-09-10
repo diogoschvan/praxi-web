@@ -1,28 +1,39 @@
 import '../styles/globals.css'
+import '@/styles/utilities.css'
+
 import Navbar from '@/layout/Navbar'
 import Sidebar from '@/layout/Sidebar'
 
-import type { AppProps } from 'next/app'
-import React, { useEffect, useState } from 'react'
-import { useRouter } from 'next/router'
+import { AppProps } from 'next/app'
+import { useState, useEffect } from 'react'
+import useWindowSize from '@/hooks/UseWindowSize'
 
 export default function MyApp({ Component, pageProps }: AppProps) {
-    const router = useRouter()
+    const [isSidebarFull, setIsSidebarFull] = useState(false)
+    const [isSidebarVisible, setIsSidebarVisible] = useState(true)
+    const size = useWindowSize()
+ 
+    const toggleSidebar = () => {
+        setIsSidebarFull(!isSidebarFull)
+    }
+
+    useEffect(() => {
+        if (size.width && size.width < 768) {
+            setIsSidebarVisible(false)
+        } else {
+            setIsSidebarVisible(true)
+        }
+    }, [size.width])
+
     return (
         <>
-            {router.pathname === '/login' ? (
-                <Component {...pageProps} />
-            ) : (
-                <div>
-                    <Navbar />
-                    <div style={{ display: 'flex' }}>
-                        <Sidebar />
-                        <div style={{ overflowY: 'auto', maxHeight: '100vh', flexGrow: 1 }}>
-                            <Component {...pageProps} />
-                        </div>
-                    </div>
+            <Navbar toggleSidebar={toggleSidebar} />
+            <div style={{ display: 'flex' }}>
+                {isSidebarVisible && <Sidebar isSidebarFull={isSidebarFull} />}
+                <div style={{ overflowY: 'auto', maxHeight: '100vh', flexGrow: 1 }}>
+                    <Component {...pageProps} />
                 </div>
-            )}
+            </div>
         </>
     )
 }

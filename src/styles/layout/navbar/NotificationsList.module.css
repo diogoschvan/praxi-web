@@ -1,0 +1,95 @@
+/* Overlay para escurecer o fundo */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5); /* Escurece o fundo */
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+    z-index: 999; /* Coloca o overlay atrás da lista de notificações */
+}
+
+.overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* Lista de Notificações */
+.notificationsListContainer {
+    top: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 400px;
+    max-width: 100vw;
+    height: 100vh;
+    box-shadow: 14px 14px 35px #d9d9d9;
+    background-color: var(--default-theme-background);
+    position: absolute;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+    z-index: 1000; /* Coloca a lista de notificações acima do overlay */
+}
+
+.notificationsListContainer.hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.separator {
+    width: 100%;
+    height: 1px;
+    background-color: #e2e5ea;
+}
+
+.containerNotificationsHeader {
+    height: 69px;
+    width: 368px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 10px;
+}
+
+.containerNotificationsOptions {
+    height: 28px;
+    width: 368px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.containerOptions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    background-color: #f0f1f3;
+    border-radius: 16px;
+    padding-inline: 10px;
+}
+
+.active {
+    background-color: #8b47ff;
+    color: #fff;
+}
+
+.ChateIcon {
+    height: 40px;
+    width: 40px;
+    stroke: #8b47ff;
+}
+
+/* Media Queries */
+@media (max-width: 768px) {
+    .notificationsListContainer {
+        width: 100%;
+    }
+}
