@@ -1,0 +1,55 @@
+.navbar {
+    background-color: var(--default-theme-background);
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 0.3s linear;
+    border-bottom: #e2e5ea 1px solid;
+    position: relative;
+}
+
+.containerHelpCenter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 168px;
+    height: 42px;
+    border-radius: 8px;
+}
+
+.profile {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    margin-right: 10px;
+    border: #aba8ff 2px solid;
+}
+
+.profile img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+
+/* Media Queries */
+@media (max-width: 768px) {
+    .navbar .searchIcon,
+    .navbar .helpIcon,
+    .navbar div[title='Central de ajuda'],
+    .navbar .notificationIcon {
+        visibility: hidden;
+    }
+
+    .navbar .profile {
+        width: 32px;
+        height: 32px;
+    }
+
+    .navbar .profile img {
+        width: 32px;
+        height: 32px;
+    }
+}
