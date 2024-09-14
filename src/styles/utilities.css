@@ -2,6 +2,7 @@
     --gap-5: 5px;
     --gap-10: 10px;
     --gap-15: 15px;
+    --gap-20: 20px;
     --gap-30: 30px;
     --color-default: #51576b;
     --color-gray-light: #80899e;
@@ -27,7 +28,9 @@
 .flexCenterGap10,
 .flexCenterGap15,
 .flexColumnCenter,
-.flexColumnCenterGap10 {
+.flexColumnCenterGap5,
+.flexColumnCenterGap10,
+.flexColumnCenterGap20 {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -49,9 +52,19 @@
     flex-direction: column;
 }
 
+.flexColumnCenterGap5 {
+    flex-direction: column;
+    gap: var(--gap-5);
+}
+
 .flexColumnCenterGap10 {
     flex-direction: column;
     gap: var(--gap-10);
+}
+
+.flexColumnCenterGap20 {
+    flex-direction: column;
+    gap: var(--gap-20);
 }
 
 .inlineFlexCenter {
@@ -72,6 +85,10 @@
 
 .marginLeft15 {
     margin-left: var(--gap-15);
+}
+
+.marginLeft20 {
+    margin-left: var(--gap-20);
 }
 
 .marginRight5 {
@@ -112,6 +129,22 @@
 
 .marginBottom30 {
     margin-bottom: var(--gap-30);
+}
+
+.paddingLeft5 {
+    padding-left: var(--gap-5);
+}
+
+.paddingLeft10 {
+    padding-left: var(--gap-10);
+}
+
+.paddingLeft15 {
+    padding-left: var(--gap-15);
+}
+
+.paddingLeft20 {
+    padding-left: var(--gap-20);
 }
 
 /* Container Utilities */
@@ -186,13 +219,19 @@
 }
 
 /* Active State */
-.active {
+.active,
+.activeStroke {
     background-color: var(--color-active-bg);
 }
 
 .active * {
     color: #ffffff;
     fill: #ffffff;
+}
+
+.activeStroke * {
+    stroke: #ffffff;
+    color: #ffffff;
 }
 
 /* Hover States */

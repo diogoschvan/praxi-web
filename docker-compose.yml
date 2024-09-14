@@ -1,6 +1,6 @@
 services:
   app:
-    container_name: praxis_app
+    container_name: praxi_app
     build:
       context: .
       dockerfile: Dockerfile

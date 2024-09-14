@@ -1,0 +1,49 @@
+/* Container de paginação */
+.containerPagination {
+    width: 1112px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Paginação */
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 2px solid #e2e5ea;
+    border-radius: 8px;
+    width: 160px;
+    height: 42px;
+}
+
+/* Container de ícones */
+.containerIcon {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius);
+    background-color: #f0f1f3;
+    flex-shrink: 0;
+}
+
+/* Container de ícones com seta */
+.containerIconArrow {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius);
+    background-color: #f0f1f3;
+    flex-shrink: 0;
+}
+
+.arrowIcon {
+    width: 16px;
+    height: 16px;
+}

@@ -12,7 +12,7 @@ export default function MyApp({ Component, pageProps }: AppProps) {
     const [isSidebarFull, setIsSidebarFull] = useState(false)
     const [isSidebarVisible, setIsSidebarVisible] = useState(true)
     const size = useWindowSize()
- 
+
     const toggleSidebar = () => {
         setIsSidebarFull(!isSidebarFull)
     }
@@ -28,9 +28,17 @@ export default function MyApp({ Component, pageProps }: AppProps) {
     return (
         <>
             <Navbar toggleSidebar={toggleSidebar} />
-            <div style={{ display: 'flex' }}>
+            <div style={{ display: 'flex', position: 'relative' }}>
                 {isSidebarVisible && <Sidebar isSidebarFull={isSidebarFull} />}
-                <div style={{ overflowY: 'auto', maxHeight: '100vh', flexGrow: 1 }}>
+                <div
+                    className="flexCenter"
+                    style={{
+                        overflowY: 'auto',
+                        height: 'calc(100vh - 63px)',
+                        marginLeft: '62px',
+                        flexGrow: 1
+                    }}
+                >
                     <Component {...pageProps} />
                 </div>
             </div>
