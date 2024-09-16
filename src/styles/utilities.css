@@ -7,7 +7,7 @@
     --color-default: #51576b;
     --color-gray-light: #80899e;
     --color-active-bg: #8b47ff;
-    --color-hover-bg: #f7f2ff;
+    --color-hover-bg: #f5f6f7;
     --font-family: 'Barlow', sans-serif;
     --font-size: 15px;
     --icon-size: 20px;
@@ -179,7 +179,7 @@
     font-size: 18px;
     font-weight: bold;
     font-family: var(--font-family);
-    color: var(--color-default);
+    color: #474a59;
 }
 
 .naoSelecionavel {
@@ -258,4 +258,64 @@
 .hoverBgCursorFill:hover .textSemiBold,
 .hoverBgCursorStroke:hover .textSemiBold {
     color: var(--color-active-bg);
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #e2e5ea;
+    -webkit-transition: 0.4s;
+    transition: 0.4s;
+}
+
+.slider:before {
+    position: absolute;
+    content: '';
+    height: 16px;
+    width: 16px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    -webkit-transition: 0.4s;
+    transition: 0.4s;
+}
+
+input:checked + .slider {
+    background-color: #23db60;
+}
+
+input:focus + .slider {
+    box-shadow: 0 0 1px #23db60;
+}
+
+input:checked + .slider:before {
+    -webkit-transform: translateX(20px);
+    -ms-transform: translateX(20px);
+    transform: translateX(20px);
+}
+
+/* Rounded sliders */
+.slider.round {
+    border-radius: 34px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
 }

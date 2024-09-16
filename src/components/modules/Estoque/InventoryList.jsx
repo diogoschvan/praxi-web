@@ -5,10 +5,12 @@ import style from '@/styles/inventory/InventoryList.module.css'
 import EmptyListMessage from '@/components/utilities/EmptyListMessage'
 import Pagination from '@/components/utilities/Pagination'
 import ModalCadastroItem from '@/components/modais/ModalCadastroItem'
+import ModalCadastroCategory from '@/components/modais/ModalCadastroCategory'
 import { list } from 'postcss'
 
 export default function InventoryList() {
     const [popUpCadastroItens, setPopUpCadastroItens] = useState(false)
+    const [popUpCadastroCategory, setPopUpCadastroCategory] = useState(false)
     const [isListEmpty, setIsListEmpty] = useState(true)
 
     const lista = [
@@ -39,6 +41,10 @@ export default function InventoryList() {
         setPopUpCadastroItens(!popUpCadastroItens)
     }
 
+    const handleTogglePopUpCategory = () => {
+        setPopUpCadastroCategory(!popUpCadastroCategory)
+    }
+
     return (
         <div>
             {isListEmpty && (
@@ -52,7 +58,13 @@ export default function InventoryList() {
 
             <Pagination />
 
-            {popUpCadastroItens && <ModalCadastroItem onClose={handleTogglePopUp} />}
+            {popUpCadastroItens && (
+                <ModalCadastroItem
+                    onClose={handleTogglePopUp}
+                    onToggleCategory={handleTogglePopUpCategory}
+                />
+            )}
+            {popUpCadastroCategory && <ModalCadastroCategory onClose={handleTogglePopUpCategory} />}
         </div>
     )
 }

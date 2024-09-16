@@ -1,96 +1,138 @@
+import React, { useState } from 'react'
+import classNames from 'classnames'
+
 import style from '@/styles/modais/ModalCadastroItem.module.css'
 
 import CloseIcon from '@/assets/icons/CloseIcon'
+import BoxIcon from '@/assets/icons/BoxIcon'
 import PlusIcon from '@/assets/icons/PlusIcon'
+import ArrowDownIcon from '@/assets/icons/ArrowDownIcon'
 
-export default function ModalCadastroItem({ onClose }) {
+export default function ModalCadastroItem({ onClose, onToggleCategory }) {
+    const [isChecked, setIsChecked] = useState(false)
+
+    const handleToggle = () => {
+        setIsChecked(!isChecked)
+    }
+
     return (
-        <div className={style.modalOverlay} onClick={onClose}>
-            <div className={style.modalContent} onClick={(e) => e.stopPropagation()}>
-                <div className={style.modalHeader}>
-                    <h2>Cadastrar item padrão</h2>
-                    <span>
+        <div className={style.overlayContainer}>
+            <div className={style.modalBox}>
+                <div className={style.modalHeaderBar}>
+                    <h2 className="textBoldTitle">Cadastrar item padrão</h2>
+                    <span className="containerIcon hoverBgCursorOnly" onClick={onClose}>
                         <CloseIcon />
                     </span>
                 </div>
 
-                <div className={style.modalBody}>
-                    {/* Imagem */}
-                    <div className="flexCenter">
-                        <div className={style.imageSection}>
-                            <label htmlFor="imageInput">Imagem</label>
-                            <div className={style.imageUpload}>
-                                <img src="" alt="Preview" className={style.imagePreview} />
-                                <label htmlFor="imageInput" className={style.chooseImageButton}>
-                                    Escolher imagem
-                                </label>
-                                <input
-                                    type="file"
-                                    id="imageInput"
-                                    className={style.imageInput}
-                                    accept="image/*"
-                                />
+                {/* Imagem */}
+                <div className={style.itemFormContainer}>
+                    <div className={style.formRowLayout}>
+                        <div className={style.imageFieldSection}>
+                            <label className="text" htmlFor="imageInput">
+                                Imagem
+                            </label>
+                            <div className={classNames(style.imageUploadWrapper, 'flexCenter')}>
+                                <div className={style.imagePreviewBox}>
+                                    <span className="flexCenter">
+                                        <BoxIcon
+                                            className={classNames(
+                                                style.imagePlaceholderIcon,
+                                                'colorIconDefault'
+                                            )}
+                                        />
+                                    </span>
+                                </div>
+                                <div className={style.uploadInstructionsContainer}>
+                                    <span className="text">
+                                        Selecione um arquivo JPG ou PNG do seu dispositivo
+                                    </span>
+                                    <span className={classNames(style.imageUploadButton, 'text')}>
+                                        Escolher imagem
+                                    </span>
+                                </div>
                             </div>
                         </div>
 
-                        <div className="flexColumnCenter">
-                            <div className={style.formGroup}>
-                                <label>Nome*</label>
+                        <div className={style.formSection}>
+                            <div className={style.formFieldGroup}>
+                                <label className="text">Nome*</label>
                                 <input
                                     type="text"
-                                    className={style.inputField}
+                                    className={style.textInput}
                                     placeholder="Digite"
                                 />
                             </div>
 
-                            <div className={style.formGroup}>
-                                <label>Categoria</label>
-                                <span>
-                                    <PlusIcon />
-                                    Adicionar
-                                </span>
-                                <div className={style.categoryInput}>
+                            <div className={style.formFieldGroup}>
+                                <div className={style.categoryFieldContainer}>
+                                    <label className="text">Categoria</label>
+                                    <div
+                                        onClick={onToggleCategory}
+                                        className={style.addCategoryButton}
+                                    >
+                                        <PlusIcon
+                                            className={classNames('icon', style.iconColored)}
+                                        />
+                                        <span className={classNames('text', style.textColored)}>
+                                            Adicionar
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className={style.categoryInputWrapper}>
                                     <input
                                         type="text"
-                                        className={style.inputField}
+                                        className={style.textInput}
                                         placeholder="Digite"
                                     />
-                                    <span>-.</span>
+                                    <span className={style.inputDropdownIcon}>
+                                        <ArrowDownIcon className="icon colorIconDefault" />
+                                    </span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     {/* Código de barras e Ativo */}
-                    <div className={style.formRow}>
-                        <div className={style.formGroup}>
-                            <label>Código de barras</label>
-                            <input type="text" className={style.inputField} placeholder="Digite" />
+                    <div className={style.formRowLayout}>
+                        <div className={style.formFieldGroup}>
+                            <label className="text">Código de barras</label>
+                            <input type="text" className={style.textInput} placeholder="Digite" />
                         </div>
-                        <div className={style.formGroup}>
-                            <label>Ativo</label>
-                            <input type="checkbox" className={style.checkboxInput} defaultChecked />
-                        </div>
-                    </div>
 
-                    {/* Estoque */}
-                    <div className={style.stockSection}>
-                        <label>Estoque</label>
-                        <div className={style.stockInputs}>
-                            <div className={style.formGroup}>
-                                <label>Estoque mínimo</label>
-                                <input type="text" className={style.inputField} placeholder="0" />
-                            </div>
-                            <div className={style.formGroup}>
-                                <label>Estoque máximo</label>
-                                <input type="text" className={style.inputField} placeholder="0" />
-                            </div>
+                        <div className={style.formFieldGroup}>
+                            <label className="text">Ativo</label>
+                            <span className={style.toggleSwitchContainer}>
+                                <label className="switch">
+                                    <input
+                                        type="checkbox"
+                                        checked={isChecked}
+                                        onChange={handleToggle}
+                                    />
+                                    <span className="slider round"></span>
+                                </label>
+                            </span>
                         </div>
                     </div>
                 </div>
 
-                <div className={style.modalFooter}>
-                    <button className={style.submitButton}>Cadastrar</button>
+                {/* Estoque */}
+                <div className={style.stockInfoSection}>
+                    <label className="textBoldTitle">Estoque</label>
+                    <div className={style.stockFieldsRow}>
+                        <div className={style.formFieldGroup}>
+                            <label className="text">Estoque mínimo</label>
+                            <input type="text" className={style.textInput} placeholder="0" />
+                        </div>
+                        <div className={style.formFieldGroup}>
+                            <label className="text">Estoque máximo</label>
+                            <input type="text" className={style.textInput} placeholder="0" />
+                        </div>
+                    </div>
+                </div>
+
+                <div className={style.modalActionsBar}>
+                    <button className={style.primaryActionButton}>Cadastrar</button>
                 </div>
             </div>
         </div>
