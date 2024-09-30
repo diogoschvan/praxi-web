@@ -15,25 +15,49 @@ export default function Sidebar({ isSidebarFull }) {
     return (
         <div className={isSidebarFull ? style.full : style.collapsed}>
             <div className="marginTop10">
-                <Link href="/" className={classNames(style.containerOption, { 'active': pathname === '/' })}>
+                <Link
+                    href="/"
+                    className={classNames(style.containerOption, {
+                        hoverBgCursorPinkFill: pathname != '/',
+                        active: pathname === '/'
+                    })}
+                >
                     <span className="containerIcon">
                         <HomeIcon title="Home icon" className="icon colorIconGrayLight" />
                     </span>
                     <span className={classNames(style.iconText, 'text')}>Home</span>
                 </Link>
-                <Link href="/agenda" className={classNames(style.containerOption, { 'active': pathname === '/agenda' })}>
+                <Link
+                    href="/agenda"
+                    className={classNames(style.containerOption, {
+                        hoverBgCursorStroke: pathname != '/agenda',
+                        active: pathname === '/agenda'
+                    })}
+                >
                     <span className="containerIcon">
                         <CalendarIcon title="Calendar icon" className="icon strokeIconGrayLight" />
                     </span>
                     <span className={classNames(style.iconText, 'text')}>Agenda</span>
                 </Link>
-                <Link href="/estoque" className={classNames(style.containerOption, { 'activeStroke': pathname === '/estoque' })}>
+                <Link
+                    href="/estoque"
+                    className={classNames(style.containerOption, {
+                        hoverBgCursorStroke: pathname != '/estoque',
+                        activeStroke: pathname === '/estoque'
+                    })}
+                >
                     <span className="containerIcon">
                         <PackageIcon title="Package icon" className="icon strokeIconGrayLight" />
                     </span>
                     <span className={classNames(style.iconText, 'text')}>Estoque</span>
                 </Link>
-                <Link href="/cadastro" className={classNames(style.containerOption, { 'active': pathname === '/cadastro' })}>
+                <Link
+                    href="/cadastro"
+                    className={classNames(style.containerOption, {
+                        hoverBgCursorStroke: pathname != '/cadastro',
+                        active: pathname === '/cadastro'
+                    })}
+                >
                     <span className="containerIcon">
                         <UsersIcon title="Users icon" className="icon strokeIconGrayLight" />
                     </span>
@@ -41,7 +65,13 @@ export default function Sidebar({ isSidebarFull }) {
                 </Link>
             </div>
             <div className="marginBottom30">
-                <Link href="/configuracoes" className={classNames(style.containerOption, { 'active': pathname === '/configuracoes' })}>
+                <Link
+                    href="/configuracoes"
+                    className={classNames(style.containerOption, {
+                        hoverBgCursorFill: pathname != '/configuracoes',
+                        active: pathname === '/configuracoes'
+                    })}
+                >
                     <span className="containerIcon">
                         <ConfigIcon title="Config icon" className="icon colorIconGrayLight" />
                     </span>
