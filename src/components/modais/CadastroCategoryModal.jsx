@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
 
-import style from '@/styles/modais/ModalCadastroCategory.module.css'
+import style from '@/styles/modais/CadastroCategoryModal.module.css'
 
 import CloseIcon from '@/assets/icons/CloseIcon'
 
-export default function ModalCadastroCategory({ onClose }) {
+export default function CadastroCategoryModal({ onClose }) {
     const [isChecked, setIsChecked] = useState(false)
 
     const handleToggle = () => {
@@ -30,11 +30,7 @@ export default function ModalCadastroCategory({ onClose }) {
                         <label className="text">Ativo</label>
                         <span className={style.toggleSwitchContainer}>
                             <label className="switch">
-                                <input
-                                    type="checkbox"
-                                    checked={isChecked}
-                                    onChange={handleToggle}
-                                />
+                                <input type="checkbox" checked={isChecked} onChange={handleToggle} />
                                 <span className="slider round"></span>
                             </label>
                         </span>

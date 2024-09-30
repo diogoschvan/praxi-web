@@ -17,6 +17,41 @@
     border-radius: 8px;
     width: 160px;
     height: 42px;
+    position: relative;
+    cursor: pointer;
+}
+
+.dropDown {
+    top: 42px;
+    width: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: absolute;
+    border: 2px solid #e2e5ea;
+    border-radius: 8px;
+}
+
+.dropUp{
+    bottom: 42px;
+    top: auto;
+}
+
+
+.dropDownItem {
+    width: 100%;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    box-sizing: border-box;
+    cursor: pointer;
 }
 
 /* Container de ícones */

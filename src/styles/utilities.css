@@ -8,6 +8,7 @@
     --color-gray-light: #80899e;
     --color-active-bg: #8b47ff;
     --color-hover-bg: #f5f6f7;
+    --color-hover-light-pink: #f7f2ff;
     --font-family: 'Barlow', sans-serif;
     --font-size: 15px;
     --icon-size: 20px;
@@ -251,12 +252,35 @@
     stroke: var(--color-active-bg);
 }
 
+/* New Pink Hover States */
+.hoverBgCursorPink:hover,
+.hoverBgCursorPinkFill:hover,
+.hoverBgCursorPinkStroke:hover {
+    background-color: var(--color-hover-light-pink);
+    cursor: pointer;
+    color: var(--color-active-bg);
+}
+
+.hoverBgCursorPinkFill:hover * {
+    fill: var(--color-active-bg);
+}
+
+.hoverBgCursorPinkStroke:hover * {
+    stroke: var(--color-active-bg);
+}
+
 .hoverBgCursorOnly:hover .text,
 .hoverBgCursorFill:hover .text,
 .hoverBgCursorStroke:hover .text,
+.hoverBgCursorPink:hover .text,
+.hoverBgCursorPinkFill:hover .text,
+.hoverBgCursorPinkStroke:hover .text,
 .hoverBgCursorOnly:hover .textSemiBold,
 .hoverBgCursorFill:hover .textSemiBold,
-.hoverBgCursorStroke:hover .textSemiBold {
+.hoverBgCursorStroke:hover .textSemiBold,
+.hoverBgCursorPink:hover .textSemiBold,
+.hoverBgCursorPinkFill:hover .textSemiBold,
+.hoverBgCursorPinkStroke:hover .textSemiBold {
     color: var(--color-active-bg);
 }
 

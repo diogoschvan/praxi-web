@@ -1,7 +1,7 @@
 /* Container principal do inventário */
 .containerInventory {
     width: 1152px;
-    height: 658px;
+    padding: 17px 0;
     background-color: #ffffff;
     border: 1px solid #e0e0e0;
     border-radius: 16px;
