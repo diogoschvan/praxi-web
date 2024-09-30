@@ -2,11 +2,13 @@
     --gap-5: 5px;
     --gap-10: 10px;
     --gap-15: 15px;
+    --gap-20: 20px;
     --gap-30: 30px;
     --color-default: #51576b;
     --color-gray-light: #80899e;
     --color-active-bg: #8b47ff;
-    --color-hover-bg: #f7f2ff;
+    --color-hover-bg: #f5f6f7;
+    --color-hover-light-pink: #f7f2ff;
     --font-family: 'Barlow', sans-serif;
     --font-size: 15px;
     --icon-size: 20px;
@@ -27,7 +29,9 @@
 .flexCenterGap10,
 .flexCenterGap15,
 .flexColumnCenter,
-.flexColumnCenterGap10 {
+.flexColumnCenterGap5,
+.flexColumnCenterGap10,
+.flexColumnCenterGap20 {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -49,9 +53,19 @@
     flex-direction: column;
 }
 
+.flexColumnCenterGap5 {
+    flex-direction: column;
+    gap: var(--gap-5);
+}
+
 .flexColumnCenterGap10 {
     flex-direction: column;
     gap: var(--gap-10);
+}
+
+.flexColumnCenterGap20 {
+    flex-direction: column;
+    gap: var(--gap-20);
 }
 
 .inlineFlexCenter {
@@ -72,6 +86,10 @@
 
 .marginLeft15 {
     margin-left: var(--gap-15);
+}
+
+.marginLeft20 {
+    margin-left: var(--gap-20);
 }
 
 .marginRight5 {
@@ -114,6 +132,22 @@
     margin-bottom: var(--gap-30);
 }
 
+.paddingLeft5 {
+    padding-left: var(--gap-5);
+}
+
+.paddingLeft10 {
+    padding-left: var(--gap-10);
+}
+
+.paddingLeft15 {
+    padding-left: var(--gap-15);
+}
+
+.paddingLeft20 {
+    padding-left: var(--gap-20);
+}
+
 /* Container Utilities */
 .containerIcon {
     width: var(--container-size);
@@ -146,7 +180,7 @@
     font-size: 18px;
     font-weight: bold;
     font-family: var(--font-family);
-    color: var(--color-default);
+    color: #474a59;
 }
 
 .naoSelecionavel {
@@ -186,13 +220,19 @@
 }
 
 /* Active State */
-.active {
+.active,
+.activeStroke {
     background-color: var(--color-active-bg);
 }
 
 .active * {
     color: #ffffff;
     fill: #ffffff;
+}
+
+.activeStroke * {
+    stroke: #ffffff;
+    color: #ffffff;
 }
 
 /* Hover States */
@@ -212,11 +252,94 @@
     stroke: var(--color-active-bg);
 }
 
+/* New Pink Hover States */
+.hoverBgCursorPink:hover,
+.hoverBgCursorPinkFill:hover,
+.hoverBgCursorPinkStroke:hover {
+    background-color: var(--color-hover-light-pink);
+    cursor: pointer;
+    color: var(--color-active-bg);
+}
+
+.hoverBgCursorPinkFill:hover * {
+    fill: var(--color-active-bg);
+}
+
+.hoverBgCursorPinkStroke:hover * {
+    stroke: var(--color-active-bg);
+}
+
 .hoverBgCursorOnly:hover .text,
 .hoverBgCursorFill:hover .text,
 .hoverBgCursorStroke:hover .text,
+.hoverBgCursorPink:hover .text,
+.hoverBgCursorPinkFill:hover .text,
+.hoverBgCursorPinkStroke:hover .text,
 .hoverBgCursorOnly:hover .textSemiBold,
 .hoverBgCursorFill:hover .textSemiBold,
-.hoverBgCursorStroke:hover .textSemiBold {
+.hoverBgCursorStroke:hover .textSemiBold,
+.hoverBgCursorPink:hover .textSemiBold,
+.hoverBgCursorPinkFill:hover .textSemiBold,
+.hoverBgCursorPinkStroke:hover .textSemiBold {
     color: var(--color-active-bg);
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #e2e5ea;
+    -webkit-transition: 0.4s;
+    transition: 0.4s;
+}
+
+.slider:before {
+    position: absolute;
+    content: '';
+    height: 16px;
+    width: 16px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    -webkit-transition: 0.4s;
+    transition: 0.4s;
+}
+
+input:checked + .slider {
+    background-color: #23db60;
+}
+
+input:focus + .slider {
+    box-shadow: 0 0 1px #23db60;
+}
+
+input:checked + .slider:before {
+    -webkit-transform: translateX(20px);
+    -ms-transform: translateX(20px);
+    transform: translateX(20px);
+}
+
+/* Rounded sliders */
+.slider.round {
+    border-radius: 34px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
 }

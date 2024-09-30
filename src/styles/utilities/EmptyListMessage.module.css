@@ -1,0 +1,38 @@
+/* Container vazio */
+.containerEmpty {
+    width: 1112px;
+    height: 465px;
+}
+
+/* Ícone de informação */
+.containerInfoIcon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #f1e8ff;
+}
+
+.icon {
+    fill: #8b5bff;
+}
+
+/* Container para adicionar item */
+.addItemContainer {
+    width: 220px;
+    height: 42px;
+    background-color: #8b5bff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.addItemContainer span {
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    color: #ffffff;
+}
