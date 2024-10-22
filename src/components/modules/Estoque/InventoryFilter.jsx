@@ -1,12 +1,12 @@
 import { useState, useRef } from 'react'
 import classNames from 'classnames'
-import useOutsideClick from '@/hooks/UseOutsideClick';
+import useOutsideClick from '@/hooks/UseOutsideClick'
 
 import style from '@/styles/inventory/InventoryFilter.module.css'
 import PlusIcon from '@/assets/icons/PlusIcon'
 import CloseIcon from '@/assets/icons/CloseIcon'
 
-import FilterDropDown from '@/components/modules/Estoque/FilterDropDown'
+import FilterDropDown from '@/components/utilities/DropDown'
 
 const filterOptions = ['Busca', 'Status', 'Categoria', 'Preço']
 
@@ -75,7 +75,7 @@ export default function InventoryFilter() {
         }
     }
 
-    useOutsideClick(dropDownRef, handleCloseDropdown);
+    useOutsideClick(dropDownRef, handleCloseDropdown)
 
     return (
         <div className={style.containerFilter}>
@@ -141,43 +141,51 @@ export default function InventoryFilter() {
 
                         <div className={style.contentContainer}>
                             {selectedFilter === 'Busca' && (
-                                <div className={style.content}>
-                                    <span className="textSemiBold">Busca</span>
-                                    <input className={style.textInput} type="text" placeholder="Digite para buscar" name="busca" id="busca" />
+                                <div className={style.dropDown}>
+                                    <div className={style.content}>
+                                        <span className="textSemiBold">Busca</span>
+                                        <input className={style.textInput} type="text" placeholder="Digite para buscar" name="busca" id="busca" />
+                                    </div>
                                 </div>
                             )}
 
                             {selectedFilter === 'Status' && (
-                                <FilterDropDown
-                                    label="Status"
-                                    selected={selectedStatus}
-                                    options={['Ativo', 'Inativo']}
-                                    isOpen={dropDownState.isStatusDropDownOpen}
-                                    onToggle={() => handleDropDown('isStatusDropDownOpen')}
-                                    onSelect={(status) => handleSelect(setSelectedStatus, status)}
-                                />
+                                <div className={style.dropDown}>
+                                    <FilterDropDown
+                                        label="Status"
+                                        selected={selectedStatus}
+                                        options={['Ativo', 'Inativo']}
+                                        isOpen={dropDownState.isStatusDropDownOpen}
+                                        onToggle={() => handleDropDown('isStatusDropDownOpen')}
+                                        onSelect={(status) => handleSelect(setSelectedStatus, status)}
+                                    />
+                                </div>
                             )}
 
                             {selectedFilter === 'Categoria' && (
-                                <FilterDropDown
-                                    label="Categoria"
-                                    selected={selectedCategory}
-                                    options={['Categoria 1', 'Categoria 2', 'Categoria 3', 'Categoria 4']}
-                                    isOpen={dropDownState.isCategoryDropDownOpen}
-                                    onToggle={() => handleDropDown('isCategoryDropDownOpen')}
-                                    onSelect={(category) => handleSelect(setSelectedCategory, category)}
-                                />
+                                <div className={style.dropDown}>
+                                    <FilterDropDown
+                                        label="Categoria"
+                                        selected={selectedCategory}
+                                        options={['Categoria 1', 'Categoria 2', 'Categoria 3', 'Categoria 4']}
+                                        isOpen={dropDownState.isCategoryDropDownOpen}
+                                        onToggle={() => handleDropDown('isCategoryDropDownOpen')}
+                                        onSelect={(category) => handleSelect(setSelectedCategory, category)}
+                                    />
+                                </div>
                             )}
 
                             {selectedFilter === 'Preço' && (
-                                <FilterDropDown
-                                    label="Preço"
-                                    selected={selectedPrice}
-                                    options={['Preço 1', 'Preço 2']}
-                                    isOpen={dropDownState.isPriceDropDownOpen}
-                                    onToggle={() => handleDropDown('isPriceDropDownOpen')}
-                                    onSelect={(price) => handleSelect(setSelectedPrice, price)}
-                                />
+                                <div className={style.dropDown}>
+                                    <FilterDropDown
+                                        label="Preço"
+                                        selected={selectedPrice}
+                                        options={['Preço 1', 'Preço 2']}
+                                        isOpen={dropDownState.isPriceDropDownOpen}
+                                        onToggle={() => handleDropDown('isPriceDropDownOpen')}
+                                        onSelect={(price) => handleSelect(setSelectedPrice, price)}
+                                    />
+                                </div>
                             )}
                         </div>
                     </div>

@@ -54,7 +54,7 @@ export default function Navbar({ toggleSidebar }) {
                     <HelpIcon
                         className="icon marginRight5 colorIconDefault"
                     />
-                    <span className="textBold">
+                    <span className="textSemiBold">
                         Central de ajuda
                     </span>
                 </div>

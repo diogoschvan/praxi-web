@@ -31,7 +31,7 @@ export default function Sidebar({ isSidebarFull }) {
                     href="/agenda"
                     className={classNames(style.containerOption, {
                         hoverBgCursorStroke: pathname != '/agenda',
-                        active: pathname === '/agenda'
+                        activeStroke: pathname === '/agenda'
                     })}
                 >
                     <span className="containerIcon">
