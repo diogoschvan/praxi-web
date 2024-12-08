@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap');
+
 :root {
     --gap-5: 5px;
     --gap-10: 10px;
@@ -47,6 +49,12 @@
 
 .flexCenterGap15 {
     gap: var(--gap-15);
+}
+
+.flexSpaceBetween {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .flexColumnCenter {
@@ -148,6 +156,30 @@
     padding-left: var(--gap-20);
 }
 
+.paddingRight5 {
+    padding-right: var(--gap-5);
+}
+
+.paddingRight10 {
+    padding-right: var(--gap-10);
+}
+
+.paddingRight15 {
+    padding-right: var(--gap-15);
+}
+
+.paddingTop5 {
+    padding-top: var(--gap-5);
+}
+
+.paddingTop10 {
+    padding-top: var(--gap-10);
+}
+
+.paddingTop15 {
+    padding-top: var(--gap-15);
+}
+
 /* Container Utilities */
 .containerIcon {
     width: var(--container-size);
@@ -162,18 +194,15 @@
 /* Text Utilities */
 .text,
 .textSemiBold,
-.textBold {
+.textWhite,
+.textSemiBoldWhite {
     font-family: var(--font-family);
     font-size: var(--font-size);
     color: var(--color-default);
 }
 
 .textSemiBold {
-    font-weight: 600;
-}
-
-.textBold {
-    font-weight: bold;
+    font-weight: 500;
 }
 
 .textBoldTitle {
@@ -181,6 +210,15 @@
     font-weight: bold;
     font-family: var(--font-family);
     color: #474a59;
+}
+
+.textWhite {
+    color: #ffffff;
+}
+
+.textSemiBoldWhite {
+    font-weight: 500;
+    color: #ffffff;
 }
 
 .naoSelecionavel {
@@ -259,6 +297,7 @@
     background-color: var(--color-hover-light-pink);
     cursor: pointer;
     color: var(--color-active-bg);
+    border-radius: 6px;
 }
 
 .hoverBgCursorPinkFill:hover * {
@@ -342,4 +381,16 @@ input:checked + .slider:before {
 
 .slider.round:before {
     border-radius: 50%;
+}
+
+.colorTextPink{
+    color: var(--color-active-bg)
+}
+
+.fillPink{
+    fill: var(--color-active-bg)
+}
+
+.cursorPointer{
+    cursor: pointer;
 }

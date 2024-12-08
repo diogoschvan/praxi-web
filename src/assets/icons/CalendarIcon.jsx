@@ -1,4 +1,4 @@
-export default function HomeIcon({ title = '', className = '' }) {
+export default function CalendarIcon({ title = '', className = '' }) {
     return (
         <svg
             className={className}

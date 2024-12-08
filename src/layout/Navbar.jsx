@@ -31,7 +31,7 @@ export default function Navbar({ toggleSidebar }) {
     }
 
     return (
-        <div className={classNames(style.navbar, 'naoSelecionavel')}>
+        <div className={style.navbar}>
             <div className="marginLeft10 flexCenterGap10">
                 <span onClick={handleMenuIconClick} className="containerIcon hoverBgCursorOnly">
                     {isMenuVisible ? (
@@ -54,7 +54,7 @@ export default function Navbar({ toggleSidebar }) {
                     <HelpIcon
                         className="icon marginRight5 colorIconDefault"
                     />
-                    <span className="textBold">
+                    <span className="textSemiBold">
                         Central de ajuda
                     </span>
                 </div>

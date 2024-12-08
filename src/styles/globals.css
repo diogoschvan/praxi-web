@@ -10,12 +10,12 @@
 
 /* Barra de rolagem */
 ::-webkit-scrollbar {
-    width: 5px;
+    width: 8px;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #333333;
-    border-radius: 2px;
+    background: #dadde7;
+    border-radius: 5px;
 }
 
 /* -------------------------------- */

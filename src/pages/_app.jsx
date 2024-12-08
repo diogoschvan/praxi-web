@@ -4,11 +4,10 @@ import '@/styles/utilities.css'
 import Navbar from '@/layout/Navbar'
 import Sidebar from '@/layout/Sidebar'
 
-import { AppProps } from 'next/app'
 import { useState, useEffect } from 'react'
 import useWindowSize from '@/hooks/UseWindowSize'
 
-export default function MyApp({ Component, pageProps }: AppProps) {
+export default function MyApp({ Component, pageProps }) {
     const [isSidebarFull, setIsSidebarFull] = useState(false)
     const [isSidebarVisible, setIsSidebarVisible] = useState(true)
     const size = useWindowSize()
@@ -31,7 +30,7 @@ export default function MyApp({ Component, pageProps }: AppProps) {
             <div style={{ display: 'flex', position: 'relative' }}>
                 {isSidebarVisible && <Sidebar isSidebarFull={isSidebarFull} />}
                 <div
-                    className="flexCenter"
+                    className="flexCenter naoSelecionavel"
                     style={{
                         overflowY: 'auto',
                         height: 'calc(100vh - 63px)',

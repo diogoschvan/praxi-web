@@ -25,19 +25,19 @@ export default function Sidebar({ isSidebarFull }) {
                     <span className="containerIcon">
                         <HomeIcon title="Home icon" className="icon colorIconGrayLight" />
                     </span>
-                    <span className={classNames(style.iconText, 'text')}>Home</span>
+                    <span className={classNames(style.iconText, 'textSemiBold')}>Home</span>
                 </Link>
                 <Link
                     href="/agenda"
                     className={classNames(style.containerOption, {
                         hoverBgCursorStroke: pathname != '/agenda',
-                        active: pathname === '/agenda'
+                        activeStroke: pathname === '/agenda'
                     })}
                 >
                     <span className="containerIcon">
                         <CalendarIcon title="Calendar icon" className="icon strokeIconGrayLight" />
                     </span>
-                    <span className={classNames(style.iconText, 'text')}>Agenda</span>
+                    <span className={classNames(style.iconText, 'textSemiBold')}>Agenda</span>
                 </Link>
                 <Link
                     href="/estoque"
@@ -49,7 +49,7 @@ export default function Sidebar({ isSidebarFull }) {
                     <span className="containerIcon">
                         <PackageIcon title="Package icon" className="icon strokeIconGrayLight" />
                     </span>
-                    <span className={classNames(style.iconText, 'text')}>Estoque</span>
+                    <span className={classNames(style.iconText, 'textSemiBold')}>Estoque</span>
                 </Link>
                 <Link
                     href="/cadastro"
@@ -61,7 +61,7 @@ export default function Sidebar({ isSidebarFull }) {
                     <span className="containerIcon">
                         <UsersIcon title="Users icon" className="icon strokeIconGrayLight" />
                     </span>
-                    <span className={classNames(style.iconText, 'text')}>Cadastro</span>
+                    <span className={classNames(style.iconText, 'textSemiBold')}>Cadastro</span>
                 </Link>
             </div>
             <div className="marginBottom30">
@@ -75,7 +75,7 @@ export default function Sidebar({ isSidebarFull }) {
                     <span className="containerIcon">
                         <ConfigIcon title="Config icon" className="icon colorIconGrayLight" />
                     </span>
-                    <span className={classNames(style.iconText, 'text')}>Configurações</span>
+                    <span className={classNames(style.iconText, 'textSemiBold')}>Configurações</span>
                 </Link>
             </div>
         </div>
