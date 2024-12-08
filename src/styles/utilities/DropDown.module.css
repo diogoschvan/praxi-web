@@ -1,7 +1,3 @@
-.active {
-    border: 3px solid #f7f2ff;
-}
-
 .content {
     width: 100%;
     display: flex;
@@ -10,6 +6,7 @@
     padding: 5px 0px;
     gap: 10px;
     box-sizing: border-box;
+    position: relative;
 }
 
 .customSelect {
@@ -19,18 +16,23 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 10px;
-    border: 1px solid #e2e5ea;
+    border: 2px solid #e2e5ea;
     border-radius: 8px;
     box-sizing: border-box; /* Adicionado */
+}
+
+.open {
+    border: 2px solid #8b5bff;
 }
 
 .customSelectOptions {
     width: 100%;
     background-color: #ffffff;
-    border: 1px solid #8b5bff;
+    border: 2px solid #8b5bff;
     border-radius: 8px;
     position: absolute;
     z-index: 999;
+    box-sizing: border-box;
 }
 
 .customSelectOption {
@@ -39,7 +41,6 @@
     display: flex;
     align-items: center;
     padding: 0 10px;
-    border-radius: 8px;
     box-sizing: border-box; /* Adicionado */
 }
 

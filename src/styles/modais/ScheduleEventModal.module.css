@@ -1,0 +1,322 @@
+.overlayContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000; /* Ensure the modal is above all other elements */
+}
+
+.modalBox {
+    width: 740px;
+    height: 740px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    border-radius: 16px;
+    z-index: 1000;
+    position: absolute;
+}
+
+.modalHeaderBar {
+    width: 100%;
+    height: 63px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px; /* Added padding */
+    box-sizing: border-box; /* Added box-sizing */
+    border-bottom: 1px solid #e2e5ea;
+}
+
+.modalBody {
+    width: 100%;
+    overflow-y: auto;
+}
+
+.itemFormContainer {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid #e2e5ea;
+    padding: 20px;
+    gap: 20px;
+    box-sizing: border-box;
+}
+
+.typeContainer {
+    width: 62%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.typeContainerButton {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 8px;
+    border: 2px solid #e2e5ea;
+}
+
+.typeButton,
+.typeButtonActive {
+    width: 149px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    color: var(--color-default);
+}
+
+.typeButtonActive {
+    background-color: #8b47ff;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.formRowLayout {
+    display: flex;
+    gap: 20px;
+}
+
+.formFieldGroup,
+.formFieldGroupStatus,
+.formFieldGroupColor {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-sizing: border-box; /* Added */
+}
+
+.formFieldGroupStatus {
+    width: auto;
+}
+
+.formFieldGroupColor {
+    width: auto;
+}
+
+.textInput,
+.textInputObservation,
+.textInputDay {
+    height: 42px;
+    width: 100%;
+    padding: 0 10px;
+    border: 2px solid #e2e5ea;
+    border-radius: 8px;
+    box-sizing: border-box; /* Added */
+    transition: border 0.3s linear;
+}
+
+.textInputDay {
+    width: 337px;
+}
+
+.textInputObservation {
+    height: 84px;
+    padding: 10px;
+    resize: none;
+}
+
+.textInput:focus,
+.textInputObservation:focus,
+.textInputDay:focus {
+    border: 2px solid #8b47ff;
+    outline: none;
+}
+
+.categoryFieldContainer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.addCategoryButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: #8b47ff;
+    cursor: pointer;
+}
+
+.iconColored {
+    fill: #8b47ff;
+}
+
+.textColored {
+    color: #8b47ff;
+}
+
+.categoryInputWrapper {
+    position: relative;
+}
+
+.inputDropdownIcon {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius);
+    background-color: #f0f1f3;
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    flex-shrink: 0;
+}
+
+.containerMiniCalendar {
+    width: 100%;
+    border: 2px solid #8b5bff;
+    border-radius: 8px;
+    padding: 20px;
+    position: absolute;
+    z-index: 1;
+    box-sizing: border-box;
+    background-color: #ffffff;
+}
+
+.timeContainer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    border: 2px solid #8b5bff;
+    border-radius: 8px;
+    position: absolute;
+    box-sizing: border-box;
+    z-index: 1;
+}
+
+.timeSection {
+    width: 100%;
+    height: 176px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+    overflow-y: auto;
+}
+
+.timeLabel {
+    width: 100%;
+    height: 42px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px 0px;
+    font-family: var(--font-family);
+    font-size: 13px;
+    color: var(--color-default);
+}
+
+.timeValue {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px 0px;
+    border-radius: 5px;
+    font-family: var(--font-family);
+    font-size: 13px;
+}
+
+.timeValueSelected {
+    background-color: #8b5bff;
+    color: #ffffff;
+}
+
+.itemsDropDown,
+.itemsDropDownColor {
+    width: 100%;
+    background-color: #ffffff;
+    border: 2px solid #8b5bff;
+    border-radius: 8px;
+    position: absolute;
+    z-index: 999;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.itemsDropDownColor {
+    height: 200px;
+}
+
+.itemDropDown {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: 6px;
+    box-sizing: border-box; /* Added */
+}
+
+.customSelect,
+.customSelectStatus,
+.customSelectColor {
+    height: 42px;
+    width: 336px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    border: 2px solid #e2e5ea;
+    border-radius: 8px;
+    box-sizing: border-box; /* Added */
+}
+
+.customSelectStatus {
+    width: 216px;
+}
+
+.customSelectColor {
+    width: 98px;
+}
+
+.customSelectActive {
+    border: 2px solid #8b5bff;
+}
+
+.colorItem {
+    width: 20px;
+    height: 20px;
+    border-radius: 8px;
+    margin-right: 10px;
+}
+
+.modalActionsBar {
+    width: 100%;
+    height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid #e2e5ea;
+}
+
+.primaryActionButton {
+    width: 187px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #8b47ff;
+    color: #fff;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+}

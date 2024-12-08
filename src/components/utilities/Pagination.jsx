@@ -69,7 +69,7 @@ export default function Pagination() {
     }, [itemsPerPage])
 
     return (
-        <div className={classNames(style.containerPagination, 'naoSelecionavel')} ref={paginationRef}>
+        <div className={style.containerPagination} ref={paginationRef}>
             <div onClick={handleDropDown} className={style.pagination}>
                 <span className="text">{itemsPerPage}</span>
                 {isDropDownOpen && (

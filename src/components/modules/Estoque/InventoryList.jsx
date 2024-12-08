@@ -25,33 +25,33 @@ export default function InventoryList() {
     const [itemToEdit, setItemToEdit] = useState(null)
     const [itemToDelete, setItemToDelete] = useState(null)
     const [items, setItems] = useState([
-        {
-            id: 1,
-            nome: 'Produto 1',
-            categoria: 'Categoria 1',
-            quantidade: 10,
-            valor: 100,
-            preco: 100,
-            ativo: true
-        },
-        {
-            id: 2,
-            nome: 'Produto 2',
-            categoria: 'Categoria 2',
-            quantidade: 20,
-            valor: 200,
-            preco: 100,
-            ativo: false
-        },
-        {
-            id: 3,
-            nome: 'Produto 3',
-            categoria: 'Categoria 3',
-            quantidade: 30,
-            valor: 300,
-            preco: 100,
-            ativo: true
-        }
+        // {
+        //     id: 1,
+        //     nome: 'Produto 1',
+        //     categoria: 'Categoria 1',
+        //     quantidade: 10,
+        //     valor: 100,
+        //     preco: 100,
+        //     ativo: true
+        // },
+        // {
+        //     id: 2,
+        //     nome: 'Produto 2',
+        //     categoria: 'Categoria 2',
+        //     quantidade: 20,
+        //     valor: 200,
+        //     preco: 100,
+        //     ativo: false
+        // },
+        // {
+        //     id: 3,
+        //     nome: 'Produto 3',
+        //     categoria: 'Categoria 3',
+        //     quantidade: 30,
+        //     valor: 300,
+        //     preco: 100,
+        //     ativo: true
+        // }
     ])
 
     useEffect(() => {

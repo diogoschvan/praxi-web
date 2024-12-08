@@ -8,7 +8,7 @@ import MiniCalendar from '@/components/modules/Scheduling/MiniCalendar'
 
 const filterOptions = ['Busca', 'Status', 'Categoria', 'Preço']
 
-export default function ScheduleSidebar() {
+export default function ScheduleSidebar({selectedDate}) {
     const [dropDownState, setDropDownState] = useState({
         isStatusDropDownOpen: false,
         isProfissionalDropDownOpen: false,
@@ -81,7 +81,7 @@ export default function ScheduleSidebar() {
     return (
         <div className={style.sidebar}>
             <div className={style.schedule}>
-                <MiniCalendar />
+                <MiniCalendar data={selectedDate}/>
             </div>
             <div className={style.filters}>
                 <div className={style.filtersHeader}>

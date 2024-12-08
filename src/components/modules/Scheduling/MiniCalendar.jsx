@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, use } from 'react'
 import classNames from 'classnames'
 import style from '@/styles/scheduling/MiniCalendar.module.css'
 import ArrowBackIcon from '@/assets/icons/ArrowBackIcon'
@@ -7,34 +7,17 @@ import ArrowFowardIcon from '@/assets/icons/ArrowFowardIcon'
 const BACKWARD = 'backward'
 const FORWARD = 'forward'
 
-export default function MiniCalendar() {
+export default function MiniCalendar({ data, setSelectDate }) {
     const [days, setDays] = useState([])
     const [month, setMonth] = useState(new Date().getMonth())
     const [year, setYear] = useState(new Date().getFullYear())
-    const [matrix, setMatrix] = useState(
-        Array(6)
-            .fill()
-            .map(() => Array(7).fill(null))
-    )
     const [daySelecionado, setDaySelecionado] = useState(null)
     const [monthSelecionado, setMonthSelecionado] = useState(null)
+    const [yearSelecionado, setYearSelecionado] = useState(null)
 
-    useEffect(() => {
-        setDays(generateDaysArrayForMonth(month, year))
-        setMatrix(generateMatrix(month, year))
-    }, [month, year])
+    const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 
-    const getMonthName = (month) => {
-        const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
-        return months[month]
-    }
-
-    const calculateMonth = (initialMonth, offset) => {
-        const newMonth = (initialMonth + offset) % 12
-        return newMonth < 0 ? newMonth + 12 : newMonth
-    }
-
-    const generateDaysArrayForMonth = (month, year) => {
+    const generateCalendarDays = (month, year) => {
         const daysInPreviousMonth = new Date(year, month, 0).getDate()
         const daysInMonth = new Date(year, month + 1, 0).getDate()
         const firstDayOfWeek = new Date(year, month, 1).getDay()
@@ -70,72 +53,52 @@ export default function MiniCalendar() {
         return weeks
     }
 
-    const handleHeaderClick = (direction) => {
+    const handleNavigation = (direction) => {
         if (direction === BACKWARD) {
-            const newMonth = calculateMonth(month, -1)
-            if (newMonth === 11) {
-                setYear(year - 1)
-            }
-            setMonth(newMonth)
-        }
-        if (direction === FORWARD) {
-            const newMonth = calculateMonth(month, 1)
-            if (newMonth === 0) {
-                setYear(year + 1)
-            }
-            setMonth(newMonth)
+            setMonth((prev) => (prev - 1 < 0 ? 11 : prev - 1))
+            if (month === 0) setYear((prev) => prev - 1)
+        } else {
+            setMonth((prev) => (prev + 1 > 11 ? 0 : prev + 1))
+            if (month === 11) setYear((prev) => prev + 1)
         }
     }
 
-    const generateMatrix = (month, year) => {
-        const daysInMonth = new Date(year, month + 1, 0).getDate()
-        const newMatrix = []
-        let dayCounter = 1
-
-        for (let i = 0; i < 6; i++) {
-            const row = []
-            for (let j = 0; j < 7; j++) {
-                row.push(dayCounter <= daysInMonth ? dayCounter : null)
-                dayCounter++
-            }
-            newMatrix.push(row)
+    const handleDayClick = (day, month, year) => {
+        setDaySelecionado(day)
+        setMonthSelecionado(month)
+        setYearSelecionado(year)
+        if (setSelectDate) {
+            setSelectDate('date', day, month, year)
         }
-
-        return newMatrix
     }
-    const handlestyle = (day, month) => {
-        if (daySelecionado !== null && monthSelecionado !== null) {
-            if (daySelecionado === day && monthSelecionado === month) {
+
+    const getDayStyle = (day, month) => {
+        if (daySelecionado !== null && monthSelecionado !== null && yearSelecionado !== null) {
+            if (daySelecionado === day && monthSelecionado === month && yearSelecionado === year) {
                 return style.today
             }
 
-            if (daySelecionado != day && day === new Date().getDate() && month === new Date().getMonth()) {
+            if (daySelecionado != day && day === new Date().getDate() && month === new Date().getMonth() && year === new Date().getFullYear()) {
                 return style.sinalizarDiaAtual
             }
         } else {
-            if (day === new Date().getDate() && month === new Date().getMonth()) {
+            if (day === new Date().getDate() && month === new Date().getMonth() && year === new Date().getFullYear()) {
                 return style.today
             }
         }
-    }
-
-    const handleDaySelecionado = (day, month) => {
-        console.log(day, month)
-        setDaySelecionado(day)
-        setMonthSelecionado(month)
     }
 
     const renderDayContent = (day, rowIndex, colIndex) => {
         const handleClick = () => {
-            handleDaySelecionado(day, month)
+            handleDayClick(day, month, year)
 
             if (day.prev) {
-                handleHeaderClick(BACKWARD)
-                handleDaySelecionado(day.prev, month - 1)
+                handleNavigation(BACKWARD)
+                handleDayClick(day.prev, month - 1, year)
             }
             if (day.aft) {
-                handleHeaderClick(FORWARD)
-                handleDaySelecionado(day.aft, month + 1)
+                handleNavigation(FORWARD)
+                handleDayClick(day.aft, month + 1, year)
             }
         }
         if (day.prev) {
@@ -152,23 +115,41 @@ export default function MiniCalendar() {
             )
         } else {
             return (
-                <td onClick={handleClick} className={handlestyle(day, month)} key={`row-${rowIndex}-col-${colIndex}`}>
+                <td onClick={handleClick} className={getDayStyle(day, month)} key={`row-${rowIndex}-col-${colIndex}`}>
                     <div className={style.calendarDayContainer}>{day}</div>
                 </td>
             )
         }
     }
 
+    useEffect(() => {
+        setDays(generateCalendarDays(month, year))
+    }, [month, year])
+
+    useEffect(() => {
+        if (data) {
+            const [dia, mes, ano] = data.split('/').map((part) => parseInt(part, 10))
+            setMonth(mes)
+            setYear(ano)
+            setDaySelecionado(dia)
+            setMonthSelecionado(mes)
+            setYearSelecionado(ano)
+        } else {
+            setMonth(new Date().getMonth())
+            setYear(new Date().getFullYear())
+        }
+    }, [data])
+
     return (
-        <div className={classNames('naoSelecionavel', style.containerMiniCalendar)}>
+        <div className={style.containerMiniCalendar}>
             <div className={style.miniCalendarHeader}>
-                <span onClick={() => handleHeaderClick(BACKWARD)} className={style.containerIcon}>
+                <span onClick={() => handleNavigation(BACKWARD)} className={style.containerIcon}>
                     <ArrowBackIcon className={classNames(style.icon, 'colorIconDefault')} />
                 </span>
                 <div className="flexRow">
-                    <span>{`${getMonthName(month)} ${year}`}</span>
+                    <span>{`${monthNames[month]} ${year}`}</span>
                 </div>
-                <span onClick={() => handleHeaderClick(FORWARD)} className={style.containerIcon}>
+                <span onClick={() => handleNavigation(FORWARD)} className={style.containerIcon}>
                     <ArrowFowardIcon className={classNames(style.icon, 'colorIconDefault')} />
                 </span>
             </div>

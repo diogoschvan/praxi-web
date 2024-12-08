@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap');
+
 :root {
     --gap-5: 5px;
     --gap-10: 10px;
@@ -47,6 +49,12 @@
 
 .flexCenterGap15 {
     gap: var(--gap-15);
+}
+
+.flexSpaceBetween {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .flexColumnCenter {
@@ -185,22 +193,32 @@
 
 /* Text Utilities */
 .text,
-.textSemiBold {
+.textSemiBold,
+.textWhite,
+.textSemiBoldWhite {
     font-family: var(--font-family);
     font-size: var(--font-size);
     color: var(--color-default);
 }
 
 .textSemiBold {
-    font-weight: 600;
+    font-weight: 500;
 }
-
 
 .textBoldTitle {
     font-size: 18px;
     font-weight: bold;
     font-family: var(--font-family);
     color: #474a59;
+}
+
+.textWhite {
+    color: #ffffff;
+}
+
+.textSemiBoldWhite {
+    font-weight: 500;
+    color: #ffffff;
 }
 
 .naoSelecionavel {
@@ -279,6 +297,7 @@
     background-color: var(--color-hover-light-pink);
     cursor: pointer;
     color: var(--color-active-bg);
+    border-radius: 6px;
 }
 
 .hoverBgCursorPinkFill:hover * {
@@ -362,4 +381,16 @@ input:checked + .slider:before {
 
 .slider.round:before {
     border-radius: 50%;
+}
+
+.colorTextPink{
+    color: var(--color-active-bg)
+}
+
+.fillPink{
+    fill: var(--color-active-bg)
+}
+
+.cursorPointer{
+    cursor: pointer;
 }

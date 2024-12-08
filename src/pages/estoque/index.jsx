@@ -7,7 +7,7 @@ import InventoryFilter from '@/components/modules/Estoque/InventoryFilter'
 
 export default function index() {
     return (
-        <div className={classNames(style.containerInventory, 'flexColumnCenter', 'naoSelecionavel')}>
+        <div className={classNames(style.containerInventory, 'flexColumnCenter')}>
             <div className="flexColumnCenter">
                 <div className={style.containerHeader}>
                     <span className="textBoldTitle">Controle de estoque</span>

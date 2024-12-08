@@ -30,7 +30,7 @@ export default function MyApp({ Component, pageProps }) {
             <div style={{ display: 'flex', position: 'relative' }}>
                 {isSidebarVisible && <Sidebar isSidebarFull={isSidebarFull} />}
                 <div
-                    className="flexCenter"
+                    className="flexCenter naoSelecionavel"
                     style={{
                         overflowY: 'auto',
                         height: 'calc(100vh - 63px)',
