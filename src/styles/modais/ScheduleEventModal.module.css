@@ -81,7 +81,7 @@
 }
 
 .typeButtonActive {
-    background-color: #8b47ff;
+    background-color: #2563EB;
     color: #ffffff;
     font-weight: 600;
 }
@@ -134,7 +134,7 @@
 .textInput:focus,
 .textInputObservation:focus,
 .textInputDay:focus {
-    border: 2px solid #8b47ff;
+    border: 2px solid #2563EB;
     outline: none;
 }
 
@@ -149,16 +149,16 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    color: #8b47ff;
+    color: #2563EB;
     cursor: pointer;
 }
 
 .iconColored {
-    fill: #8b47ff;
+    fill: #2563EB;
 }
 
 .textColored {
-    color: #8b47ff;
+    color: #2563EB;
 }
 
 .categoryInputWrapper {
@@ -181,7 +181,7 @@
 
 .containerMiniCalendar {
     width: 100%;
-    border: 2px solid #8b5bff;
+    border: 2px solid #2563EB;
     border-radius: 8px;
     padding: 20px;
     position: absolute;
@@ -194,7 +194,7 @@
     width: 100%;
     display: flex;
     align-items: center;
-    border: 2px solid #8b5bff;
+    border: 2px solid #2563EB;
     border-radius: 8px;
     position: absolute;
     box-sizing: border-box;
@@ -236,7 +236,7 @@
 }
 
 .timeValueSelected {
-    background-color: #8b5bff;
+    background-color: #2563EB;
     color: #ffffff;
 }
 
@@ -244,7 +244,7 @@
 .itemsDropDownColor {
     width: 100%;
     background-color: #ffffff;
-    border: 2px solid #8b5bff;
+    border: 2px solid #2563EB;
     border-radius: 8px;
     position: absolute;
     z-index: 999;
@@ -288,7 +288,7 @@
 }
 
 .customSelectActive {
-    border: 2px solid #8b5bff;
+    border: 2px solid #2563EB;
 }
 
 .colorItem {
@@ -313,7 +313,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #8b47ff;
+    background-color: #2563EB;
     color: #fff;
     border-radius: 8px;
     border: none;

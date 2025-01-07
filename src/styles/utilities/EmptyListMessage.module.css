@@ -12,18 +12,18 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background-color: #f1e8ff;
+    background-color: #E7F1FF;
 }
 
 .icon {
-    fill: #8b5bff;
+    fill: #2563EB;
 }
 
 /* Container para adicionar item */
 .addItemContainer {
     width: 220px;
     height: 42px;
-    background-color: #8b5bff;
+    background-color: #2563EB;
     display: flex;
     align-items: center;
     justify-content: center;
