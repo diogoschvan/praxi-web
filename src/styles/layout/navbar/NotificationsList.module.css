@@ -77,14 +77,14 @@
 }
 
 .active {
-    background-color: #2563EB;
+    background-color: #7C83FD;
     color: #fff;
 }
 
 .ChateIcon {
     height: 40px;
     width: 40px;
-    stroke: #2563EB;
+    stroke: #7C83FD;
 }
 
 /* Media Queries */
