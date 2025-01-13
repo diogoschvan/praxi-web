@@ -75,7 +75,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #f5f6f7;
+    background-color: #F0F4FF;
     border-radius: 8px;
 }
 
@@ -100,8 +100,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #f1e8ff;
-    color: #8b47ff;
+    background-color: #F4F9FF;
+    color: #7C83FD;
     border-radius: 8px;
     cursor: pointer;
 }
@@ -141,16 +141,16 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    color: #8b47ff;
+    color: #7C83FD;
     cursor: pointer;
 }
 
 .iconColored {
-    fill: #8b47ff;
+    fill: #7C83FD;
 }
 
 .textColored {
-    color: #8b47ff;
+    color: #7C83FD;
 }
 
 .categoryInputWrapper {
@@ -205,7 +205,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #8b47ff;
+    background-color: #7C83FD;
     color: #fff;
     border-radius: 8px;
     border: none;

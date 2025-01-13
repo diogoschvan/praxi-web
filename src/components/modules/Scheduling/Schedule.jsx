@@ -6,9 +6,7 @@ import ArrowBackIcon from '@/assets/icons/ArrowBackIcon'
 import ArrowFowardIcon from '@/assets/icons/ArrowFowardIcon'
 import CalendarWeeklyIcon from '@/assets/icons/CalendarWeeklyIcon'
 import ArrowDownIcon from '@/assets/icons/ArrowDownIcon'
-import Day from '@/components/modules/Scheduling/Day'
 import Week from '@/components/modules/Scheduling/Week'
-import Month from '@/components/modules/Scheduling/Month'
 
 export default function Agenda({ onSelectDate }) {
     const [viewMode, setViewMode] = useState('week')
@@ -19,9 +17,7 @@ export default function Agenda({ onSelectDate }) {
     const [selectedWeek, setSelectedWeek] = useState({ days: [] })
 
     const viewComponents = {
-        // day: <Day />,
         week: selectedWeek.days.length > 0 ? <Week dados={selectedWeek} /> : null
-        // month: <Month />
     }
     const monthNames = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
