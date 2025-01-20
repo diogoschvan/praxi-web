@@ -2,13 +2,24 @@ import React, { useState } from 'react'
 
 import style from '@/styles/modais/CadastroCategoryModal.module.css'
 
+import { postProductCategory } from '@/pages/api/Stock/stock'
 import CloseIcon from '@/assets/icons/CloseIcon'
 
 export default function CadastroCategoryModal({ onClose }) {
-    const [isChecked, setIsChecked] = useState(false)
+    const [category, setCategory] = useState({
+        name: '',
+        status: true
+    })
 
     const handleToggle = () => {
-        setIsChecked(!isChecked)
+        setCategory((prev) => ({ ...prev, active: !prev.active }))
+    }
+
+    const handleSubmit = async (category) => {
+
+        await postProductCategory(category)
+
+        onClose()
     }
 
     return (
@@ -24,13 +35,18 @@ export default function CadastroCategoryModal({ onClose }) {
                 <div className={style.formSection}>
                     <div className={style.formFieldGroup}>
                         <label className="text">Nome*</label>
-                        <input type="text" className={style.textInput} placeholder="Digite" />
+                        <input
+                            type="text"
+                            className={style.textInput}
+                            placeholder="Digite"
+                            onChange={(e) => setCategory((category) => ({ ...category, name: e.target.value }))}
+                        />
                     </div>
                     <div>
                         <label className="text">Ativo</label>
                         <span className={style.toggleSwitchContainer}>
                             <label className="switch">
-                                <input type="checkbox" checked={isChecked} onChange={handleToggle} />
+                                <input type="checkbox" checked={category.status} onChange={handleToggle} />
                                 <span className="slider round"></span>
                             </label>
                         </span>
@@ -38,7 +54,7 @@ export default function CadastroCategoryModal({ onClose }) {
                 </div>
 
                 <div className={style.modalActionsBar}>
-                    <button className={style.primaryActionButton} onClick={onClose}>
+                    <button className={style.primaryActionButton} onClick={() => handleSubmit(category)}>
                         Cadastrar
                     </button>
                 </div>

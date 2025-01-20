@@ -1,41 +1,64 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import classNames from 'classnames'
+import { postClient, updateClient } from '../../pages/api/Register/client'
+
 import style from '@/styles/modais/ClientModal.module.css'
 
 import CloseIcon from '@/assets/icons/CloseIcon'
-import BoxIcon from '@/assets/icons/BoxIcon'
 
-export default function ClientModal({ onClose, onToggleCategory, item }) {
-    // Use o item recebido para inicializar os campos no modo de edição
-    const [isChecked, setIsChecked] = useState({
-        user_active: item ? item.active : true,
-        notify_email: item ? item.notify_email : false,
-        notify_sms: item ? item.notify_sms : false,
-        notify_whatsapp: item ? item.notify_whatsapp : false
+export default function ClientModal({ onClose, item, onEventChange }) {
+    const [client, setClient] = useState({
+        name: item ? item.name : '',
+        email: item ? item.email : '',
+        phone_number: item ? item.phone_number : '',
+        date_of_birth: item ? item.date_of_birth : '',
+        cpf_number: item ? item.cpf_number : '',
+        gender: item ? item.gender : '',
+        send_notification_email: item ? item.send_notification_email : false,
+        send_notification_sms: item ? item.send_notification_sms : false,
+        send_notification_whatsapp: item ? item.send_notification_whatsapp : false,
+        path_image: item ? item.path_image : 'storage/images/default_client_image.png',
+        has_access_to_the_system: item ? item.has_access_to_the_system : false,
+        password: item ? item.password : '',
+        group_id: item ? item.$group_id : '',
+        status: item ? item.$status : true
     })
-    const [name, setName] = useState(item ? item.nome : '')
-    const [email, setEmail] = useState(item ? item.email : '')
-    const [phone, setPhone] = useState(item ? item.phone : '')
-    const [dateOfBirth, setDateOfBirth] = useState(item ? item.dateOfBirth : '')
-    const [cpf, setCpf] = useState(item ? item.cpf : '')
-    const [rg, setRg] = useState(item ? item.rg : '')
-    const [gender, setGender] = useState(item ? item.gender : '')
+    const [imagePreview, setImagePreview] = useState(null)
+    const [imageBase64, setImageBase64] = useState(null)
+
+    const handleImageChange = (e) => {
+        const file = e.target.files[0]
+        if (file) {
+            const reader = new FileReader()
+            reader.onloadend = () => {
+                setImagePreview(reader.result)
+                setImageBase64(reader.result.split(',')[1])
+            }
+            reader.readAsDataURL(file)
+        }
+    }
 
     const handleToggle = (field) => {
-        setIsChecked((prevState) => ({
+        setClient((prevState) => ({
             ...prevState,
             [field]: !prevState[field]
         }))
     }
 
-    const handleSubmit = () => {
-        if (item) {
-            // Lógica para editar o item
-            console.log('Salvando item editado', { name, barcode, isChecked, minStock, maxStock })
-        } else {
-            // Lógica para cadastrar um novo item
-            console.log('Cadastrando novo item', { name, barcode, isChecked, minStock, maxStock })
+    const handleSubmit = async (client) => {
+        const clientData = {
+            ...client,
+            date_of_birth: client.date_of_birth.split('/').reverse().join('-'),
+            image_base_64: imageBase64
         }
+
+        delete clientData.path_image
+        delete clientData.group_id
+
+        item ? await updateClient(item.id, clientData) : await postClient(clientData)
+
+        onEventChange()
+
         onClose()
     }
 
@@ -59,12 +82,30 @@ export default function ClientModal({ onClose, onToggleCategory, item }) {
                                 <div className={classNames(style.imageUploadWrapper, 'flexCenter')}>
                                     <div className={style.imagePreviewBox}>
                                         <span className="flexCenter">
-                                            <BoxIcon className={classNames(style.imagePlaceholderIcon, 'colorIconDefault')} />
+                                            {imagePreview ? (
+                                                <img className={style.imagePreview} title="Cliente" src={imagePreview} alt="Cliente" />
+                                            ) : (
+                                                <img
+                                                    className={style.imagePreview}
+                                                    title="Cliente"
+                                                    src={process.env.NEXT_PUBLIC_API_URL + '/' + client.path_image}
+                                                    alt="Cliente"
+                                                />
+                                            )}
                                         </span>
                                     </div>
                                     <div className={style.uploadInstructionsContainer}>
                                         <span className="textSemiBold">Selecione um arquivo JPG ou PNG do seu dispositivo</span>
-                                        <span className={classNames(style.imageUploadButton, 'text')}>Escolher imagem</span>
+                                        <label className={classNames(style.imageUploadButton, 'text')} htmlFor="imageInput">
+                                            Escolher imagem
+                                        </label>
+                                        <input
+                                            id="imageInput"
+                                            type="file"
+                                            accept="image/*"
+                                            style={{ display: 'none' }}
+                                            onChange={handleImageChange}
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -76,8 +117,8 @@ export default function ClientModal({ onClose, onToggleCategory, item }) {
                                         type="text"
                                         className={style.textInput}
                                         placeholder="Digite"
-                                        value={name}
-                                        onChange={(e) => setName(e.target.value)}
+                                        value={client.name}
+                                        onChange={(e) => setClient({ ...client, name: e.target.value })}
                                     />
                                 </div>
 
@@ -87,8 +128,8 @@ export default function ClientModal({ onClose, onToggleCategory, item }) {
                                         type="text"
                                         className={style.textInput}
                                         placeholder="Digite"
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
+                                        value={client.email}
+                                        onChange={(e) => setClient({ ...client, email: e.target.value })}
                                     />
                                 </div>
                             </div>
@@ -102,8 +143,8 @@ export default function ClientModal({ onClose, onToggleCategory, item }) {
                                     type="text"
                                     className={style.textInput}
                                     placeholder="Digite"
-                                    value={phone}
-                                    onChange={(e) => setPhone(e.target.value)}
+                                    value={client.phone_number}
+                                    onChange={(e) => setClient({ ...client, phone_number: e.target.value })}
                                 />
                             </div>
                             <div className={style.formFieldGroup}>
@@ -112,8 +153,8 @@ export default function ClientModal({ onClose, onToggleCategory, item }) {
                                     type="text"
                                     className={style.textInput}
                                     placeholder="Digite"
-                                    value={dateOfBirth}
-                                    onChange={(e) => setDateOfBirth(e.target.value)}
+                                    value={client.date_of_birth}
+                                    onChange={(e) => setClient({ ...client, date_of_birth: e.target.value })}
                                 />
                             </div>
                         </div>
@@ -124,18 +165,8 @@ export default function ClientModal({ onClose, onToggleCategory, item }) {
                                     type="text"
                                     className={style.textInput}
                                     placeholder="Digite"
-                                    value={cpf}
-                                    onChange={(e) => setCpf(e.target.value)}
-                                />
-                            </div>
-                            <div className={style.formFieldGroup}>
-                                <label className="textSemiBold">RG</label>
-                                <input
-                                    type="text"
-                                    className={style.textInput}
-                                    placeholder="Digite"
-                                    value={rg}
-                                    onChange={(e) => setRg(e.target.value)}
+                                    value={client.cpf_number}
+                                    onChange={(e) => setClient({ ...client, cpf_number: e.target.value })}
                                 />
                             </div>
                         </div>
@@ -146,8 +177,8 @@ export default function ClientModal({ onClose, onToggleCategory, item }) {
                                     type="text"
                                     className={style.textInput}
                                     placeholder="Digite"
-                                    value={gender}
-                                    onChange={(e) => setGender(e.target.value)}
+                                    value={client.gender}
+                                    onChange={(e) => setClient({ ...client, gender: e.target.value })}
                                 />
                             </div>
 
@@ -155,7 +186,7 @@ export default function ClientModal({ onClose, onToggleCategory, item }) {
                                 <label className="textSemiBold">Ativo</label>
                                 <span className={style.toggleSwitchContainer}>
                                     <label className="switch">
-                                        <input type="checkbox" checked={isChecked.user_active} onChange={() => handleToggle('user_active')} />
+                                        <input type="checkbox" checked={client.status} onChange={() => handleToggle('status')} />
                                         <span className="slider round"></span>
                                     </label>
                                 </span>
@@ -170,7 +201,11 @@ export default function ClientModal({ onClose, onToggleCategory, item }) {
                             <div className={style.formFieldGroupNotifications}>
                                 <span className={style.toggleSwitchContainer}>
                                     <label className="switch">
-                                        <input type="checkbox" checked={isChecked.notify_email} onChange={() => handleToggle('notify_email')} />
+                                        <input
+                                            type="checkbox"
+                                            checked={client.send_notification_email}
+                                            onChange={() => handleToggle('send_notification_email')}
+                                        />
                                         <span className="slider round"></span>
                                     </label>
                                 </span>
@@ -179,7 +214,11 @@ export default function ClientModal({ onClose, onToggleCategory, item }) {
                             <div className={style.formFieldGroupNotifications}>
                                 <span className={style.toggleSwitchContainer}>
                                     <label className="switch">
-                                        <input type="checkbox" checked={isChecked.notify_sms} onChange={() => handleToggle('notify_sms')} />
+                                        <input
+                                            type="checkbox"
+                                            checked={client.send_notification_sms}
+                                            onChange={() => handleToggle('send_notification_sms')}
+                                        />
                                         <span className="slider round"></span>
                                     </label>
                                 </span>
@@ -188,7 +227,11 @@ export default function ClientModal({ onClose, onToggleCategory, item }) {
                             <div className={style.formFieldGroupNotifications}>
                                 <span className={style.toggleSwitchContainer}>
                                     <label className="switch">
-                                        <input type="checkbox" checked={isChecked.notify_whatsapp} onChange={() => handleToggle('notify_whatsapp')} />
+                                        <input
+                                            type="checkbox"
+                                            checked={client.send_notification_whatsapp}
+                                            onChange={() => handleToggle('send_notification_whatsapp')}
+                                        />
                                         <span className="slider round"></span>
                                     </label>
                                 </span>
@@ -196,10 +239,44 @@ export default function ClientModal({ onClose, onToggleCategory, item }) {
                             </div>
                         </div>
                     </div>
+
+                    {/* Permições */}
+                    <div className={style.notificationSection}>
+                        <label className="textBoldTitle">Acessos</label>
+                        <div className={style.notificationformRowLayout}>
+                            <div className={style.formFieldGroupNotifications}>
+                                <span className={style.toggleSwitchContainer}>
+                                    <label className="switch">
+                                        <input
+                                            type="checkbox"
+                                            checked={client.has_access_to_the_system}
+                                            onChange={() => handleToggle('has_access_to_the_system')}
+                                        />
+                                        <span className="slider round"></span>
+                                    </label>
+                                </span>
+                                <label className="textSemiBold">Libera acesso ao sistema</label>
+                            </div>
+                            {client.has_access_to_the_system && (
+                                <>
+                                    <div className={style.formFieldGroup}>
+                                        <label className="textSemiBold">Senha</label>
+                                        <input
+                                            type="text"
+                                            className={style.textInput}
+                                            placeholder="Digite"
+                                            value={client.password}
+                                            onChange={(e) => setClient({ ...client, password: e.target.value })}
+                                        />
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    </div>
                 </div>
 
                 <div className={style.modalActionsBar}>
-                    <button className={style.primaryActionButton} onClick={handleSubmit}>
+                    <button className={style.primaryActionButton} onClick={() => handleSubmit(client)}>
                         {item ? 'Salvar' : 'Cadastrar'}
                     </button>
                 </div>
