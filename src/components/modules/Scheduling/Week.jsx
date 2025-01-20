@@ -2,7 +2,14 @@ import { useState, useEffect } from 'react'
 import React from 'react'
 import classNames from 'classnames'
 
-import { getConfigSchedule, getEventsSchedule } from '@/pages/api/schedule'
+import { getConfigSchedule } from '@/pages/api/Scheduling/configSchedule'
+import { getEvents } from '@/pages/api/Scheduling/event'
+import { getClients } from '@/pages/api/Register/client'
+import { getProfessionals } from '@/pages/api/Register/user'
+import { getEventProcedures } from '@/pages/api/Scheduling/eventProcedure'
+import { getEventStatus } from '@/pages/api/Scheduling/eventStatus'
+import { getEventColors } from '@/pages/api/Scheduling/eventColor'
+import { getEventRecurrences } from '@/pages/api/Scheduling/eventRecurrence'
 import ScheduleEventModal from '@/components/modais/ScheduleEventModal'
 import style from '@/styles/scheduling/Week.module.css'
 
@@ -20,6 +27,14 @@ export default function Week({ dados }) {
     const [eventoNovo, setEventoNovo] = useState([])
     const [eventToEdit, setEventToEdit] = useState([])
     const [holidays, setHolidays] = useState([])
+    const [formOptions, setFormOptions] = useState({
+        clients: [],
+        professionals: [],
+        procedures: [],
+        status: [],
+        colors: [],
+        recurrences: []
+    })
 
     const generateTimeSlots = (interval) => {
         const slots = []
@@ -37,7 +52,7 @@ export default function Week({ dados }) {
     const dataTime = generateTimeSlots(15) // Gerando os horários menores
     const weekDays = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 
-    const fetchConfig = async () => {
+    const fetchGetConfig = async () => {
         try {
             const output = await getConfigSchedule()
             setConfig(output.data)
@@ -46,12 +61,16 @@ export default function Week({ dados }) {
         }
     }
 
-    const fetchEvents = async () => {
+    const fetchGetEvents = async () => {
         try {
-            const output = await getEventsSchedule(dados.startDay, dados.endDay, dados.month, dados.year)
+            const startDay = `${dados.year}-${dados.month === 11 ? 12 : dados.month + 1}-${dados.startDay}`
+            const endDay = `${dados.year}-${dados.month + 1}-${dados.endDay}`
+
+            const output = await getEvents(startDay, endDay)
+
             setEventos(output.data)
         } catch (error) {
-            console.error('Erro:', error)
+            console.error('Erro ao carregar eventos:', error)
         }
     }
 
@@ -68,8 +87,42 @@ export default function Week({ dados }) {
         }
     }
 
+    const fetchFormOptions = async () => {
+        try {
+            const [clients, professionals, procedures, status, colors, recurrences] = await Promise.all([
+                getClients(),
+                getProfessionals(),
+                getEventProcedures(),
+                getEventStatus(),
+                getEventColors(),
+                getEventRecurrences()
+            ])
+
+            if (clients.data) {
+                clients.data.names = clients.data.map((item) => item.name)
+            }
+            if (procedures.data) {
+                procedures.data.names = procedures.data.map((item) => item.name)
+            }
+            if (recurrences.data) {
+                recurrences.data.names = recurrences.data.map((item) => item.name)
+            }
+
+            setFormOptions({
+                clients: clients.data || [],
+                professionals: professionals.data || [],
+                procedures: procedures.data || [],
+                status: status.data || [],
+                colors: colors.data || [],
+                recurrences: recurrences.data || []
+            })
+        } catch (error) {
+            console.error('Erro ao buscar opções do formulário:', error)
+        }
+    }
+
     const handleMouseDown = (hourIndex, hora, dayIndex) => {
-        setStartCell({ hourIndex, hora, dayIndex })
+        setStartCell({ hourIndex, hora })
         setDraggedCells([{ hourIndex, dayIndex }])
     }
 
@@ -89,7 +142,6 @@ export default function Week({ dados }) {
 
     const handleMouseUp = (date, hora) => {
         setEventoNovo({
-            day: startCell.dayIndex,
             date: date + '/' + (month + 1) + '/' + year,
             start: startCell.hora < hora ? startCell.hora : hora,
             end: hora < startCell.hora ? startCell.hora : hora
@@ -110,50 +162,51 @@ export default function Week({ dados }) {
         return hours
     }
 
-    const handleLoadCellContent = (style, hourIndex, hora, dayIndex, eventos, draggedCells, editEvent, dia) => {
+    const handleLoadCellContent = (style, hourIndex, hora, dayIndex, eventos, draggedCells, editEvent) => {
         let cellContent = []
         let currentEventId = null
+        if (eventos && eventos.length > 0) {
+            // Filtra os eventos que ocorrem no mesmo dia e hora
+            const overlappingEvents = eventos.filter((evento) => {
+                const startHour = timeToHour(evento.start_time)
+                const endHour = timeToHour(evento.end_time)
+                const currentHour = timeToHour(hora)
+                return dayIndex === evento.selected_day_index && currentHour >= startHour && currentHour < endHour
+            })
 
-        // Filtra os eventos que ocorrem no mesmo dia e hora
-        const overlappingEvents = eventos.filter((evento) => {
-            const startHour = timeToHour(evento.start)
-            const endHour = timeToHour(evento.end)
-            const currentHour = timeToHour(hora)
-            return dayIndex === evento.dayIndex && currentHour >= startHour && currentHour < endHour
-        })
+            eventos.forEach((evento, eventoIndex) => {
+                const startHour = timeToHour(evento.start_time)
+                const endHour = timeToHour(evento.end_time)
+                const currentHour = timeToHour(hora)
 
-        eventos.forEach((evento, eventoIndex) => {
-            const startHour = timeToHour(evento.start)
-            const endHour = timeToHour(evento.end)
-            const currentHour = timeToHour(hora)
+                const isEventCell = dayIndex === evento.selected_day_index && hora == evento.start_time
+                const jaExibido = currentEventId === evento.id
 
-            const isEventCell = dayIndex === evento.dayIndex && hora == evento.start
-            const jaExibido = currentEventId === evento.id
-
-            if (isEventCell && currentHour === startHour && !jaExibido) {
-                const duration = (endHour - startHour) * 4 * 25
-                const leftOffset = (overlappingEvents.findIndex((e) => e.id === evento.id) * 100) / overlappingEvents.length
-                const width = overlappingEvents.length > 1 ? 75 / overlappingEvents.length : ''
-                cellContent.push(
-                    <div
-                        key={eventoIndex}
-                        onClick={() => editEvent(evento)}
-                        className={style.event_block}
-                        style={{
-                            height: `${duration}px`,
-                            backgroundColor: evento.color,
-                            position: 'absolute',
-                            left: `${leftOffset}%`,
-                            width: `${width}%`
-                        }}
-                    >
-                        <span className="textSemiBoldWhite">{evento.client}</span>
-                        <span className="textWhite">{evento.start + ' - ' + evento.end}</span>
-                    </div>
-                )
-                currentEventId = evento.id
-            }
-        })
+                if (isEventCell && currentHour === startHour && !jaExibido) {
+                    const duration = (endHour - startHour) * 4 * 25
+                    const leftOffset = (overlappingEvents.findIndex((e) => e.id === evento.id) * 100) / overlappingEvents.length
+                    const width = overlappingEvents.length > 1 ? 75 / overlappingEvents.length : ''
+                    cellContent.push(
+                        <div
+                            key={eventoIndex}
+                            onClick={() => editEvent(evento)}
+                            className={style.event_block}
+                            style={{
+                                height: `${duration}px`,
+                                backgroundColor: evento.color,
+                                position: 'absolute',
+                                left: `${leftOffset}%`,
+                                width: `${width}%`
+                            }}
+                        >
+                            <span className="textSemiBoldWhite">{evento.client}</span>
+                            <span className="textWhite">{evento.start_time + ' - ' + evento.end_time}</span>
+                        </div>
+                    )
+                    currentEventId = evento.id
+                }
+            })
+        }
 
         const isCellDragged = draggedCells.some((cell) => cell.hourIndex === hourIndex && cell.dayIndex === dayIndex)
 
@@ -171,7 +224,6 @@ export default function Week({ dados }) {
                 }
                 return holidays.current_month && holidays.current_month.some((holiday) => holiday.day === day)
             } else if ((weekIndex === 4 || weekIndex === 5) && days[0] !== 1 && days[6] !== 30) {
-                console.log(days, holidays)
                 if (holidays.next_month && holidays.next_month.some((holiday) => holiday.day === day)) {
                     return true
                 }
@@ -186,16 +238,18 @@ export default function Week({ dados }) {
 
     const isToday = (day, month, year) => {
         const today = new Date()
-        console.log(today.getDate(), today.getMonth(), today.getFullYear())
         return day === today.getDate() && month === today.getMonth() && year === today.getFullYear()
     }
 
     const handleSelectDay = (day, index, weekIndex, direction) => {
-        console.log(day, index, weekIndex, direction)
         return (
             isToday(day, month, year) ||
             (index === 0 && !isToday(day, month, year) && (direction === 'BACKWARD' || direction === 'FORWARD') && weekIndex !== 0 && weekIndex !== 1)
         )
+    }
+
+    const handleEventChange = () => {
+        fetchGetEvents()
     }
 
     useEffect(() => {
@@ -205,8 +259,8 @@ export default function Week({ dados }) {
             setYear(dados.year)
             setWeekIndex(dados.index)
             setDirection(dados.direction ?? null)
-            fetchConfig()
-            fetchEvents()
+
+            fetchGetEvents()
         }
     }, [dados])
 
@@ -217,8 +271,8 @@ export default function Week({ dados }) {
     }, [year, month])
 
     useEffect(() => {
-        fetchConfig()
-        fetchEvents()
+        fetchGetConfig()
+        fetchFormOptions()
     }, [])
 
     return (
@@ -226,8 +280,8 @@ export default function Week({ dados }) {
             <div className={style.calendar_header}>
                 <div className={style.empty_header}></div>
                 {days.map((day, index) => (
-                    <div>
-                        <div className={style.item_header} key={index}>
+                    <div key={index}>
+                        <div className={style.item_header}>
                             <div
                                 className={classNames(style.containerDay, {
                                     [style.today]: handleSelectDay(day, index, weekIndex, direction),
@@ -254,11 +308,15 @@ export default function Week({ dados }) {
                                 dayIndex,
                                 eventos,
                                 draggedCells,
-                                editEvent,
-                                days[dayIndex]
+                                editEvent
                             )
-                            const isWorkingDay = config?.workDays.includes(day)
-                            const isWorkingHour = hour >= config?.startOfWorkday && hour <= config?.endOfWorkday
+                            const isWorkingDay = config?.some((item) => {
+                                return item.day_of_week === day && item.is_working_day
+                            })
+
+                            const isWorkingHour = config?.some((item) => {
+                                return hour >= item.start_time && hour <= item.end_time
+                            })
                             const isHalfHour = !String(hour).endsWith('0')
                             return (
                                 <div
@@ -283,8 +341,15 @@ export default function Week({ dados }) {
                     </React.Fragment>
                 ))}
             </div>
+
             {isModalOpen && (
-                <ScheduleEventModal onClose={() => setIsModalOpen(false)} newEvent={eventoNovo} eventToEdit={eventToEdit} workSchedule={config} />
+                <ScheduleEventModal
+                    onClose={() => setIsModalOpen(false)}
+                    newEvent={eventoNovo}
+                    eventToEdit={eventToEdit}
+                    onEventChange={handleEventChange}
+                    formOptions={formOptions}
+                />
             )}
         </div>
     )

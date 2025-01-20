@@ -8,7 +8,7 @@ import TrashIcon from '@/assets/icons/TrashIcon'
 import UserIcon from '@/assets/icons/ProfileIcon'
 import CriticalIcon from '@/assets/icons/CriticalIcon'
 
-export default function DeleteItemModal({ onClose, text, subText, type, itemId }) {
+export default function DeleteItemModal({ onClose, text, subText, type, onDelete }) {
     // Definir cores e ícones com base no tipo
     const typeConfig = {
         user: {
@@ -47,7 +47,7 @@ export default function DeleteItemModal({ onClose, text, subText, type, itemId }
                     <button className={classNames('text', style.deleteModalCancelButton)} onClick={onClose}>
                         Cancelar
                     </button>
-                    <button className={classNames('text', style.deleteModalConfirmButton)} style={{ backgroundColor: currentTypeConfig.color }}>
+                    <button className={classNames('text', style.deleteModalConfirmButton)} style={{ backgroundColor: currentTypeConfig.color }} onClick={onDelete}>
                         {type === 'critical' ? 'Deletar Permanentemente' : 'Prosseguir'}
                     </button>
                 </div>

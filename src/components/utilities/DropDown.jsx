@@ -11,8 +11,8 @@ export default function DropDown({ customStyle = {}, label, selected, options, i
             <div className="flexSpaceBetween">
                 <label className={customStyle.text ? customStyle.text : 'textSemiBold'}>{label}</label>
                 {onRegister && (
-                    <div className='flexCenter' onClick={onRegister}>
-                        <PlusIcon className='icon fillPink ' />
+                    <div className="flexCenter" onClick={onRegister}>
+                        <PlusIcon className="icon fillPink " />
                         <span className="textSemiBold colorTextPink cursorPointer">Adicionar</span>
                     </div>
                 )}
@@ -28,7 +28,7 @@ export default function DropDown({ customStyle = {}, label, selected, options, i
                 </div>
                 {isOpen && (
                     <div className={style.customSelectOptions} style={customStyle.customSelectOptions}>
-                        {options.map((option) => (
+                        {options?.map((option) => (
                             <div
                                 key={option}
                                 className={classNames('text', style.customSelectOption, {

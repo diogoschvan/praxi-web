@@ -2,6 +2,8 @@ import React, { useState, useEffect, use } from 'react'
 import classNames from 'classnames'
 import style from '@/styles/modais/ScheduleEventModal.module.css'
 
+import { postEvent, updateEvent } from '../../pages/api/Scheduling/event'
+import { getClients } from '../../pages/api/Register/client'
 import CloseIcon from '@/assets/icons/CloseIcon'
 import ArrowDownIcon from '@/assets/icons/ArrowDownIcon'
 import DropDown from '@/components/utilities/DropDown'
@@ -9,24 +11,11 @@ import MiniCalendar from '../modules/Scheduling/MiniCalendar'
 import ModalClient from './ClientModal'
 import AlertModal from './AlertModal'
 
-export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, workSchedule }) {
+export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onEventChange, formOptions }) {
     const [modal, setModalOpen] = useState({
         modalClient: false,
         modalAlert: false,
         modalDeleteItem: false
-    })
-    const [eventData, setEventData] = useState({
-        type: 'Agendamento',
-        client: 'Selecione',
-        professional: '',
-        procedures: 'Selecione',
-        status: 'Agendado',
-        color: '#c2c4d6',
-        observations: 'Digite',
-        date: null,
-        startTime: null,
-        endTime: null,
-        recurrence: 'Não se repete'
     })
     const [dateMiniCalendar, setDateMiniCalendar] = useState(null)
     const [refresh, setRefresh] = useState(false)
@@ -43,40 +32,31 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, wor
         isDropDownRecurrenceOpen: false
     })
 
-    const [proceed, setProceed] = useState(false);
     const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'))
     const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'))
 
     const types = ['Agendamento', 'Bloqueio de Tempo', 'Lembrete']
-    const clients = ['Cliente 1', 'Cliente 2', 'Cliente 3']
-    const professionals = ['Profissional 1', 'Profissional 2', 'Profissional 3']
-    const procedures = ['Local 1', 'Local 2', 'Local 3']
-    const statuses = ['Agendado', 'Confirmado', 'Reagendado', 'Cancelado', 'Não Compareceu', 'Aguardando', 'Finalizado']
-    const colors = [
-        '#c2c4d6',
-        '#fbcfa3',
-        '#ffdb8a',
-        '#e1ff7a',
-        '#baff8a',
-        '#8affb3',
-        '#8ff2f4',
-        '#8fcaff',
-        '#b0aaff',
-        '#d1a3ff',
-        '#ff9ffb',
-        '#ff9fba',
-        '#ff9f9a'
-    ]
-    const recurrences = [
-        'Não se repete',
-        'Todos os dias',
-        'Toda semana',
-        'Todo mês',
-        'A cada dois meses',
-        'A cada trimestre',
-        'A cada seis meses',
-        'Todo ano'
-    ]
+    const [clients, setClients] = useState([])
+    const [professionals, setProfessionals] = useState([])
+    const [procedures, setProcedures] = useState([])
+    const [status, setEventStatus] = useState([])
+    const [colors, setEventColors] = useState([])
+    const [recurrences, setEventRecurrences] = useState([])
+
+    const [eventData, setEventData] = useState({
+        type: 'Agendamento',
+        client: 'Selecione',
+        professional: 'Selecione',
+        procedure: 'Selecione',
+        status: 'Agendado',
+        color: '#c2c4d6',
+        observations: 'Digite',
+        selectedDayIndex: null,
+        date: null,
+        startTime: null,
+        endTime: null,
+        recurrence: 'Não se repete'
+    })
 
     const handleToggleEventData = (field, value) => {
         setEventData((prevState) => ({
@@ -130,6 +110,14 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, wor
         }))
     }
 
+    const fetchGetClients = async () => {
+        const output = await getClients()
+
+        output.data.names = output.data.map((item) => item.name)
+
+        setClients(output.data)
+    }
+
     const handleChangeData = (targuet, field) => {
         if (targuet) {
             let value = targuet.replace(/\D/g, '') // Remove todos os caracteres não numéricos
@@ -177,19 +165,24 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, wor
         }))
     }
 
+    const hadleChangeClient = () => {
+        fetchGetClients()
+    }
+
     useEffect(() => {
         if (eventToEdit) {
             setEventData({
                 type: eventToEdit.type,
                 client: eventToEdit.client,
                 professional: eventToEdit.professional,
-                procedures: eventToEdit.procedures,
+                procedure: eventToEdit.procedure,
                 status: eventToEdit.status,
                 color: eventToEdit.color,
                 observations: eventToEdit.observations,
+                selectedDayIndex: eventToEdit.selected_day_index,
                 date: eventToEdit.date,
-                startTime: eventToEdit.start,
-                endTime: eventToEdit.end,
+                startTime: eventToEdit.start_time,
+                endTime: eventToEdit.end_time,
                 recurrence: eventToEdit.recurrence
             })
             const [day, month, year] = eventToEdit.date.split('/')
@@ -197,7 +190,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, wor
         } else {
             setEventData((prevState) => ({
                 ...prevState,
-                professional: professionals[0],
+                client: formOptions.clients.length > 0 ? 'Selecione' : 'Cliente não cadastrado',
                 date: newEvent.date,
                 startTime: newEvent.start,
                 endTime: newEvent.end
@@ -207,24 +200,48 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, wor
         }
     }, [eventToEdit])
 
-    const handleSubmit = (event) => {
-        const daysOfWeek = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab']
+    useEffect(() => {
+        if (formOptions) {
+            setClients(formOptions.clients)
+            setProfessionals(formOptions.professionals)
+            setProcedures(formOptions.procedures)
+            setEventStatus(formOptions.status)
+            setEventColors(formOptions.colors)
+            setEventRecurrences(formOptions.recurrences)
+        }
+    }, [])
 
-        const [day, month, year] = event.date.split('/')
-        const date = new Date(year, month - 1, day)
+    const handleSubmit = async (event) => {
+        try {
+            try {
+                const [day, month, year] = event.date.split('/').map(Number)
+                const date = new Date(year, month - 1, day) // month - 1 porque os meses começam em 0
 
-        const indexOfDay = date.getDay()
+                const data = {
+                    event_type: event.type,
+                    client_id: clients?.find((client) => client.name === event.client)?.id,
+                    professional_id: professionals?.find((professional) => professional.name === event.professional)?.id,
+                    event_procedure_id: procedures?.find((procedure) => procedure.name === event.procedure)?.id,
+                    event_status_id: status?.find((status) => status.name === event.status)?.id,
+                    event_color_id: colors?.find((color) => color.hash === event.color)?.id,
+                    observations: event.observations,
+                    selected_day_index: date.getDay(),
+                    date: event.date.split('/').reverse().join('-'),
+                    start_event: event.startTime,
+                    end_event: event.endTime,
+                    event_recurrence_id: recurrences?.find((recurrence) => recurrence.name === event.recurrence)?.id
+                }
 
-        // Obtenha o nome do dia da semana
-        const dayOfWeek = daysOfWeek[indexOfDay]
+                const output = eventToEdit ? await updateEvent(eventToEdit.id, data) : await postEvent(data)
 
-        const isDayAllowed = workSchedule.workDays.includes(dayOfWeek)
-        const isTimeAllowed = event.startTime >= workSchedule.startOfWorkday && event.endTime <= workSchedule.endOfWorkday
-
-        if (!isDayAllowed || !isTimeAllowed) {
-            if(!proceed){
-                handleModal('modalAlert')
+                onEventChange()
+            } catch (error) {
+                console.error('Erro:', error)
             }
+
+            onClose()
+        } catch (error) {
+            console.error('Erro ao salvar evento:', error)
         }
     }
 
@@ -267,16 +284,19 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, wor
                                     }}
                                     label="Cliente"
                                     selected={eventData.client}
-                                    options={clients}
+                                    options={clients.names}
                                     isOpen={dropDownState.isDropDownClientOpen}
-                                    onToggle={() => handleDropDown('isDropDownClientOpen')}
+                                    onToggle={clients.names ? () => handleDropDown('isDropDownClientOpen') : null}
                                     onSelect={(client) => handleSelect('client', client)}
                                     onRegister={() => handleModal('modalClient')}
                                 />
                             </div>
                             <div className={style.formFieldGroup}>
                                 <label className="textSemiBold">Profissional*</label>
-                                <div onClick={() => handleDropDown('isDropDownProfessionalOpen')} className={style.categoryInputWrapper}>
+                                <div
+                                    onClick={professionals ? () => handleDropDown('isDropDownProfessionalOpen') : null}
+                                    className={style.categoryInputWrapper}
+                                >
                                     <div
                                         className={classNames(style.customSelect, {
                                             [style.customSelectActive]: dropDownState.isDropDownProfessionalOpen
@@ -292,12 +312,12 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, wor
                                             {professionals.map((professional) => (
                                                 <div
                                                     className={classNames('text', style.itemDropDown, {
-                                                        active: eventData.professional === professional,
-                                                        hoverBgCursorPink: eventData.professional !== professional
+                                                        active: eventData.professional === professional.name,
+                                                        hoverBgCursorPink: eventData.professional !== professional.name
                                                     })}
-                                                    onClick={() => handleSelect('professional', professional)}
+                                                    onClick={() => handleSelect('professional', professional.name)}
                                                 >
-                                                    <span>{professional}</span>
+                                                    <span>{professional.name}</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -314,11 +334,11 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, wor
                                         customContent: { gap: '5px', padding: '0' }
                                     }}
                                     label="Procedimentos"
-                                    selected={eventData.procedures}
-                                    options={procedures}
+                                    selected={eventData.procedure}
+                                    options={procedures.names}
                                     isOpen={dropDownState.isDropDownProceduresOpen}
-                                    onToggle={() => handleDropDown('isDropDownProceduresOpen')}
-                                    onSelect={(procedures) => handleSelect('procedures', procedures)}
+                                    onToggle={procedures.names ? () => handleDropDown('isDropDownProceduresOpen') : null}
+                                    onSelect={(procedure) => handleSelect('procedure', procedure)}
                                 />
                             </div>
                             <div className={style.formFieldGroupStatus}>
@@ -336,15 +356,15 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, wor
                                     </div>
                                     {dropDownState.isDropDownStatusOpen && (
                                         <div className={style.itemsDropDown}>
-                                            {statuses.map((status) => (
+                                            {status.map((status) => (
                                                 <div
                                                     className={classNames('text', style.itemDropDown, {
-                                                        active: eventData.status === status,
-                                                        hoverBgCursorPink: eventData.status !== status
+                                                        active: eventData.status === status.name,
+                                                        hoverBgCursorPink: eventData.status !== status.name
                                                     })}
-                                                    onClick={() => handleSelect('status', status)}
+                                                    onClick={() => handleSelect('status', status.name)}
                                                 >
-                                                    <span>{status}</span>
+                                                    <span>{status.name}</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -369,12 +389,16 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, wor
                                             {colors.map((color) => (
                                                 <div
                                                     className={classNames('text', style.itemDropDown, {
-                                                        active: eventData.color === color,
-                                                        hoverBgCursorPink: eventData.color !== color
+                                                        active: eventData.color === color.hash,
+                                                        hoverBgCursorPink: eventData.color !== color.hash
                                                     })}
-                                                    onClick={() => handleSelect('color', color)}
+                                                    onClick={() => handleSelect('color', color.hash)}
                                                 >
-                                                    <span className={style.colorItem} value={color} style={{ backgroundColor: color }}></span>
+                                                    <span
+                                                        className={style.colorItem}
+                                                        value={color.hash}
+                                                        style={{ backgroundColor: color.hash }}
+                                                    ></span>
                                                 </div>
                                             ))}
                                         </div>
@@ -528,7 +552,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, wor
                                     }}
                                     label="Recorrência"
                                     selected={eventData.recurrence}
-                                    options={recurrences}
+                                    options={recurrences.names}
                                     isOpen={dropDownState.isDropDownRecurrenceOpen}
                                     onToggle={() => handleDropDown('isDropDownRecurrenceOpen')}
                                     onSelect={(recurrences) => handleSelect('recurrence', recurrences)}
@@ -544,9 +568,16 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, wor
                     </button>
                 </div>
             </div>
-            {modal.modalClient && <ModalClient onClose={() => handleModal('modalClient')} />}
+
+            {modal.modalClient && <ModalClient onClose={() => handleModal('modalClient')} onEventChange={hadleChangeClient} />}
             {modal.modalAlert && (
-                <AlertModal onClose={() => handleModal('modalAlert')} text="" subText="Esta ação não poderá ser desfeita." type="item" proceed={setProceed} />
+                <AlertModal
+                    onClose={() => handleModal('modalAlert')}
+                    text=""
+                    subText="Esta ação não poderá ser desfeita."
+                    type="item"
+                    proceed={setProceed}
+                />
             )}
             {modal.modalDeleteItem && (
                 <DeleteItemModal onClose={() => handleModal('modalDeleteItem')} text="" subText="Esta ação não poderá ser desfeita." type="item" />

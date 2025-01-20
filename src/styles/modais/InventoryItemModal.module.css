@@ -18,7 +18,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background-color: #FFFFFF;
+    background-color: #ffffff;
     border-radius: 16px;
     z-index: 1000;
     position: absolute;
@@ -32,6 +32,12 @@
     justify-content: space-between;
     padding: 0 20px; /* Adicionado padding */
     box-sizing: border-box; /* Adicionado box-sizing */
+    border-bottom: 1px solid #e2e5ea;
+}
+
+.modalBody {
+    width: 100%;
+    overflow-y: auto;
 }
 
 .itemFormContainer {
@@ -75,13 +81,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #F0F4FF;
+    background-color: #f0f4ff;
     border-radius: 8px;
 }
 
-.imagePlaceholderIcon {
-    width: 42px;
-    height: 42px;
+.imagePreview {
+    width: 104px;
+    height: 104px;
 }
 
 .uploadInstructionsContainer {
@@ -100,8 +106,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #F4F9FF;
-    color: #7C83FD;
+    background-color: #f4f9ff;
+    color: #7c83fd;
     border-radius: 8px;
     cursor: pointer;
 }
@@ -141,16 +147,16 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    color: #7C83FD;
+    color: #7c83fd;
     cursor: pointer;
 }
 
 .iconColored {
-    fill: #7C83FD;
+    fill: #7c83fd;
 }
 
 .textColored {
-    color: #7C83FD;
+    color: #7c83fd;
 }
 
 .categoryInputWrapper {
@@ -192,11 +198,12 @@
 }
 
 .modalActionsBar {
-    width: 748px;
+    width: 740px;
     height: 84px;
     display: flex;
     align-items: center;
     justify-content: center;
+    border-top: 1px solid #e2e5ea;
 }
 
 .primaryActionButton {
@@ -205,7 +212,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #7C83FD;
+    background-color: #7c83fd;
     color: #fff;
     border-radius: 8px;
     border: none;

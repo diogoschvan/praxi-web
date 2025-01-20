@@ -7,7 +7,16 @@ import PreferencesIcon from '@/assets/icons/PreferencesIcon'
 import LockIcon from '@/assets/icons/LockIcon'
 import LogoutIcon from '@/assets/icons/LogoutIcon'
 
-export default function ProfileMenu({ isProfileMenuVisible }) {
+export default function ProfileMenu({ isProfileMenuVisible, name, pathImage}) {
+
+    const handleExit = () => {
+        localStorage.removeItem('token')
+        localStorage.removeItem('startSecion')
+        localStorage.removeItem('company_id')
+        localStorage.removeItem('user_id')
+        window.location.href = '/login'
+    }
+
     return (
         <div
             className={classNames(style.menuProfileContainer, {
@@ -16,9 +25,9 @@ export default function ProfileMenu({ isProfileMenuVisible }) {
         >
             <div className={style.menuProfile}>
                 <span className={style.profile}>
-                    <img title="Usuario" src="/profile/usuario.png" alt="Usuário" />
+                    <img title="Usuario" src={process.env.NEXT_PUBLIC_API_URL + '/' + pathImage} alt="Usuário" />
                 </span>
-                <span className="textBoldTitle">Praxi Work</span>
+                <span className="textBoldTitle">{name}</span>
             </div>
             <span className={classNames(style.separator, 'marginTop10', 'marginBottom5')}></span>
             <div className={classNames(style.menuProfileOption, 'hoverBgCursorFill')}>
@@ -44,7 +53,7 @@ export default function ProfileMenu({ isProfileMenuVisible }) {
                 <span className="containerIcon">
                     <LogoutIcon className="icon colorIconDefault" />
                 </span>
-                <span className="textSemiBold">Sair</span>
+                <span onClick={handleExit} className="textSemiBold">Sair</span>
             </div>
         </div>
     )
