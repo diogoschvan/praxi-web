@@ -2,11 +2,11 @@ import { useState, useEffect } from 'react'
 import React from 'react'
 import classNames from 'classnames'
 
-import { getConfigSchedule } from '@/pages/api/Scheduling/configSchedule'
+import { listConfigSchedule } from '@/pages/api/Settings/scheduleSettings'
 import { getEvents } from '@/pages/api/Scheduling/event'
-import { getClients } from '@/pages/api/Register/client'
-import { getProfessionals } from '@/pages/api/Register/user'
-import { getEventProcedures } from '@/pages/api/Scheduling/eventProcedure'
+import { listClients } from '@/pages/api/Register/client'
+import { listProfessionals } from '@/pages/api/Register/user'
+import { listEventProcedures } from '@/pages/api/Scheduling/eventProcedure'
 import { getEventStatus } from '@/pages/api/Scheduling/eventStatus'
 import { getEventColors } from '@/pages/api/Scheduling/eventColor'
 import { getEventRecurrences } from '@/pages/api/Scheduling/eventRecurrence'
@@ -54,7 +54,7 @@ export default function Week({ dados }) {
 
     const fetchGetConfig = async () => {
         try {
-            const output = await getConfigSchedule()
+            const output = await listConfigSchedule()
             setConfig(output.data)
         } catch (error) {
             console.error('Erro:', error)
@@ -90,9 +90,9 @@ export default function Week({ dados }) {
     const fetchFormOptions = async () => {
         try {
             const [clients, professionals, procedures, status, colors, recurrences] = await Promise.all([
-                getClients(),
-                getProfessionals(),
-                getEventProcedures(),
+                listClients(),
+                listProfessionals(),
+                listEventProcedures(),
                 getEventStatus(),
                 getEventColors(),
                 getEventRecurrences()

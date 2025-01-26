@@ -73,7 +73,6 @@
 .dropDownContainer {
     width: 650px;
     display: flex;
-    align-items: center;
     border-radius: 16px;
     background-color: #ffffff;
     position: absolute;
@@ -112,6 +111,7 @@
 }
 
 .dropDown {
+    margin-top: 5px;
     width: 360px;
     position: relative;
 }

@@ -45,8 +45,12 @@ export default function MyApp({ Component, pageProps }) {
         }
     }
 
-    const toggleSidebar = () => {
-        setIsSidebarFull(!isSidebarFull)
+    const toggleSidebar = (state) => {
+        if (typeof state === 'boolean') {
+            setIsSidebarFull(state)
+        } else {
+            setIsSidebarFull(!isSidebarFull)
+        }
     }
 
     useEffect(() => {
@@ -77,7 +81,7 @@ export default function MyApp({ Component, pageProps }) {
         <>
             {!isLoginRoute && <Navbar toggleSidebar={toggleSidebar} />}
             <div style={{ display: 'flex', position: 'relative' }}>
-                {!isLoginRoute && isSidebarVisible && <Sidebar isSidebarFull={isSidebarFull} />}
+                {!isLoginRoute && isSidebarVisible && <Sidebar isSidebarFull={isSidebarFull} toggleSidebar={toggleSidebar}/>}
                 <div
                     className="flexCenter naoSelecionavel"
                     style={{

@@ -30,6 +30,7 @@
 .flexCenterGap5,
 .flexCenterGap10,
 .flexCenterGap15,
+.flexCenterGap20,
 .flexColumnCenter,
 .flexColumnCenterGap5,
 .flexColumnCenterGap10,
@@ -49,6 +50,10 @@
 
 .flexCenterGap15 {
     gap: var(--gap-15);
+}
+
+.flexCenterGap20 {
+    gap: var(--gap-20);
 }
 
 .flexSpaceBetween {

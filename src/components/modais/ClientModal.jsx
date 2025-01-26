@@ -1,30 +1,42 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import classNames from 'classnames'
 import { postClient, updateClient } from '../../pages/api/Register/client'
 
 import style from '@/styles/modais/ClientModal.module.css'
 
+import { getClient } from '@/pages/api/Register/client'
 import CloseIcon from '@/assets/icons/CloseIcon'
 
-export default function ClientModal({ onClose, item, onEventChange }) {
+export default function ClientModal({ onClose, clientId, onEventChange }) {
     const [client, setClient] = useState({
-        name: item ? item.name : '',
-        email: item ? item.email : '',
-        phone_number: item ? item.phone_number : '',
-        date_of_birth: item ? item.date_of_birth : '',
-        cpf_number: item ? item.cpf_number : '',
-        gender: item ? item.gender : '',
-        send_notification_email: item ? item.send_notification_email : false,
-        send_notification_sms: item ? item.send_notification_sms : false,
-        send_notification_whatsapp: item ? item.send_notification_whatsapp : false,
-        path_image: item ? item.path_image : 'storage/images/default_client_image.png',
-        has_access_to_the_system: item ? item.has_access_to_the_system : false,
-        password: item ? item.password : '',
-        group_id: item ? item.$group_id : '',
-        status: item ? item.$status : true
+        name: '',
+        email: '',
+        phone_number: '',
+        date_of_birth: '',
+        cpf_number: '',
+        gender: '',
+        send_notification_email: false,
+        send_notification_sms: false,
+        send_notification_whatsapp: false,
+        path_image: 'storage/images/default_client_image.png',
+        has_access_to_the_system: false,
+        password: '',
+        group_id: '',
+        status: true
     })
+
     const [imagePreview, setImagePreview] = useState(null)
     const [imageBase64, setImageBase64] = useState(null)
+
+    const fetchGetClient = async (clientId) => {
+        // setIsLoading(true)
+        try {
+            const response = await getClient(clientId)
+            setClient(response.data || [])
+        } catch (error) {
+            console.error('Error fetching products:', error)
+        }
+    }
 
     const handleImageChange = (e) => {
         const file = e.target.files[0]
@@ -48,25 +60,29 @@ export default function ClientModal({ onClose, item, onEventChange }) {
     const handleSubmit = async (client) => {
         const clientData = {
             ...client,
-            date_of_birth: client.date_of_birth.split('/').reverse().join('-'),
+            date_of_birth: client.date_of_birth?.split('/').reverse().join('-'),
             image_base_64: imageBase64
         }
 
         delete clientData.path_image
         delete clientData.group_id
 
-        item ? await updateClient(item.id, clientData) : await postClient(clientData)
+        clientId ? await updateClient(clientId, clientData) : await postClient(clientData)
 
         onEventChange()
 
         onClose()
     }
 
+    useEffect(() => {
+        fetchGetClient(clientId)
+    }, [clientId])
+
     return (
         <div className={style.overlayContainer}>
             <div className={style.modalBox}>
                 <div className={style.modalHeaderBar}>
-                    <h2 className="textBoldTitle">{item ? 'Editar item' : 'Cadastrar item padrão'}</h2>
+                    <h2 className="textBoldTitle">{clientId ? 'Editar item' : 'Cadastrar item padrão'}</h2>
                     <span className="containerIcon hoverBgCursorOnly" onClick={onClose}>
                         <CloseIcon />
                     </span>
@@ -277,7 +293,7 @@ export default function ClientModal({ onClose, item, onEventChange }) {
 
                 <div className={style.modalActionsBar}>
                     <button className={style.primaryActionButton} onClick={() => handleSubmit(client)}>
-                        {item ? 'Salvar' : 'Cadastrar'}
+                        {clientId ? 'Salvar' : 'Cadastrar'}
                     </button>
                 </div>
             </div>
