@@ -2,12 +2,12 @@ import React, { useState, useEffect } from 'react'
 import classNames from 'classnames'
 import style from '@/styles/modais/InventoryItemModal.module.css'
 
-import { getProductCategories, postProduct, updateProduct, getSuppliers } from '@/pages/api/Stock/stock'
+import { getProduct, listProductCategories, postProduct, updateProduct, listSuppliers } from '@/pages/api/Stock/stock'
 import CloseIcon from '@/assets/icons/CloseIcon'
 import DropDown from '@/components/utilities/DropDown'
 import CadastroCategoryModal from '@/components/modais/CadastroCategoryModal'
 
-export default function InventoryItemModal({ onClose, item, onEventChange }) {
+export default function InventoryItemModal({ onClose, productId, onEventChange }) {
     const [modal, setModalOpen] = useState({
         modalCategory: false
     })
@@ -23,20 +23,29 @@ export default function InventoryItemModal({ onClose, item, onEventChange }) {
     const [suppliers, setSuppliers] = useState([])
 
     const [product, setProduct] = useState({
-        name: item ? item.name : '',
-        category: item ? item.category : 'Selecione',
-        sku_code: item ? item.sku_code : '',
-        price: item ? item.price : '',
-        path_image: item ? item.path_image : 'storage/images/default_product_image.png',
-        status: item ? item.status : true,
-        current_stock: item ? item.current_stock : 0,
-        minimum_stock_level: item ? item.minimum_stock_level : 0,
-        maximum_stock_level: item ? item.maximum_stock_level : 0,
-        supplier: item ? item.supplier : 'Selecione'
+        name: '',
+        category: 'Selecione',
+        sku_code: '',
+        price: '',
+        path_image: 'storage/images/default_product_image.png',
+        status: true,
+        current_stock: 0,
+        minimum_stock_level: 0,
+        maximum_stock_level: 0,
+        supplier: 'Selecione'
     })
 
-    const fetchGetProductCategories = async () => {
-        const output = await getProductCategories()
+    const fetchGetProduct = async (id) => {
+        const output = await getProduct(id)
+        setProduct(output.data)
+    }
+
+    const fetchListProductCategories = async () => {
+        const filter = {
+            status: true
+        }
+
+        const output = await listProductCategories(filter)
 
         if (output.data) {
             output.data.names = output.data.map((category) => category.name)
@@ -44,7 +53,7 @@ export default function InventoryItemModal({ onClose, item, onEventChange }) {
 
         setCategories(output.data ?? [])
 
-        if (!item) {
+        if (!productId) {
             setProduct((prevState) => ({
                 ...prevState,
                 category: output.data && output.data.length > 0 ? 'Selecione' : 'Cliente não cadastrado'
@@ -52,8 +61,12 @@ export default function InventoryItemModal({ onClose, item, onEventChange }) {
         }
     }
 
-    const fetchGetSupplier = async () => {
-        const output = await getSuppliers()
+    const fetchListSupplier = async () => {
+        const filter = {
+            status: true
+        }
+
+        const output = await listSuppliers(filter)
 
         if (output.data) {
             output.data.names = output.data.map((supplier) => supplier.name)
@@ -61,7 +74,7 @@ export default function InventoryItemModal({ onClose, item, onEventChange }) {
 
         setSuppliers(output.data ?? [])
 
-        if (!item) {
+        if (!productId) {
             setProduct((prevState) => ({
                 ...prevState,
                 supplier: output.data && output.data.length > 0 ? 'Selecione' : 'Fornecedor não cadastrado'
@@ -121,8 +134,6 @@ export default function InventoryItemModal({ onClose, item, onEventChange }) {
     const handleSubmit = async (product) => {
         const productData = {
             ...product,
-            category_id: categories?.find((category) => category.name === product.category)?.id ?? null,
-            supplier_id: suppliers?.find((supplier) => supplier.name === product.supplier)?.id ?? null,
             image_base_64: imageBase64
         }
 
@@ -130,7 +141,7 @@ export default function InventoryItemModal({ onClose, item, onEventChange }) {
         delete productData.path_image
         delete productData.supplier
 
-        item ? await updateProduct(item.id, productData) : await postProduct(productData)
+        productId ? await updateProduct(productId, productData) : await postProduct(productData)
 
         onEventChange()
 
@@ -138,15 +149,21 @@ export default function InventoryItemModal({ onClose, item, onEventChange }) {
     }
 
     useEffect(() => {
-        fetchGetProductCategories()
-        fetchGetSupplier()
+        if (productId) {
+            fetchGetProduct(productId)
+        }
+    }, [productId])
+
+    useEffect(() => {
+        fetchListProductCategories()
+        fetchListSupplier()
     }, [])
 
     return (
         <div className={style.overlayContainer}>
             <div className={style.modalBox}>
                 <div className={style.modalHeaderBar}>
-                    <h2 className="textBoldTitle">{item ? 'Editar item' : 'Cadastrar item padrão'}</h2>
+                    <h2 className="textBoldTitle">{productId ? 'Editar item' : 'Cadastrar item padrão'}</h2>
                     <span className="containerIcon hoverBgCursorOnly" onClick={onClose}>
                         <CloseIcon />
                     </span>
@@ -317,7 +334,7 @@ export default function InventoryItemModal({ onClose, item, onEventChange }) {
 
                 <div className={style.modalActionsBar}>
                     <button className={style.primaryActionButton} onClick={() => handleSubmit(product)}>
-                        {item ? 'Salvar' : 'Cadastrar'}
+                        {productId ? 'Salvar' : 'Cadastrar'}
                     </button>
                 </div>
             </div>

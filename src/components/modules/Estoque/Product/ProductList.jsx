@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import classNames from 'classnames'
 
-import style from '@/styles/inventory/InventoryList.module.css'
+import style from '@/styles/stock/product/ProductList.module.css'
 
-import { getProducts, deleteProduct } from '@/pages/api/Stock/stock'
+import { listProducts, updateProduct, deleteProduct } from '@/pages/api/Stock/stock'
 import EmptyListMessage from '@/components/utilities/EmptyListMessage'
 import Pagination from '@/components/utilities/Pagination'
 import InventoryItemModal from '@/components/modais/InventoryItemModal'
@@ -13,7 +13,7 @@ import OptionIcon from '@/assets/icons/OptionIcon'
 import EditIcon from '@/assets/icons/EditIcon'
 import TrashIcon from '@/assets/icons/TrashIcon'
 
-export default function InventoryList() {
+export default function ProductList() {
     const [modals, setModals] = useState({
         isCadastroItemOpen: false,
         isDeleteItemOpen: false
@@ -24,10 +24,10 @@ export default function InventoryList() {
     const [productToEdit, setProductToEdit] = useState(null)
     const [productToDelete, setProductToDelete] = useState(null)
 
-    const fetchProducts = async () => {
+    const fetchListProducts = async () => {
         setIsLoading(true) // Ativa o estado de carregamento
         try {
-            const response = await getProducts()
+            const response = await listProducts()
             setProducts(response.data || []) // Atualiza a lista de produtos
         } catch (error) {
             console.error('Error fetching products:', error)
@@ -44,11 +44,22 @@ export default function InventoryList() {
     }
 
     const toggleProductStatus = (productId) => {
-        setProducts((prevProducts) => prevProducts.map((product) => (product.id === productId ? { ...product, status: !product.status } : product)))
+        setProducts((prevProducts) =>
+            prevProducts.map((product) => {
+                if (product.id === productId) {
+                    const updatedProduct = { ...product, status: !product.status }
+                    delete updatedProduct.category
+                    delete updatedProduct.supplier
+                    updateProduct(productId, updatedProduct)
+                    return updatedProduct
+                }
+                return product
+            })
+        )
     }
 
-    const handleEditProduct = (product) => {
-        setProductToEdit(product)
+    const handleEditProduct = (productId) => {
+        setProductToEdit(productId)
         toggleModal('isCadastroItemOpen', true)
     }
 
@@ -65,7 +76,7 @@ export default function InventoryList() {
     const confirmDeleteProduct = async () => {
         try {
             await deleteProduct(productToDelete)
-            fetchProducts()
+            fetchListProducts()
             toggleModal('isDeleteItemOpen', false)
         } catch (error) {
             console.error('Error deleting product:', error)
@@ -73,7 +84,7 @@ export default function InventoryList() {
     }
 
     useEffect(() => {
-        fetchProducts()
+        fetchListProducts()
     }, [])
 
     const isListEmpty = products.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
@@ -131,7 +142,7 @@ export default function InventoryList() {
                                         <div className={style.options}>
                                             <div
                                                 className={classNames(style.optionsItem, 'hoverBgCursorFill')}
-                                                onClick={() => handleEditProduct(product)}
+                                                onClick={() => handleEditProduct(product.id)}
                                             >
                                                 <EditIcon className="icon colorIconDefault" />
                                                 <span className="text">Editar</span>
@@ -154,9 +165,7 @@ export default function InventoryList() {
 
             {!isLoading && !isListEmpty && <Pagination />}
 
-            {modals.isCadastroItemOpen && (
-                <InventoryItemModal onClose={onClose} item={productToEdit} onEventChange={fetchProducts} />
-            )}
+            {modals.isCadastroItemOpen && <InventoryItemModal onClose={onClose} productId={productToEdit} onEventChange={fetchListProducts} />}
             {modals.isDeleteItemOpen && (
                 <DeleteItemModal
                     onClose={() => toggleModal('isDeleteItemOpen', false)}

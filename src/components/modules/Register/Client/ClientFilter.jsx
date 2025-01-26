@@ -2,26 +2,22 @@ import { useState, useRef } from 'react'
 import classNames from 'classnames'
 import useOutsideClick from '@/hooks/UseOutsideClick'
 
-import style from '@/styles/inventory/InventoryFilter.module.css'
+import style from '@/styles/stock/StockFilters.module.css'
 import PlusIcon from '@/assets/icons/PlusIcon'
 import CloseIcon from '@/assets/icons/CloseIcon'
 
 import FilterDropDown from '@/components/utilities/DropDown'
 
-const filterOptions = ['Busca', 'Status', 'Categoria', 'Preço']
+const filterOptions = ['Busca', 'Status']
 
-export default function InventoryFilter() {
+export default function ClientFilter() {
     const [dropDownState, setDropDownState] = useState({
         isDropDownOpen: false,
-        isStatusDropDownOpen: false,
-        isCategoryDropDownOpen: false,
-        isPriceDropDownOpen: false
+        isStatusDropDownOpen: false
     })
 
     const [selectedFilter, setSelectedFilter] = useState('Busca')
     const [selectedStatus, setSelectedStatus] = useState('')
-    const [selectedCategory, setSelectedCategory] = useState([])
-    const [selectedPrice, setSelectedPrice] = useState('')
 
     const dropDownRef = useRef(null)
 
@@ -29,9 +25,7 @@ export default function InventoryFilter() {
         setDropDownState((prevState) => ({
             ...prevState,
             isDropDownOpen: false,
-            isStatusDropDownOpen: false,
-            isCategoryDropDownOpen: false,
-            isPriceDropDownOpen: false
+            isStatusDropDownOpen: false
         }))
     }
 
@@ -43,35 +37,17 @@ export default function InventoryFilter() {
     }
 
     const handleSelect = (setSelected, value) => {
-        if (selectedFilter === 'Categoria') {
-            setSelected((prevSelected) => {
-                if (prevSelected.includes(value)) {
-                    return prevSelected.filter((item) => item !== value)
-                } else {
-                    return [...prevSelected, value]
-                }
-            })
-        } else {
-            setSelected(value)
-            setDropDownState((prevState) => ({
-                ...prevState,
-                isDropDownOpen: false,
-                isStatusDropDownOpen: false,
-                isCategoryDropDownOpen: false,
-                isPriceDropDownOpen: false
-            }))
-        }
+        setSelected(value)
+        setDropDownState((prevState) => ({
+            ...prevState,
+            isDropDownOpen: false,
+            isStatusDropDownOpen: false
+        }))
     }
 
     const handleCloseFilter = (value) => {
         if (value === 'Status') {
             setSelectedStatus('')
-        }
-        if (value === 'Categoria') {
-            setSelectedCategory([])
-        }
-        if (value === 'Preço') {
-            setSelectedPrice('')
         }
     }
 
@@ -98,22 +74,6 @@ export default function InventoryFilter() {
                             <div className={style.selectedFilter}>
                                 <span>Status: {selectedStatus}</span>
                                 <span onClick={() => handleCloseFilter('Status')} className={style.containerIcon}>
-                                    <CloseIcon />
-                                </span>
-                            </div>
-                        )}
-                        {selectedCategory.length > 0 && (
-                            <div className={style.selectedFilter}>
-                                <span>Categoria: {selectedCategory.join(', ')}</span>
-                                <span onClick={() => handleCloseFilter('Categoria')} className={style.containerIcon}>
-                                    <CloseIcon />
-                                </span>
-                            </div>
-                        )}
-                        {selectedPrice !== '' && (
-                            <div className={style.selectedFilter}>
-                                <span>Preço: {selectedPrice}</span>
-                                <span onClick={() => handleCloseFilter('Preço')} className={style.containerIcon}>
                                     <CloseIcon />
                                 </span>
                             </div>
@@ -158,32 +118,6 @@ export default function InventoryFilter() {
                                         isOpen={dropDownState.isStatusDropDownOpen}
                                         onToggle={() => handleDropDown('isStatusDropDownOpen')}
                                         onSelect={(status) => handleSelect(setSelectedStatus, status)}
-                                    />
-                                </div>
-                            )}
-
-                            {selectedFilter === 'Categoria' && (
-                                <div className={style.dropDown}>
-                                    <FilterDropDown
-                                        label="Categoria"
-                                        selected={selectedCategory}
-                                        options={['Categoria 1', 'Categoria 2', 'Categoria 3', 'Categoria 4']}
-                                        isOpen={dropDownState.isCategoryDropDownOpen}
-                                        onToggle={() => handleDropDown('isCategoryDropDownOpen')}
-                                        onSelect={(category) => handleSelect(setSelectedCategory, category)}
-                                    />
-                                </div>
-                            )}
-
-                            {selectedFilter === 'Preço' && (
-                                <div className={style.dropDown}>
-                                    <FilterDropDown
-                                        label="Preço"
-                                        selected={selectedPrice}
-                                        options={['Preço 1', 'Preço 2']}
-                                        isOpen={dropDownState.isPriceDropDownOpen}
-                                        onToggle={() => handleDropDown('isPriceDropDownOpen')}
-                                        onSelect={(price) => handleSelect(setSelectedPrice, price)}
                                     />
                                 </div>
                             )}

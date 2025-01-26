@@ -1,0 +1,169 @@
+import { useState, useEffect } from 'react'
+import classNames from 'classnames'
+
+import style from '@/styles/register/user/UserList.module.css'
+
+import { listUsers, updateUser, deleteUser } from '@/pages/api/Register/user'
+import EmptyListMessage from '@/components/utilities/EmptyListMessage'
+import Pagination from '@/components/utilities/Pagination'
+import UserModal from '@/components/modais/UserModal'
+import DeleteItemModal from '@/components/modais/DeleteItemModal'
+import GearIcon from '@/assets/icons/GearIcon'
+import OptionIcon from '@/assets/icons/OptionIcon'
+import EditIcon from '@/assets/icons/EditIcon'
+import TrashIcon from '@/assets/icons/TrashIcon'
+
+export default function UserList() {
+    const [modals, setModals] = useState({
+        isRegisterUserOpen: false,
+        isDeleteItemOpen: false
+    })
+    const [users, setUsers] = useState([])
+    const [isLoading, setIsLoading] = useState(true) // Estado para controlar o carregamento
+    const [selectedUserId, setSelectedUserId] = useState(null)
+    const [userToEdit, setUserToEdit] = useState(null)
+    const [userToDelete, setUserToDelete] = useState(null)
+
+    const fetchListUsers = async () => {
+        setIsLoading(true) // Ativa o estado de carregamento
+        try {
+            const response = await listUsers()
+            setUsers(response.data || []) // Atualiza a lista de produtos
+        } catch (error) {
+            console.error('Error fetching products:', error)
+        } finally {
+            setIsLoading(false) // Desativa o estado de carregamento
+        }
+    }
+
+    const toggleModal = (modalName, isOpen = null) => {
+        setModals((prev) => ({
+            ...prev,
+            [modalName]: isOpen !== null ? isOpen : !prev[modalName]
+        }))
+    }
+
+    const toggleUserStatus = (userId) => {
+        setUsers((prevUsers) => prevUsers.map((user) => (user.id === userId ? { ...user, status: !user.status } : user)))
+    }
+
+    const handleEditUser = (user) => {
+        setUserToEdit(user)
+        toggleModal('isRegisterUserOpen', true)
+    }
+
+    const handleDeleteUser = (userId) => {
+        setUserToDelete(userId)
+        toggleModal('isDeleteItemOpen', true)
+    }
+
+    const onClose = () => {
+        setUserToEdit(null)
+        toggleModal('isRegisterUserOpen', false)
+    }
+
+    const confirmDeleteUser = async () => {
+        try {
+            await deleteUser(userToDelete)
+            fetchListUsers()
+            toggleModal('isDeleteItemOpen', false)
+        } catch (error) {
+            console.error('Error deleting product:', error)
+        }
+    }
+
+    useEffect(() => {
+        fetchListUsers()
+    }, [])
+
+    const isListEmpty = users.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
+
+    return (
+        <div className="flexColumnCenterGap5">
+            <div className={style.container}>
+                {isLoading ? (
+                    <div className="loading-spinner" style={{ width: '1112px', height: '456px' }}>
+                        Carregando...
+                    </div>
+                ) : isListEmpty ? (
+                    <EmptyListMessage
+                        onAddItemClick={() => toggleModal('isRegisterUserOpen', true)}
+                        text="Hmm, está vazio por aqui!"
+                        subText="Nenhum registro encontrado"
+                        hasButton
+                    />
+                ) : (
+                    <>
+                        <div className={style.header}>
+                            <span className={classNames(style.inputItem, 'textSemiBold')}>User</span>
+                            <div className="flexCenter">
+                                <span className={classNames(style.input, 'textSemiBold')}>Email</span>
+                                <span className={classNames(style.input, 'textSemiBold')}>Telefone</span>
+                                <span className={classNames(style.inputActive, 'textSemiBold')}>Ativo</span>
+                                <span className={style.headerEdit}>
+                                    <GearIcon className="icon" />
+                                </span>
+                            </div>
+                        </div>
+                        {users.map((user) => (
+                            <div key={user.id} className={style.row}>
+                                <span className={classNames(style.inputItem, 'text')}>{user.name}</span>
+                                <div className="flexCenter">
+                                    <span className={classNames(style.input, 'text')}>{user.email}</span>
+                                    <span className={classNames(style.input, 'text')}>{user.phone_number}</span>
+                                    <span className={classNames(style.inputActive, 'text')}>
+                                        <label className="switch">
+                                            <input type="checkbox" checked={user.status} onChange={() => toggleUserStatus(user.id)} />
+                                            <span className="slider round"></span>
+                                        </label>
+                                    </span>
+                                    <div className={style.rowEdit}>
+                                        <span
+                                            onClick={() => setSelectedUserId((prevId) => (prevId === user.id ? null : user.id))}
+                                            className={classNames('containerIcon hoverBgCursorOnly', {
+                                                [style.containerIconSelected]: selectedUserId === user.id
+                                            })}
+                                        >
+                                            <OptionIcon className={style.optionIcon} />
+                                        </span>
+                                        {selectedUserId === user.id && (
+                                            <div className={style.options}>
+                                                <div
+                                                    className={classNames(style.optionsItem, 'hoverBgCursorFill')}
+                                                    onClick={() => handleEditUser(user.id)}
+                                                >
+                                                    <EditIcon className="icon colorIconDefault" />
+                                                    <span className="text">Editar</span>
+                                                </div>
+                                                <div
+                                                    className={classNames(style.optionsItem, 'hoverBgCursorStroke')}
+                                                    onClick={() => handleDeleteUser(user.id)}
+                                                >
+                                                    <TrashIcon className="icon colorIconDefaultStroke" />
+                                                    <span className="text">Deletar</span>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </>
+                )}
+            </div>
+
+            {!isLoading && !isListEmpty && <Pagination />}
+
+            {modals.isRegisterUserOpen && <UserModal onClose={onClose} userId={userToEdit} onEventChange={fetchListUsers} />}
+            {modals.isDeleteItemOpen && (
+                <DeleteItemModal
+                    onClose={() => toggleModal('isDeleteItemOpen', false)}
+                    text="Atenção"
+                    subText="Deseja realmente excluir este item?"
+                    type="data"
+                    onDelete={confirmDeleteUser}
+                />
+            )}
+        </div>
+    )
+}

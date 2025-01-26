@@ -1,0 +1,182 @@
+import { useState, useEffect } from 'react'
+import classNames from 'classnames'
+
+import style from '@/styles/register/eventProcedure/EventProcedureList.module.css'
+
+import { listEventProcedures, updateEventProcedure, deleteEventProcedure } from '@/pages/api/Scheduling/eventProcedure'
+import EmptyListMessage from '@/components/utilities/EmptyListMessage'
+import Pagination from '@/components/utilities/Pagination'
+import EventProcedureModal from '@/components/modais/EventProcedureModal'
+import DeleteItemModal from '@/components/modais/DeleteItemModal'
+import GearIcon from '@/assets/icons/GearIcon'
+import OptionIcon from '@/assets/icons/OptionIcon'
+import EditIcon from '@/assets/icons/EditIcon'
+import TrashIcon from '@/assets/icons/TrashIcon'
+
+export default function EventProcedureList() {
+    const [modals, setModals] = useState({
+        isRegisterEventProcedureOpen: false,
+        isDeleteItemOpen: false
+    })
+    const [eventProcedures, setEventProcedures] = useState([])
+    const [isLoading, setIsLoading] = useState(true) // Estado para controlar o carregamento
+    const [selectedEventProcedureId, setSelectedEventProcedureId] = useState(null)
+    const [eventProcedureToEdit, setEventProcedureToEdit] = useState(null)
+    const [eventProcedureToDelete, setEventProcedureToDelete] = useState(null)
+
+    const fetchListEventProcedures = async () => {
+        setIsLoading(true) // Ativa o estado de carregamento
+        try {
+            const response = await listEventProcedures()
+            setEventProcedures(response.data || []) // Atualiza a lista de produtos
+        } catch (error) {
+            console.error('Error fetching products:', error)
+        } finally {
+            setIsLoading(false) // Desativa o estado de carregamento
+        }
+    }
+
+    const toggleModal = (modalName, isOpen = null) => {
+        setModals((prev) => ({
+            ...prev,
+            [modalName]: isOpen !== null ? isOpen : !prev[modalName]
+        }))
+    }
+
+    const toggleEventProcedureStatus = (eventProcedureId) => {
+        setEventProcedures((prevEventProcedures) =>
+            prevEventProcedures.map((eventProcedure) => {
+                if (eventProcedure.id === eventProcedureId) {
+                    const updatedEventProcedure = { ...eventProcedure, status: !eventProcedure.status }
+                    updateEventProcedure(eventProcedureId, updatedEventProcedure)
+                    return updatedEventProcedure
+                }
+                return eventProcedure
+            })
+        )
+    }
+
+    const handleEditEventProcedure = (eventProcedure) => {
+        setEventProcedureToEdit(eventProcedure)
+        toggleModal('isRegisterEventProcedureOpen', true)
+    }
+
+    const handleDeleteEventProcedure = (eventProcedureId) => {
+        setEventProcedureToDelete(eventProcedureId)
+        toggleModal('isDeleteItemOpen', true)
+    }
+
+    const onClose = () => {
+        setEventProcedureToEdit(null)
+        toggleModal('isRegisterEventProcedureOpen', false)
+    }
+
+    const confirmDeleteEventProcedure = async () => {
+        try {
+            await deleteEventProcedure(eventProcedureToDelete)
+            fetchListEventProcedures()
+            toggleModal('isDeleteItemOpen', false)
+        } catch (error) {
+            console.error('Error deleting product:', error)
+        }
+    }
+
+    useEffect(() => {
+        fetchListEventProcedures()
+    }, [])
+
+    const isListEmpty = eventProcedures.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
+
+    return (
+        <div className="flexColumnCenterGap5">
+            <div className={style.container}>
+                {isLoading ? (
+                    <div className="loading-spinner" style={{ width: '1112px', height: '456px' }}>
+                        Carregando...
+                    </div>
+                ) : isListEmpty ? (
+                    <EmptyListMessage
+                        onAddItemClick={() => toggleModal('isRegisterEventProcedureOpen', true)}
+                        text="Hmm, está vazio por aqui!"
+                        subText="Nenhum registro encontrado"
+                        hasButton
+                    />
+                ) : (
+                    <>
+                        <div className={style.header}>
+                            <span className={classNames(style.headerItem, 'textSemiBold')}>Categorias</span>
+                            <div className="flexCenter">
+                                <span className={classNames(style.headerActive, 'textSemiBold')}>Ativo</span>
+                                <span className={style.headerEdit}>
+                                    <GearIcon className="icon" />
+                                </span>
+                            </div>
+                        </div>
+                        {eventProcedures.map((eventProcedure) => (
+                            <div key={eventProcedure.id} className={style.row}>
+                                <span className={classNames(style.rowItem, 'text')}>{eventProcedure.name}</span>
+                                <div className="flexCenter">
+                                    <span className={classNames(style.rowActive, 'text')}>
+                                        <label className="switch">
+                                            <input
+                                                type="checkbox"
+                                                checked={eventProcedure.status}
+                                                onChange={() => toggleEventProcedureStatus(eventProcedure.id)}
+                                            />
+                                            <span className="slider round"></span>
+                                        </label>
+                                    </span>
+                                    <div className={style.rowEdit}>
+                                        <span
+                                            onClick={() =>
+                                                setSelectedEventProcedureId((prevId) => (prevId === eventProcedure.id ? null : eventProcedure.id))
+                                            }
+                                            className={classNames('containerIcon hoverBgCursorOnly', {
+                                                [style.containerIconSelected]: selectedEventProcedureId === eventProcedure.id
+                                            })}
+                                        >
+                                            <OptionIcon className={style.optionIcon} />
+                                        </span>
+                                        {selectedEventProcedureId === eventProcedure.id && (
+                                            <div className={style.options}>
+                                                <div
+                                                    className={classNames(style.optionsItem, 'hoverBgCursorFill')}
+                                                    onClick={() => handleEditEventProcedure(eventProcedure.id)}
+                                                >
+                                                    <EditIcon className="icon colorIconDefault" />
+                                                    <span className="text">Editar</span>
+                                                </div>
+                                                <div
+                                                    className={classNames(style.optionsItem, 'hoverBgCursorStroke')}
+                                                    onClick={() => handleDeleteEventProcedure(eventProcedure.id)}
+                                                >
+                                                    <TrashIcon className="icon colorIconDefaultStroke" />
+                                                    <span className="text">Deletar</span>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </>
+                )}
+            </div>
+
+            {!isLoading && !isListEmpty && <Pagination />}
+
+            {modals.isRegisterEventProcedureOpen && (
+                <EventProcedureModal onClose={onClose} eventProcedureId={eventProcedureToEdit} onEventChange={fetchListEventProcedures} />
+            )}
+            {modals.isDeleteItemOpen && (
+                <DeleteItemModal
+                    onClose={() => toggleModal('isDeleteItemOpen', false)}
+                    text="Atenção"
+                    subText="Deseja realmente excluir este item?"
+                    type="data"
+                    onDelete={confirmDeleteEventProcedure}
+                />
+            )}
+        </div>
+    )
+}

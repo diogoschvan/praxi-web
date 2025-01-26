@@ -1,0 +1,93 @@
+.overlayContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* Fundo semi-transparente */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000; /* Certifique-se de que a modal esteja acima de todos os outros elementos */
+}
+
+.modalBox {
+    width: 500px;
+    height: 249px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    border-radius: 16px;
+    z-index: 1000;
+    position: relative; /* Changed from absolute to relative */
+    box-sizing: border-box; /* Ensure padding and border are included in the width */
+}
+
+.modalHeaderBar {
+    width: 100%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+.formSection {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    gap: 11px;
+    border-top: 1px solid #e2e5ea;
+    border-bottom: 1px solid #e2e5ea;
+    box-sizing: border-box;
+}
+
+.formFieldGroup {
+    width: 88%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-sizing: border-box;
+}
+
+.textInput {
+    height: 42px;
+    width: 100%;
+    padding: 0 10px;
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.toggleSwitchContainer {
+    height: 42px;
+    display: flex;
+    align-items: center;
+}
+
+
+.modalActionsBar {
+    width: 100%;
+    height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.primaryActionButton {
+    width: 187px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #7C83FD;
+    color: #fff;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+}

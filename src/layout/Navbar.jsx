@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import classNames from 'classnames'
 
 import style from '@/styles/layout/navbar/Navbar.module.css'
@@ -18,10 +18,11 @@ export default function Navbar({ toggleSidebar }) {
     const [isProfileMenuVisible, setisProfileMenuVisible] = useState(false)
     const [isNotificationsListVisible, setIsNotificationsListVisible] = useState(false)
     const [user, setUser] = useState('')
+    const menuRef = useRef(null)
 
     const fetchUser = async () => {
         try {
-            const output = await getUser()
+            const output = await getUser(localStorage.getItem('user_id'))
             setUser(output.data)
         } catch (error) {
             console.error('Erro:', error)
@@ -41,12 +42,23 @@ export default function Navbar({ toggleSidebar }) {
         setIsNotificationsListVisible(!isNotificationsListVisible)
     }
 
+    const handleClickOutside = (event) => {
+        if (menuRef.current && !menuRef.current.contains(event.target)) {
+            setisMenuVisible(false)
+            toggleSidebar(false)
+        }
+    }
+
     useEffect(() => {
         fetchUser()
+        document.addEventListener('mousedown', handleClickOutside)
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside)
+        }
     }, [])
 
     return (
-        <div className={style.navbar}>
+        <div className={style.navbar} ref={menuRef}>
             <div className="marginLeft10 flexCenterGap10">
                 <span onClick={handleMenuIconClick} className="containerIcon hoverBgCursorOnly">
                     {isMenuVisible ? (
@@ -63,15 +75,15 @@ export default function Navbar({ toggleSidebar }) {
                     <HelpIcon className="icon marginRight5 colorIconDefault" />
                     <span className="textSemiBold">Central de ajuda</span>
                 </div>
-                <span onClick={handleNotificationClick} className="containerIcon hoverBgCursorOnly marginRight5">
+                {/* <span onClick={handleNotificationClick} className="containerIcon hoverBgCursorOnly marginRight5">
                     <NotificationIcon title="Icone de notificação" className="icon colorIconDefault" />
-                </span>
+                </span> */}
                 <span onClick={handleProfileClick} className={classNames(style.profile, 'hoverBgCursorOnly')}>
-                    <img title="Usuario" src={process.env.NEXT_PUBLIC_API_URL + '/' + user.path_image} alt="Usuário" />
+                    <img title="Usuario" src={process.env.NEXT_PUBLIC_API_URL + '/' + user?.path_image} alt="Usuário" />
                 </span>
 
                 <NotificationsList isNotificationsListVisible={isNotificationsListVisible} handleNotificationClick={handleNotificationClick} />
-                <ProfileMenu isProfileMenuVisible={isProfileMenuVisible} name={user.name} pathImage={user.path_image} />
+                <ProfileMenu isProfileMenuVisible={isProfileMenuVisible} name={user?.name} pathImage={user?.path_image} />
             </div>
         </div>
     )

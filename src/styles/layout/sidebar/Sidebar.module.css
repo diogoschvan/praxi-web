@@ -56,3 +56,67 @@
     visibility: visible;
     margin-left: 10px;
 }
+
+.subMenu {
+    background-color: var(--default-theme-background);
+    height: calc(100vh - 63px);
+    margin-left: 63px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: #e2e5ea 1px solid;
+    position: absolute;
+    z-index: 100;
+    transition: background-color 0.2s linear, width 0.2s ease-in-out;
+}
+
+.subMenuOpen {
+    width: 299px; /* Submenu expandido */
+    transition: background-color 0.3s linear, width 0.3s ease-in-out;
+}
+
+.subMenuCollapsed {
+    width: 0; /* Submenu fechado */
+    border-right: none;
+}
+
+.containerSubMenu {
+    margin: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.containerTitleSubMenu{
+    display: flex;
+    align-items: center;
+    height: 42px;
+    border-radius: 8px;
+    transition: background-color 0.3s linear;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.subMenuTitle {
+    margin-left: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    font-family: var(--font-family);
+    color: #474a59;
+}
+
+.containerOptionSubMenu {
+    display: flex;
+    align-items: center;
+    height: 42px;
+    border-radius: 8px;
+    transition: background-color 0.3s linear;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.iconTextSubMenu {
+    margin-left: 10px;
+    transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+}

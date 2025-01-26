@@ -1,83 +1,140 @@
+import { useRouter } from 'next/router'
+import { useState, useEffect, useRef } from 'react'
+
 import style from '@/styles/layout/sidebar/Sidebar.module.css'
 import classNames from 'classnames'
+
 import HomeIcon from '@/assets/icons/HomeIcon'
 import CalendarIcon from '@/assets/icons/CalendarIcon'
 import PackageIcon from '@/assets/icons/PackageIcon'
 import UsersIcon from '@/assets/icons/UsersIcon'
 import ConfigIcon from '@/assets/icons/ConfigIcon'
 import Link from 'next/link'
-import { useRouter } from 'next/router'
+import SubMenuStock from './SubMenuStock'
+import SubMenuRegister from './SubMenuRegister'
+import SubMenuSettings from './SubMenuSettings'
 
 export default function Sidebar({ isSidebarFull }) {
     const router = useRouter()
     const { pathname } = router
+    const [subMenuVisibility, setSubmenuVisibility] = useState({
+        stock: false,
+        register: false,
+        settings: false
+    })
+    const sidebarRef = useRef(null)
+
+    const handleClickOutside = (event) => {
+        if (sidebarRef.current && !sidebarRef.current.contains(event.target)) {
+            setSubmenuVisibility({
+                stock: false,
+                register: false
+            })
+        }
+    }
+
+    const handleSubmenuVisibility = (submenu) => {
+        setSubmenuVisibility({
+            stock: submenu === 'stock' ? !subMenuVisibility.stock : false,
+            register: submenu === 'register' ? !subMenuVisibility.register : false,
+            settings: submenu === 'settings' ? !subMenuVisibility.settings : false
+        })
+    }
+
+    useEffect(() => {
+        setSubmenuVisibility({
+            stock: false,
+            register: false
+        })
+    }, [pathname])
+
+    useEffect(() => {
+        document.addEventListener('mousedown', handleClickOutside)
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside)
+        }
+    }, [])
 
     return (
-        <div className={isSidebarFull ? style.full : style.collapsed}>
-            <div className="marginTop10">
-                <Link
-                    href="/"
-                    className={classNames(style.containerOption, {
-                        hoverBgCursorPinkFill: pathname != '/',
-                        active: pathname === '/'
-                    })}
-                >
-                    <span className="containerIcon">
-                        <HomeIcon title="Home icon" className="icon colorIconGrayLight" />
-                    </span>
-                    <span className={classNames(style.iconText, 'textSemiBold')}>Home</span>
-                </Link>
-                <Link
-                    href="/agenda"
-                    className={classNames(style.containerOption, {
-                        hoverBgCursorStroke: pathname != '/agenda',
-                        activeStroke: pathname === '/agenda'
-                    })}
-                >
-                    <span className="containerIcon">
-                        <CalendarIcon title="Calendar icon" className="icon strokeIconGrayLight" />
-                    </span>
-                    <span className={classNames(style.iconText, 'textSemiBold')}>Agenda</span>
-                </Link>
-                <Link
-                    href="/estoque"
-                    className={classNames(style.containerOption, {
-                        hoverBgCursorStroke: pathname != '/estoque',
-                        activeStroke: pathname === '/estoque'
-                    })}
-                >
-                    <span className="containerIcon">
-                        <PackageIcon title="Package icon" className="icon strokeIconGrayLight" />
-                    </span>
-                    <span className={classNames(style.iconText, 'textSemiBold')}>Estoque</span>
-                </Link>
-                <Link
-                    href="/cadastro"
-                    className={classNames(style.containerOption, {
-                        hoverBgCursorStroke: pathname != '/cadastro',
-                        active: pathname === '/cadastro'
-                    })}
-                >
-                    <span className="containerIcon">
-                        <UsersIcon title="Users icon" className="icon strokeIconGrayLight" />
-                    </span>
-                    <span className={classNames(style.iconText, 'textSemiBold')}>Cadastro</span>
-                </Link>
+        <>
+            <div ref={sidebarRef} className={classNames(isSidebarFull ? style.full : style.collapsed, 'naoSelecionavel')}>
+                <div className="marginTop10">
+                    <Link
+                        href="/"
+                        className={classNames(style.containerOption, {
+                            hoverBgCursorPinkFill: pathname != '/',
+                            active: pathname === '/'
+                        })}
+                    >
+                        <span className="containerIcon">
+                            <HomeIcon title="Home icon" className="icon colorIconGrayLight" />
+                        </span>
+                        <span className={classNames(style.iconText, 'textSemiBold')}>Home</span>
+                    </Link>
+                    <Link
+                        href="/agenda"
+                        className={classNames(style.containerOption, {
+                            hoverBgCursorStroke: pathname != '/agenda',
+                            activeStroke: pathname === '/agenda'
+                        })}
+                    >
+                        <span className="containerIcon">
+                            <CalendarIcon title="Calendar icon" className="icon strokeIconGrayLight" />
+                        </span>
+                        <span className={classNames(style.iconText, 'textSemiBold')}>Agenda</span>
+                    </Link>
+                    {/* <div
+                        className={classNames(style.containerOption, {
+                            hoverBgCursorStroke:
+                                pathname !== '/estoque' && pathname !== '/estoque/categorias' && pathname !== '/estoque/fornecedores',
+                            activeStroke: pathname === '/estoque' || pathname === '/estoque/categorias' || pathname === '/estoque/fornecedores'
+                        })}
+                        onClick={() => handleSubmenuVisibility('stock')}
+                    >
+                        <span className="containerIcon">
+                            <PackageIcon title="Package icon" className="icon strokeIconGrayLight" />
+                        </span>
+                        <span className={classNames(style.iconText, 'textSemiBold')}>Estoque</span>
+                    </div> */}
+                    <div
+                        href="/cadastro"
+                        className={classNames(style.containerOption, {
+                            hoverBgCursorStroke: pathname !== '/cadastro/usuarios' && pathname !== '/cadastro/clientes',
+                            activeStroke: pathname === '/cadastro/usuarios' || pathname === '/cadastro/clientes'
+                        })}
+                        onClick={() => handleSubmenuVisibility('register')}
+                    >
+                        <span className="containerIcon">
+                            <UsersIcon title="Users icon" className="icon strokeIconGrayLight" />
+                        </span>
+                        <span className={classNames(style.iconText, 'textSemiBold')}>Cadastro</span>
+                    </div>
+                </div>
+
+                <div className="marginBottom30">
+                    <div
+                        className={classNames(style.containerOption, {
+                            hoverBgCursorFill:
+                                pathname !== '/configuracoes/grupos' &&
+                                pathname !== '/configuracoes/horario-de-trabalho' &&
+                                pathname !== '/configuracoes/procedimentos',
+                            active:
+                                pathname === '/configuracoes/grupos' ||
+                                pathname === '/configuracoes/horario-de-trabalho' ||
+                                pathname === '/configuracoes/procedimentos'
+                        })}
+                        onClick={() => handleSubmenuVisibility('settings')}
+                    >
+                        <span className="containerIcon">
+                            <ConfigIcon title="Config icon" className="icon colorIconGrayLight" />
+                        </span>
+                        <span className={classNames(style.iconText, 'textSemiBold')}>Configurações</span>
+                    </div>
+                </div>
             </div>
-            <div className="marginBottom30">
-                <Link
-                    href="/configuracoes"
-                    className={classNames(style.containerOption, {
-                        hoverBgCursorFill: pathname != '/configuracoes',
-                        active: pathname === '/configuracoes'
-                    })}
-                >
-                    <span className="containerIcon">
-                        <ConfigIcon title="Config icon" className="icon colorIconGrayLight" />
-                    </span>
-                    <span className={classNames(style.iconText, 'textSemiBold')}>Configurações</span>
-                </Link>
-            </div>
-        </div>
+            <SubMenuStock isClosing={subMenuVisibility.stock} />
+            <SubMenuRegister isClosing={subMenuVisibility.register} />
+            <SubMenuSettings isClosing={subMenuVisibility.settings} />
+        </>
     )
 }

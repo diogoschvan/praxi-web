@@ -191,6 +191,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
             setEventData((prevState) => ({
                 ...prevState,
                 client: formOptions.clients.length > 0 ? 'Selecione' : 'Cliente não cadastrado',
+                procedure: formOptions.procedures.length > 0 ? 'Selecione' : 'Procedimento não cadastrado',
                 date: newEvent.date,
                 startTime: newEvent.start,
                 endTime: newEvent.end

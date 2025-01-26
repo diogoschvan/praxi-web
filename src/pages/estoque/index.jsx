@@ -1,19 +1,19 @@
 import classNames from 'classnames'
 
-import style from '@/styles/inventory/Inventory.module.css'
+import style from '@/styles/List.module.css'
 
-import InventoryList from '@/components/modules/Estoque/InventoryList'
-import InventoryFilter from '@/components/modules/Estoque/InventoryFilter'
+import ProductList from '@/components/modules/Estoque/Product/ProductList'
+import ProductFilter from '@/components/modules/Estoque/Product/ProductFilter'
 
 export default function index() {
     return (
-        <div className={classNames(style.containerInventory, 'flexColumnCenter')}>
+        <div className={classNames(style.container, 'flexColumnCenter')}>
             <div className="flexColumnCenter">
                 <div className={style.containerHeader}>
                     <span className="textBoldTitle">Controle de estoque</span>
                 </div>
-                <InventoryFilter />
-                <InventoryList />
+                <ProductFilter />
+                <ProductList />
             </div>
         </div>
     )
