@@ -59,7 +59,7 @@ export default function Sidebar({ isSidebarFull }) {
         <>
             <div ref={sidebarRef} className={classNames(isSidebarFull ? style.full : style.collapsed, 'naoSelecionavel')}>
                 <div className="marginTop10">
-                    <Link
+                    {/* <Link
                         href="/"
                         className={classNames(style.containerOption, {
                             hoverBgCursorPinkFill: pathname != '/',
@@ -70,7 +70,7 @@ export default function Sidebar({ isSidebarFull }) {
                             <HomeIcon title="Home icon" className="icon colorIconGrayLight" />
                         </span>
                         <span className={classNames(style.iconText, 'textSemiBold')}>Home</span>
-                    </Link>
+                    </Link> */}
                     <Link
                         href="/agenda"
                         className={classNames(style.containerOption, {

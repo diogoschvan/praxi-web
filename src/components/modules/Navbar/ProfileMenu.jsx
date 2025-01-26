@@ -4,7 +4,6 @@ import style from '@/styles/layout/navbar/ProfileMenu.module.css'
 
 import Link from 'next/link'
 import ProfileIcon from '@/assets/icons/ProfileIcon'
-import PreferencesIcon from '@/assets/icons/PreferencesIcon'
 import LockIcon from '@/assets/icons/LockIcon'
 import LogoutIcon from '@/assets/icons/LogoutIcon'
 
