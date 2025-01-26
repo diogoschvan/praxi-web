@@ -1,0 +1,61 @@
+.userInfoContainer {
+    width: 100%;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-sizing: border-box;
+}
+
+.userInfoRow {
+    display: flex;
+    flex-direction: column;
+    height: 45px;
+}
+
+.userInfoLabel {
+    font-weight: 500;
+    font-family: var(--font-family);
+    font-size: 18px;
+    color: var(--color-default);
+}
+
+.userInfoValue {
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    color: var(--color-default);
+}
+
+.userInfoActions {
+}
+
+.actionIcon {
+}
+
+.actionText {
+}
+
+.editProfileContainer {
+    width: 192px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background-color: #f0f4ff;
+    border-radius: 8px;
+    color: #7c83fd;
+    cursor: pointer;
+}
+
+.editProfileButton {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 10px;
+}
+
+.icon {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    fill: #7c83fd;
+}
