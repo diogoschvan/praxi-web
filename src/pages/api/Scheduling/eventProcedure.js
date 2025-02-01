@@ -1,27 +1,35 @@
-const BASE_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/${
-    typeof window !== 'undefined' ? localStorage.getItem('company_id') : ''
-}/register/event-procedures`;
+const getBaseUrl = (endpoint) => {
+    if (typeof window !== 'undefined') {
+        return `${process.env.NEXT_PUBLIC_API_URL}/api/${localStorage.getItem('company_id')}/register/${endpoint}`;
+    }
+    return '';
+};
 
-const HEADERS = () => ({
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${
-        typeof window !== 'undefined' ? localStorage.getItem('token') : ''
-    }`,
-});
+const getHeaders = () => {
+    if (typeof window !== 'undefined') {
+        return {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+        };
+    }
+    return {
+        'Content-Type': 'application/json'
+    };
+};
 
-async function handleResponse(response) {
+const handleResponse = async (response) => {
     if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || 'An error occurred');
     }
     return response.json();
-}
+};
 
 export async function postEventProcedure(eventProcedure) {
     try {
-        const response = await fetch(BASE_URL, {
+        const response = await fetch(getBaseUrl('event-procedures'), {
             method: 'POST',
-            headers: HEADERS(),
+            headers: getHeaders(),
             body: JSON.stringify(eventProcedure),
         });
         return await handleResponse(response);
@@ -33,9 +41,9 @@ export async function postEventProcedure(eventProcedure) {
 
 export async function listEventProcedures() {
     try {
-        const response = await fetch(BASE_URL, {
+        const response = await fetch(getBaseUrl('event-procedures'), {
             method: 'GET',
-            headers: HEADERS(),
+            headers: getHeaders(),
         });
         return await handleResponse(response);
     } catch (error) {
@@ -46,9 +54,9 @@ export async function listEventProcedures() {
 
 export async function getEventProcedure(id) {
     try {
-        const response = await fetch(`${BASE_URL}/${id}`, {
+        const response = await fetch(getBaseUrl(`event-procedures/${id}`), {
             method: 'GET',
-            headers: HEADERS(),
+            headers: getHeaders(),
         });
         return await handleResponse(response);
     } catch (error) {
@@ -59,9 +67,9 @@ export async function getEventProcedure(id) {
 
 export async function updateEventProcedure(id, eventProcedure) {
     try {
-        const response = await fetch(`${BASE_URL}/${id}`, {
+        const response = await fetch(getBaseUrl(`event-procedures/${id}`), {
             method: 'PUT',
-            headers: HEADERS(),
+            headers: getHeaders(),
             body: JSON.stringify(eventProcedure),
         });
         return await handleResponse(response);
@@ -73,9 +81,9 @@ export async function updateEventProcedure(id, eventProcedure) {
 
 export async function deleteEventProcedure(id) {
     try {
-        const response = await fetch(`${BASE_URL}/${id}`, {
+        const response = await fetch(getBaseUrl(`event-procedures/${id}`), {
             method: 'DELETE',
-            headers: HEADERS(),
+            headers: getHeaders(),
         });
         return await handleResponse(response);
     } catch (error) {

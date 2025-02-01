@@ -6,11 +6,16 @@ import ScheduleSidebar from '@/components/modules/Scheduling/ScheduleSidebar'
 
 export default function index() {
     const [selectedDate, setSelectedDate] = useState(null)
+    const permissions = JSON.parse(localStorage.getItem('user_permissions')) || []
 
     return (
-        <div className={style.scheduling}>
-            <ScheduleSidebar selectedDate={selectedDate}/>
-            <Schedule onSelectDate={setSelectedDate}/>
-        </div>
+        <>
+            {permissions.includes('scheduling.event.list') && (
+                <div className={style.scheduling}>
+                    <ScheduleSidebar selectedDate={selectedDate} />
+                    <Schedule onSelectDate={setSelectedDate} />
+                </div>
+            )}
+        </>
     )
 }

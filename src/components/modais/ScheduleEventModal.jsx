@@ -12,6 +12,15 @@ import ModalClient from './ClientModal'
 import AlertModal from './AlertModal'
 
 export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onEventChange, formOptions }) {
+    const permissions = JSON.parse(localStorage.getItem('user_permissions'))
+
+    const canListClient = permissions.includes('scheduling.client.list')
+    const canListProfessional = permissions.includes('system.user.list')
+    const canListProcedure = permissions.includes('scheduling.eventProcedure.list')
+
+    const canEditEvent = permissions.includes('scheduling.event.update')
+    const canCreateEvent = permissions.includes('scheduling.event.store')
+
     const [modal, setModalOpen] = useState({
         modalClient: false,
         modalAlert: false,
@@ -35,7 +44,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
     const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'))
     const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'))
 
-    const types = ['Agendamento', 'Bloqueio de Tempo', 'Lembrete']
+    const types = ['Agendamento']
     const [clients, setClients] = useState([])
     const [professionals, setProfessionals] = useState([])
     const [procedures, setProcedures] = useState([])
@@ -46,7 +55,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
     const [eventData, setEventData] = useState({
         type: 'Agendamento',
         client: 'Selecione',
-        professional: 'Selecione',
+        professional: !canListProfessional ? 'Sem  permissao de listar profissionais' : 'Selecione',
         procedure: 'Selecione',
         status: 'Agendado',
         color: '#c2c4d6',
@@ -190,8 +199,12 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
         } else {
             setEventData((prevState) => ({
                 ...prevState,
-                client: formOptions.clients.length > 0 ? 'Selecione' : 'Cliente não cadastrado',
-                procedure: formOptions.procedures.length > 0 ? 'Selecione' : 'Procedimento não cadastrado',
+                client: !canListClient ? 'Sem permissao de listar cliente' : formOptions.clients.length > 0 ? 'Selecione' : 'Cliente não cadastrado',
+                procedure: !canListProcedure
+                    ? 'Sem permissao de listar procedimentos'
+                    : formOptions.procedures.length > 0
+                    ? 'Selecione'
+                    : 'Procedimento não cadastrado',
                 date: newEvent.date,
                 startTime: newEvent.start,
                 endTime: newEvent.end
@@ -287,7 +300,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                     selected={eventData.client}
                                     options={clients.names}
                                     isOpen={dropDownState.isDropDownClientOpen}
-                                    onToggle={clients.names ? () => handleDropDown('isDropDownClientOpen') : null}
+                                    onToggle={canListClient && clients.names ? () => handleDropDown('isDropDownClientOpen') : null}
                                     onSelect={(client) => handleSelect('client', client)}
                                     onRegister={() => handleModal('modalClient')}
                                 />
@@ -295,7 +308,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                             <div className={style.formFieldGroup}>
                                 <label className="textSemiBold">Profissional*</label>
                                 <div
-                                    onClick={professionals ? () => handleDropDown('isDropDownProfessionalOpen') : null}
+                                    onClick={canListProfessional && professionals ? () => handleDropDown('isDropDownProfessionalOpen') : null}
                                     className={style.categoryInputWrapper}
                                 >
                                     <div
@@ -564,7 +577,21 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                 </div>
 
                 <div className={style.modalActionsBar}>
-                    <button className={style.primaryActionButton} onClick={() => handleSubmit(eventData)}>
+                    <button
+                        className={classNames(style.primaryActionButton, {
+                            [style.disabled]: eventToEdit ? !canEditEvent : !canCreateEvent
+                        })}
+                        disabled={eventToEdit ? !canEditEvent : !canCreateEvent}
+                        title={
+                            eventToEdit
+                                ? !canEditEvent
+                                    ? 'Você não tem acesso para editar este evento'
+                                    : ''
+                                : !canCreateEvent
+                                ? 'Você não tem acesso para registrar este evento'
+                                : ''
+                        }
+                    >
                         {eventToEdit ? 'Salvar' : 'Registrar'}
                     </button>
                 </div>

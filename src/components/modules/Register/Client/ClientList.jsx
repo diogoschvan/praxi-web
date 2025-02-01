@@ -14,6 +14,7 @@ import EditIcon from '@/assets/icons/EditIcon'
 import TrashIcon from '@/assets/icons/TrashIcon'
 
 export default function ClientList() {
+    const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [modals, setModals] = useState({
         isRegisterClientOpen: false,
         isDeleteItemOpen: false
@@ -87,6 +88,9 @@ export default function ClientList() {
     }, [])
 
     const isListEmpty = clients.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
+    const canEdit = permissions.includes('scheduling.client.update')
+    const canView = permissions.includes('scheduling.client.show')
+    const canDelete = permissions.includes('scheduling.client.delete')
 
     return (
         <div className="flexColumnCenterGap5">
@@ -123,8 +127,18 @@ export default function ClientList() {
                                     <span className={classNames(style.input, 'text')}>{client.phone_number}</span>
                                     <span className={classNames(style.inputActive, 'text')}>
                                         <label className="switch">
-                                            <input type="checkbox" checked={client.status} onChange={() => toggleClientStatus(client.id)} />
-                                            <span className="slider round"></span>
+                                            <input
+                                                type="checkbox"
+                                                checked={client.status}
+                                                onChange={() => toggleClientStatus(client.id)}
+                                                disabled={!canEdit}
+                                            />
+                                            <span
+                                                className={classNames('slider', ' round', {
+                                                    [style.disabledToggle]: !canEdit
+                                                })}
+                                                title={!canEdit ? 'Você não tem acesso para editar as informações' : ''}
+                                            ></span>
                                         </label>
                                     </span>
                                     <div className={style.rowEdit}>
@@ -139,15 +153,23 @@ export default function ClientList() {
                                         {selectedClientId === client.id && (
                                             <div className={style.options}>
                                                 <div
-                                                    className={classNames(style.optionsItem, 'hoverBgCursorFill')}
-                                                    onClick={() => handleEditClient(client.id)}
+                                                    className={classNames(style.optionsItem, {
+                                                        [style.disabled]: !canView,
+                                                        hoverBgCursorFill: canView
+                                                    })}
+                                                    onClick={canView ? () => handleEditClient(client.id) : null}
+                                                    title={!canView ? 'Você não tem acesso para visualizar as informações' : ''}
                                                 >
                                                     <EditIcon className="icon colorIconDefault" />
                                                     <span className="text">Editar</span>
                                                 </div>
                                                 <div
-                                                    className={classNames(style.optionsItem, 'hoverBgCursorStroke')}
-                                                    onClick={() => handleDeleteClient(client.id)}
+                                                    className={classNames(style.optionsItem, {
+                                                        [style.disabled]: !canDelete,
+                                                        hoverBgCursorStroke: canDelete
+                                                    })}
+                                                    onClick={canDelete ? () => handleDeleteClient(client.id) : null}
+                                                    title={!canDelete ? 'Você não tem acesso para deletar as informações' : ''}
                                                 >
                                                     <TrashIcon className="icon colorIconDefaultStroke" />
                                                     <span className="text">Deletar</span>
@@ -171,7 +193,7 @@ export default function ClientList() {
                     text="Atenção"
                     subText="Deseja realmente excluir este item?"
                     type="data"
-                    onDelete={confirmDeleteSupplier}
+                    onDelete={confirmDeleteClient}
                 />
             )}
         </div>

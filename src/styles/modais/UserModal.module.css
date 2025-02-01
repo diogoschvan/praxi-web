@@ -277,3 +277,9 @@
     border: none;
     cursor: pointer;
 }
+
+.disabled {
+    background-color: #e0e0e0;
+    color: #a0a0a0;
+    cursor: not-allowed;
+}
