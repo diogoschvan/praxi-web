@@ -14,6 +14,7 @@ import EditIcon from '@/assets/icons/EditIcon'
 import TrashIcon from '@/assets/icons/TrashIcon'
 
 export default function GroupList() {
+    const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [modals, setModals] = useState({
         isRegisterGroupOpen: false,
         isDeleteItemOpen: false
@@ -87,6 +88,9 @@ export default function GroupList() {
     }, [])
 
     const isListEmpty = groups.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
+    const canEdit = permissions.includes('system.group.update')
+    const canView = permissions.includes('system.group.show')
+    const canDelete = permissions.includes('system.group.delete')
 
     return (
         <div className="flexColumnCenterGap5">
@@ -119,8 +123,18 @@ export default function GroupList() {
                                 <div className="flexCenter">
                                     <span className={classNames(style.rowActive, 'text')}>
                                         <label className="switch">
-                                            <input type="checkbox" checked={group.status} onChange={() => toggleGroupStatus(group.id)} />
-                                            <span className="slider round"></span>
+                                            <input
+                                                type="checkbox"
+                                                checked={group.status}
+                                                onChange={() => toggleGroupStatus(group.id)}
+                                                disabled={!canEdit}
+                                            />
+                                            <span
+                                                className={classNames('slider', ' round', {
+                                                    [style.disabledToggle]: !canEdit
+                                                })}
+                                                title={!canEdit ? 'Você não tem acesso para editar as informações' : ''}
+                                            ></span>
                                         </label>
                                     </span>
                                     <div className={style.rowEdit}>
@@ -135,15 +149,23 @@ export default function GroupList() {
                                         {selectedGroupId === group.id && (
                                             <div className={style.options}>
                                                 <div
-                                                    className={classNames(style.optionsItem, 'hoverBgCursorFill')}
-                                                    onClick={() => handleEditGroup(group.id)}
+                                                    className={classNames(style.optionsItem, {
+                                                        [style.disabled]: !canView,
+                                                        hoverBgCursorFill: canView
+                                                    })}
+                                                    onClick={canView ? () => handleEditGroup(group.id) : null}
+                                                    title={!canView ? 'Você não tem acesso para visualizar as informações' : ''}
                                                 >
                                                     <EditIcon className="icon colorIconDefault" />
                                                     <span className="text">Editar</span>
                                                 </div>
                                                 <div
-                                                    className={classNames(style.optionsItem, 'hoverBgCursorStroke')}
-                                                    onClick={() => handleDeleteGroup(group.id)}
+                                                    className={classNames(style.optionsItem, {
+                                                        [style.disabled]: !canDelete,
+                                                        hoverBgCursorStroke: canDelete
+                                                    })}
+                                                    onClick={canDelete ? () => handleDeleteGroup(group.id) : null}
+                                                    title={!canDelete ? 'Você não tem acesso para deletar as informações' : ''}
                                                 >
                                                     <TrashIcon className="icon colorIconDefaultStroke" />
                                                     <span className="text">Deletar</span>

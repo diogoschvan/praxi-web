@@ -42,7 +42,6 @@
     align-items: center;
 }
 
-
 .formSection {
     width: 100%;
     display: flex;
@@ -129,9 +128,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #7C83FD;
+    background-color: #7c83fd;
     color: #fff;
     border-radius: 8px;
     border: none;
     cursor: pointer;
+}
+
+.disabled {
+    background-color: #e0e0e0;
+    color: #a0a0a0;
+    cursor: not-allowed;
 }

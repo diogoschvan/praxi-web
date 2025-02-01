@@ -79,6 +79,9 @@ export default function GroupPermissionsModal({ onClose, groupId, onEventChange 
         fetchListPermissions()
     }, [])
 
+    const localPermissions = JSON.parse(localStorage.getItem('user_permissions'))
+    const canEdit = localPermissions.includes('system.group.update')
+
     return (
         <div className={style.overlayContainer}>
             <div className={style.modalBox}>
@@ -186,8 +189,14 @@ export default function GroupPermissionsModal({ onClose, groupId, onEventChange 
                 </div>
 
                 <div className={style.modalActionsBar}>
-                    <button className={style.primaryActionButton} onClick={() => handleSubmit(group)}>
-                        {groupId ? 'Atualizar' : 'Cadastrar'}
+                    <button
+                        className={classNames(style.primaryActionButton, {
+                            [style.disabled]: groupId && !canEdit
+                        })}
+                        onClick={groupId ? (canEdit ? () => handleSubmit(group) : null) : () => handleSubmit(eventProcedure)}
+                        title={groupId && !canEdit ? 'Você não tem acesso para atualizar as informações' : ''}
+                    >
+                        {groupId ? 'Salvar' : 'Cadastrar'}
                     </button>
                 </div>
             </div>

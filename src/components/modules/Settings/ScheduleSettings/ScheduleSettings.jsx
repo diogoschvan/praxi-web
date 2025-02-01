@@ -6,6 +6,7 @@ import style from '@/styles/settings/scheduleSettings/ScheduleSettings.module.cs
 import { listConfigSchedule, updateConfigSchedule } from '@/pages/api/Settings/scheduleSettings'
 
 export default function ScheduleSettings() {
+    const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [dropDownState, setDropDownState] = useState({})
     const [scheduleSettings, setScheduleSettings] = useState({})
     const [modifiedSettings, setModifiedSettings] = useState({})
@@ -94,11 +95,7 @@ export default function ScheduleSettings() {
 
     const handleSave = async () => {
         try {
-            await Promise.all(
-                Object.values(modifiedSettings).map((setting) =>
-                    updateConfigSchedule(setting.id, setting)
-                )
-            )
+            await Promise.all(Object.values(modifiedSettings).map((setting) => updateConfigSchedule(setting.id, setting)))
             setIsModified(false)
             setModifiedSettings({})
             fetchlistConfigSchedule()
@@ -112,6 +109,7 @@ export default function ScheduleSettings() {
     }, [])
 
     const isListEmpty = Object.keys(scheduleSettings).length === 0 && !isLoading
+    const canEdit = permissions.includes('scheduling.scheduleSettings.update')
 
     const daysOfWeek = [
         { label: 'Domingo', key: 'dom' },
@@ -172,7 +170,11 @@ export default function ScheduleSettings() {
                                                                     })}
                                                                     key={hour}
                                                                     onClick={() =>
-                                                                        handleSelect('start_time', hour + ':' + (scheduleSetting.start_time || '').split(':')[1], day.key)
+                                                                        handleSelect(
+                                                                            'start_time',
+                                                                            hour + ':' + (scheduleSetting.start_time || '').split(':')[1],
+                                                                            day.key
+                                                                        )
                                                                     }
                                                                 >
                                                                     <span>{hour}</span>
@@ -188,7 +190,11 @@ export default function ScheduleSettings() {
                                                                     })}
                                                                     key={minute}
                                                                     onClick={() =>
-                                                                        handleSelect('start_time', (scheduleSetting.start_time || '').split(':')[0] + ':' + minute, day.key)
+                                                                        handleSelect(
+                                                                            'start_time',
+                                                                            (scheduleSetting.start_time || '').split(':')[0] + ':' + minute,
+                                                                            day.key
+                                                                        )
                                                                     }
                                                                 >
                                                                     <span>{minute}</span>
@@ -222,7 +228,11 @@ export default function ScheduleSettings() {
                                                                     })}
                                                                     key={hour}
                                                                     onClick={() =>
-                                                                        handleSelect('end_time', hour + ':' + (scheduleSetting.end_time || '').split(':')[1], day.key)
+                                                                        handleSelect(
+                                                                            'end_time',
+                                                                            hour + ':' + (scheduleSetting.end_time || '').split(':')[1],
+                                                                            day.key
+                                                                        )
                                                                     }
                                                                 >
                                                                     <span>{hour}</span>
@@ -238,7 +248,11 @@ export default function ScheduleSettings() {
                                                                     })}
                                                                     key={minute}
                                                                     onClick={() =>
-                                                                        handleSelect('end_time', (scheduleSetting.end_time || '').split(':')[0] + ':' + minute, day.key)
+                                                                        handleSelect(
+                                                                            'end_time',
+                                                                            (scheduleSetting.end_time || '').split(':')[0] + ':' + minute,
+                                                                            day.key
+                                                                        )
                                                                     }
                                                                 >
                                                                     <span>{minute}</span>
@@ -257,9 +271,20 @@ export default function ScheduleSettings() {
                 )}
             </div>
 
-            <div>
-                <button onClick={handleSave} disabled={!isModified}>Salvar</button>
-                <button onClick={() => fetchlistConfigSchedule()}>Cancelar</button>
+             <div className={style.modalActionsBar}>
+                <button
+                    className={classNames(style.primaryActionButton, {
+                        [style.disabled]: !canEdit || !isModified
+                    })}
+                    onClick={canEdit && isModified ? handleSave : null}
+                    disabled={!canEdit || !isModified}
+                    title={!canEdit ? 'Você não tem acesso para atualizar as informações' : ''}
+                >
+                    Salvar
+                </button>
+                <button className={style.primaryActionButton} onClick={fetchlistConfigSchedule}>
+                    Cancelar
+                </button>
             </div>
         </div>
     )

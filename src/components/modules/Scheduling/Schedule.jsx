@@ -52,7 +52,7 @@ export default function Agenda({ onSelectDate }) {
     }
 
     const handleNavigation = (direction, index, initialDays, selectedMonth, selectedYear) => {
-        const currentDayIndex = initialDays.findIndex(week => week.includes(today));
+        const currentDayIndex = initialDays.reduce((lastIndex, week, index) => (week.includes(today) ? index : lastIndex), -1)
         let currentIndex = index != null ? (direction === 'BACKWARD' ? index - 1 : index + 1) : currentDayIndex
         let currentDays = initialDays ?? days
         let newDays = []

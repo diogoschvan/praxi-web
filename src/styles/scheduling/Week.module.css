@@ -86,6 +86,10 @@
     cursor: pointer;
 }
 
+.event_block.disabled{
+    cursor: not-allowed;
+}
+
 .draggedCells {
     background-color: #f0f0f0;
 }

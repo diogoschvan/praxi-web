@@ -14,6 +14,8 @@ import ScheduleEventModal from '@/components/modais/ScheduleEventModal'
 import style from '@/styles/scheduling/Week.module.css'
 
 export default function Week({ dados }) {
+    const permissions = JSON.parse(localStorage.getItem('user_permissions'))
+
     const [config, setConfig] = useState(null)
     const [days, setDays] = useState([])
     const [month, setMonth] = useState(null)
@@ -63,8 +65,15 @@ export default function Week({ dados }) {
 
     const fetchGetEvents = async () => {
         try {
-            const startDay = `${dados.year}-${dados.month === 11 ? 12 : dados.month + 1}-${dados.startDay}`
-            const endDay = `${dados.year}-${dados.month + 1}-${dados.endDay}`
+            const adjustedMonth = dados.month + 1 // Ajusta o mês para ficar no formato correto (1-12)
+
+            // Se a semana está cruzando o mês (ex: de dezembro para janeiro), verificamos se ainda estamos no mesmo mês
+            const isSameMonth = dados.startDay < dados.endDay
+            const nextMonth = isSameMonth ? adjustedMonth : adjustedMonth === 12 ? 1 : adjustedMonth + 1
+            const nextYear = isSameMonth ? dados.year : adjustedMonth === 12 ? dados.year + 1 : dados.year
+
+            const startDay = `${dados.year}-${String(adjustedMonth).padStart(2, '0')}-${String(dados.startDay).padStart(2, '0')}`
+            const endDay = `${nextYear}-${String(nextMonth).padStart(2, '0')}-${String(dados.endDay).padStart(2, '0')}`
 
             const output = await getEvents(startDay, endDay)
 
@@ -189,8 +198,10 @@ export default function Week({ dados }) {
                     cellContent.push(
                         <div
                             key={eventoIndex}
-                            onClick={() => editEvent(evento)}
-                            className={style.event_block}
+                            onClick={canEdit ? () => editEvent(evento) : null}
+                            className={classNames(style.event_block, {
+                                [style.disabled]: !canEdit
+                            })}
                             style={{
                                 height: `${duration}px`,
                                 backgroundColor: evento.color,
@@ -198,6 +209,7 @@ export default function Week({ dados }) {
                                 left: `${leftOffset}%`,
                                 width: `${width}%`
                             }}
+                            title={!canEdit ? 'Você não tem acesso para visualizar este evento' : ''}
                         >
                             <span className="textSemiBoldWhite">{evento.client}</span>
                             <span className="textWhite">{evento.start_time + ' - ' + evento.end_time}</span>
@@ -274,6 +286,8 @@ export default function Week({ dados }) {
         fetchGetConfig()
         fetchFormOptions()
     }, [])
+
+    const canEdit = permissions.includes('scheduling.event.show')
 
     return (
         <div className={style.calendar}>

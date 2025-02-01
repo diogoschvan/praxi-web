@@ -14,6 +14,7 @@ import EditIcon from '@/assets/icons/EditIcon'
 import TrashIcon from '@/assets/icons/TrashIcon'
 
 export default function UserList() {
+    const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [modals, setModals] = useState({
         isRegisterUserOpen: false,
         isDeleteItemOpen: false
@@ -77,6 +78,9 @@ export default function UserList() {
     }, [])
 
     const isListEmpty = users.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
+    const canEdit = permissions.includes('system.user.update')
+    const canShow = permissions.includes('system.user.show')
+    const canDelete = permissions.includes('system.user.delete')
 
     return (
         <div className="flexColumnCenterGap5">
@@ -111,12 +115,24 @@ export default function UserList() {
                                 <div className="flexCenter">
                                     <span className={classNames(style.input, 'text')}>{user.email}</span>
                                     <span className={classNames(style.input, 'text')}>{user.phone_number}</span>
+
                                     <span className={classNames(style.inputActive, 'text')}>
                                         <label className="switch">
-                                            <input type="checkbox" checked={user.status} onChange={() => toggleUserStatus(user.id)} />
-                                            <span className="slider round"></span>
+                                            <input
+                                                type="checkbox"
+                                                checked={user.status}
+                                                onChange={() => toggleUserStatus(user.id)}
+                                                disabled={!canEdit}
+                                            />
+                                            <span
+                                                className={classNames('slider', ' round', {
+                                                    [style.disabledToggle]: !canEdit
+                                                })}
+                                                title={!canEdit ? 'Você não tem acesso para editar as informações' : ''}
+                                            ></span>
                                         </label>
                                     </span>
+
                                     <div className={style.rowEdit}>
                                         <span
                                             onClick={() => setSelectedUserId((prevId) => (prevId === user.id ? null : user.id))}
@@ -129,15 +145,23 @@ export default function UserList() {
                                         {selectedUserId === user.id && (
                                             <div className={style.options}>
                                                 <div
-                                                    className={classNames(style.optionsItem, 'hoverBgCursorFill')}
-                                                    onClick={() => handleEditUser(user.id)}
+                                                    className={classNames(style.optionsItem, {
+                                                        [style.disabled]: !canShow,
+                                                        hoverBgCursorFill: canShow
+                                                    })}
+                                                    onClick={canShow ? () => handleEditUser(user.id) : null}
+                                                    title={!canShow ? 'Você não tem acesso para visualizar as informações' : ''}
                                                 >
                                                     <EditIcon className="icon colorIconDefault" />
                                                     <span className="text">Editar</span>
                                                 </div>
                                                 <div
-                                                    className={classNames(style.optionsItem, 'hoverBgCursorStroke')}
-                                                    onClick={() => handleDeleteUser(user.id)}
+                                                    className={classNames(style.optionsItem, {
+                                                        [style.disabled]: !canDelete,
+                                                        hoverBgCursorStroke: canDelete
+                                                    })}
+                                                    onClick={canDelete ? () => handleDeleteUser(user.id) : null}
+                                                    title={!canDelete ? 'Você não tem acesso para deletar as informações' : ''}
                                                 >
                                                     <TrashIcon className="icon colorIconDefaultStroke" />
                                                     <span className="text">Deletar</span>

@@ -21,7 +21,6 @@ export default function CadastroCategoryModal({ onClose, categoryId, onEventChan
     }
 
     const handleSubmit = async (category) => {
-        console.log(category)
         categoryId ? await updateProductCategory(categoryId, category) : await postProductCategory(category)
 
         onEventChange()

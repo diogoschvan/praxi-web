@@ -57,5 +57,11 @@
 .icon {
     width: var(--icon-size);
     height: var(--icon-size);
-    fill: #7c83fd;
+    fill: #a0a0a0;
+}
+
+.disabled {
+    background-color: #e0e0e0;
+    color: #a0a0a0;
+    cursor: not-allowed;
 }

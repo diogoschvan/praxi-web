@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import classNames from 'classnames'
 
 import style from '@/styles/modais/EventProcedureModal.module.css'
 
@@ -6,6 +7,7 @@ import { getEventProcedure, postEventProcedure, updateEventProcedure } from '@/p
 import CloseIcon from '@/assets/icons/CloseIcon'
 
 export default function EventProcedureModal({ onClose, eventProcedureId, onEventChange }) {
+    const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [eventProcedure, setEventProcedure] = useState({
         name: '',
         status: true
@@ -32,6 +34,8 @@ export default function EventProcedureModal({ onClose, eventProcedureId, onEvent
             fetchGetEventProcedure(eventProcedureId)
         }
     }, [eventProcedureId])
+
+    const canEdit = permissions.includes('scheduling.eventProcedure.update')
 
     return (
         <div className={style.overlayContainer}>
@@ -66,8 +70,14 @@ export default function EventProcedureModal({ onClose, eventProcedureId, onEvent
                 </div>
 
                 <div className={style.modalActionsBar}>
-                    <button className={style.primaryActionButton} onClick={() => handleSubmit(eventProcedure)}>
-                        {eventProcedureId ? 'Atualizar' : 'Cadastrar'}
+                    <button
+                        className={classNames(style.primaryActionButton, {
+                            [style.disabled]: eventProcedureId && !canEdit
+                        })}
+                        onClick={eventProcedureId ? (canEdit ? () => handleSubmit(client) : null) : () => handleSubmit(eventProcedure)}
+                        title={eventProcedureId && !canEdit ? 'Você não tem acesso para atualizar as informações' : ''}
+                    >
+                        {eventProcedureId ? 'Salvar' : 'Cadastrar'}
                     </button>
                 </div>
             </div>

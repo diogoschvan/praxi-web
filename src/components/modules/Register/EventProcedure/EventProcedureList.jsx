@@ -14,6 +14,7 @@ import EditIcon from '@/assets/icons/EditIcon'
 import TrashIcon from '@/assets/icons/TrashIcon'
 
 export default function EventProcedureList() {
+    const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [modals, setModals] = useState({
         isRegisterEventProcedureOpen: false,
         isDeleteItemOpen: false
@@ -86,6 +87,9 @@ export default function EventProcedureList() {
     }, [])
 
     const isListEmpty = eventProcedures.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
+    const canEdit = permissions.includes('scheduling.eventProcedure.update')
+    const canView = permissions.includes('scheduling.eventProcedure.show')
+    const canDelete = permissions.includes('scheduling.eventProcedure.delete')
 
     return (
         <div className="flexColumnCenterGap5">
@@ -122,8 +126,14 @@ export default function EventProcedureList() {
                                                 type="checkbox"
                                                 checked={eventProcedure.status}
                                                 onChange={() => toggleEventProcedureStatus(eventProcedure.id)}
+                                                disabled={!canEdit}
                                             />
-                                            <span className="slider round"></span>
+                                            <span
+                                                className={classNames('slider', ' round', {
+                                                    [style.disabledToggle]: !canEdit
+                                                })}
+                                                title={!canEdit ? 'Você não tem acesso para editar as informações' : ''}
+                                            ></span>
                                         </label>
                                     </span>
                                     <div className={style.rowEdit}>
@@ -140,15 +150,23 @@ export default function EventProcedureList() {
                                         {selectedEventProcedureId === eventProcedure.id && (
                                             <div className={style.options}>
                                                 <div
-                                                    className={classNames(style.optionsItem, 'hoverBgCursorFill')}
-                                                    onClick={() => handleEditEventProcedure(eventProcedure.id)}
+                                                    className={classNames(style.optionsItem, {
+                                                        [style.disabled]: !canView,
+                                                        hoverBgCursorFill: canView
+                                                    })}
+                                                    onClick={canView ? () => handleEditEventProcedure(eventProcedure.id) : null}
+                                                    title={!canView ? 'Você não tem acesso para visualizar as informações' : ''}
                                                 >
                                                     <EditIcon className="icon colorIconDefault" />
                                                     <span className="text">Editar</span>
                                                 </div>
                                                 <div
-                                                    className={classNames(style.optionsItem, 'hoverBgCursorStroke')}
-                                                    onClick={() => handleDeleteEventProcedure(eventProcedure.id)}
+                                                    className={classNames(style.optionsItem, {
+                                                        [style.disabled]: !canDelete,
+                                                        hoverBgCursorStroke: canDelete
+                                                    })}
+                                                    onClick={canDelete ? () => handleDeleteEventProcedure(eventProcedure.id) : null}
+                                                    title={!canDelete ? 'Você não tem acesso para deletar as informações' : ''}
                                                 >
                                                     <TrashIcon className="icon colorIconDefaultStroke" />
                                                     <span className="text">Deletar</span>

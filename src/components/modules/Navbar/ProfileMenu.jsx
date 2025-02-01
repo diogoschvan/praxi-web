@@ -1,19 +1,18 @@
-import classNames from 'classnames'
-
 import style from '@/styles/layout/navbar/ProfileMenu.module.css'
 
 import Link from 'next/link'
 import ProfileIcon from '@/assets/icons/ProfileIcon'
 import LockIcon from '@/assets/icons/LockIcon'
 import LogoutIcon from '@/assets/icons/LogoutIcon'
+import classNames from 'classnames'
 
 export default function ProfileMenu({ isProfileMenuVisible, name, pathImage }) {
+    const permissions = JSON.parse(localStorage.getItem('user_permissions')) || []
+
+    const canAccessProfile = permissions.includes('system.user.show')
     const handleExit = () => {
-        localStorage.removeItem('token')
-        localStorage.removeItem('startSecion')
-        localStorage.removeItem('company_id')
-        localStorage.removeItem('user_id')
-        window.location.href = '/login'
+        localStorage.clear()
+        window.location.reload()
     }
 
     return (
@@ -29,32 +28,37 @@ export default function ProfileMenu({ isProfileMenuVisible, name, pathImage }) {
                 <span className="textBoldTitle">{name}</span>
             </div>
             <span className={classNames(style.separator, 'marginTop10', 'marginBottom5')}></span>
-            <Link href="/perfil" className={classNames(style.menuProfileOption, 'hoverBgCursorFill')}>
-                <span className="containerIcon">
-                    <ProfileIcon className="icon colorIconDefault" />
-                </span>
-                <span className="textSemiBold">Perfil</span>
-            </Link>
-            {/* <div className={classNames(style.menuProfileOption, 'hoverBgCursorFill')}>
-                <span className="containerIcon">
-                    <PreferencesIcon className="ico5 colorIconDefault" />
-                </span>
-                <span className="textSemiBold">Preferencia</span>
-            </div> */}
+
+            {canAccessProfile ? (
+                <Link href="/perfil" className={classNames(style.menuProfileOption, 'hoverBgCursorFill')}>
+                    <span className="containerIcon">
+                        <ProfileIcon className="icon colorIconDefault" />
+                    </span>
+                    <span className="textSemiBold">Perfil</span>
+                </Link>
+            ) : (
+                <div
+                    className={classNames(style.menuProfileOption, style.disabled)}
+                    title={!canAccessProfile ? 'Você não tem acesso para visualizar o perfil' : ''}
+                >
+                    <span className="containerIcon">
+                        <ProfileIcon className="icon colorIconDefault" />
+                    </span>
+                    <span className="textSemiBold">Perfil</span>
+                </div>
+            )}
+
             <div className={classNames(style.menuProfileOption, 'hoverBgCursorStroke')}>
                 <span className="containerIcon">
                     <LockIcon className="icon colorIconDefaultStroke" />
                 </span>
                 <span className="textSemiBold">Redefinir Senha</span>
             </div>
-            <span className={classNames(style.separator, 'marginTop10', 'marginBottom5')}></span>
-            <div className={classNames(style.menuProfileOption, 'hoverBgCursorFill')}>
+            <div className={classNames(style.menuProfileOption, 'hoverBgCursorStroke')} onClick={handleExit}>
                 <span className="containerIcon">
                     <LogoutIcon className="icon colorIconDefault" />
                 </span>
-                <span onClick={handleExit} className="textSemiBold">
-                    Sair
-                </span>
+                <span className="textSemiBold">Sair</span>
             </div>
         </div>
     )

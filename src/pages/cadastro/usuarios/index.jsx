@@ -6,15 +6,21 @@ import UserFilter from '@/components/modules/Register/User/UserFilter'
 import UserList from '@/components/modules/Register/User/UserList'
 
 export default function index() {
+    const permissions = JSON.parse(localStorage.getItem('user_permissions'))
+
     return (
-        <div className={classNames(style.container, 'flexColumnCenter')}>
-            <div className="flexColumnCenter">
-                <div className={style.containerHeader}>
-                    <span className="textBoldTitle">Listagem de Usuarios</span>
+        <>
+            {permissions.includes('system.user.list') && (
+                <div className={classNames(style.container, 'flexColumnCenter')}>
+                    <div className="flexColumnCenter">
+                        <div className={style.containerHeader}>
+                            <span className="textBoldTitle">Listagem de Usuarios</span>
+                        </div>
+                        <UserFilter />
+                        <UserList />
+                    </div>
                 </div>
-                <UserFilter />
-                <UserList />
-            </div>
-        </div>
+            )}
+        </>
     )
 }

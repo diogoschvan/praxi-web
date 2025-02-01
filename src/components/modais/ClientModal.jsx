@@ -8,6 +8,7 @@ import { getClient } from '@/pages/api/Register/client'
 import CloseIcon from '@/assets/icons/CloseIcon'
 
 export default function ClientModal({ onClose, clientId, onEventChange }) {
+    const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [client, setClient] = useState({
         name: '',
         email: '',
@@ -75,8 +76,13 @@ export default function ClientModal({ onClose, clientId, onEventChange }) {
     }
 
     useEffect(() => {
-        fetchGetClient(clientId)
+        if (clientId) {
+            fetchGetClient(clientId)
+        }
     }, [clientId])
+
+    const canCreate = permissions.includes('scheduling.client.store')
+    const canEdit = permissions.includes('scheduling.client.update')
 
     return (
         <div className={style.overlayContainer}>
@@ -98,6 +104,7 @@ export default function ClientModal({ onClose, clientId, onEventChange }) {
                                 <div className={classNames(style.imageUploadWrapper, 'flexCenter')}>
                                     <div className={style.imagePreviewBox}>
                                         <span className="flexCenter">
+                                            {console.log(client)}
                                             {imagePreview ? (
                                                 <img className={style.imagePreview} title="Cliente" src={imagePreview} alt="Cliente" />
                                             ) : (
@@ -292,7 +299,19 @@ export default function ClientModal({ onClose, clientId, onEventChange }) {
                 </div>
 
                 <div className={style.modalActionsBar}>
-                    <button className={style.primaryActionButton} onClick={() => handleSubmit(client)}>
+                    <button
+                        className={classNames(style.primaryActionButton, {
+                            [style.disabled]: (clientId && !canEdit) || (!clientId && !canCreate)
+                        })}
+                        onClick={clientId ? (canEdit ? () => handleSubmit(client) : null) : canCreate ? () => handleSubmit(client) : null}
+                        title={
+                            clientId && !canEdit
+                                ? 'Você não tem acesso para atualizar as informações'
+                                : !clientId && !canCreate
+                                ? 'Você não tem acesso para cadastrar um novo cliente'
+                                : ''
+                        }
+                    >
                         {clientId ? 'Salvar' : 'Cadastrar'}
                     </button>
                 </div>

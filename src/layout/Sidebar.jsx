@@ -22,13 +22,16 @@ export default function Sidebar({ isSidebarFull }) {
         register: false,
         settings: false
     })
+    const [permissions, setPermissions] = useState(null)
+    const [loading, setLoading] = useState(true)
     const sidebarRef = useRef(null)
 
     const handleClickOutside = (event) => {
         if (sidebarRef.current && !sidebarRef.current.contains(event.target)) {
             setSubmenuVisibility({
                 stock: false,
-                register: false
+                register: false,
+                settings: false
             })
         }
     }
@@ -44,7 +47,8 @@ export default function Sidebar({ isSidebarFull }) {
     useEffect(() => {
         setSubmenuVisibility({
             stock: false,
-            register: false
+            register: false,
+            settings: false
         })
     }, [pathname])
 
@@ -54,6 +58,19 @@ export default function Sidebar({ isSidebarFull }) {
             document.removeEventListener('mousedown', handleClickOutside)
         }
     }, [])
+
+    useEffect(() => {
+        const fetchPermissions = async () => {
+            const userPermissions = await JSON.parse(localStorage.getItem('user_permissions')) || []
+            setPermissions(userPermissions)
+            setLoading(false)
+        }
+        fetchPermissions()
+    }, [])
+
+    if (loading) {
+        return <div>Loading...</div>
+    }
 
     return (
         <>
@@ -71,66 +88,78 @@ export default function Sidebar({ isSidebarFull }) {
                         </span>
                         <span className={classNames(style.iconText, 'textSemiBold')}>Home</span>
                     </Link> */}
-                    <Link
-                        href="/agenda"
-                        className={classNames(style.containerOption, {
-                            hoverBgCursorStroke: pathname != '/agenda',
-                            activeStroke: pathname === '/agenda'
-                        })}
-                    >
-                        <span className="containerIcon">
-                            <CalendarIcon title="Calendar icon" className="icon strokeIconGrayLight" />
-                        </span>
-                        <span className={classNames(style.iconText, 'textSemiBold')}>Agenda</span>
-                    </Link>
-                    {/* <div
-                        className={classNames(style.containerOption, {
-                            hoverBgCursorStroke:
-                                pathname !== '/estoque' && pathname !== '/estoque/categorias' && pathname !== '/estoque/fornecedores',
-                            activeStroke: pathname === '/estoque' || pathname === '/estoque/categorias' || pathname === '/estoque/fornecedores'
-                        })}
-                        onClick={() => handleSubmenuVisibility('stock')}
-                    >
-                        <span className="containerIcon">
-                            <PackageIcon title="Package icon" className="icon strokeIconGrayLight" />
-                        </span>
-                        <span className={classNames(style.iconText, 'textSemiBold')}>Estoque</span>
-                    </div> */}
-                    <div
-                        href="/cadastro"
-                        className={classNames(style.containerOption, {
-                            hoverBgCursorStroke: pathname !== '/cadastro/usuarios' && pathname !== '/cadastro/clientes',
-                            activeStroke: pathname === '/cadastro/usuarios' || pathname === '/cadastro/clientes'
-                        })}
-                        onClick={() => handleSubmenuVisibility('register')}
-                    >
-                        <span className="containerIcon">
-                            <UsersIcon title="Users icon" className="icon strokeIconGrayLight" />
-                        </span>
-                        <span className={classNames(style.iconText, 'textSemiBold')}>Cadastro</span>
-                    </div>
+                    {permissions.includes('scheduling.event.list') && (
+                        <Link
+                            href="/agenda"
+                            className={classNames(style.containerOption, {
+                                hoverBgCursorStroke: pathname != '/agenda',
+                                activeStroke: pathname === '/agenda'
+                            })}
+                        >
+                            <span className="containerIcon">
+                                <CalendarIcon title="Calendar icon" className="icon strokeIconGrayLight" />
+                            </span>
+                            <span className={classNames(style.iconText, 'textSemiBold')}>Agenda</span>
+                        </Link>
+                    )}
+                    {(permissions.includes('stock.product.list') ||
+                        permissions.includes('stock.category.list') ||
+                        permissions.includes('stock.supplier.list')) && (
+                        <div
+                            className={classNames(style.containerOption, {
+                                hoverBgCursorStroke:
+                                    pathname !== '/estoque' && pathname !== '/estoque/categorias' && pathname !== '/estoque/fornecedores',
+                                activeStroke: pathname === '/estoque' || pathname === '/estoque/categorias' || pathname === '/estoque/fornecedores'
+                            })}
+                            onClick={() => handleSubmenuVisibility('stock')}
+                        >
+                            <span className="containerIcon">
+                                <PackageIcon title="Package icon" className="icon strokeIconGrayLight" />
+                            </span>
+                            <span className={classNames(style.iconText, 'textSemiBold')}>Estoque</span>
+                        </div>
+                    )}
+                    {(permissions.includes('system.user.list') ||
+                        permissions.includes('scheduling.client.list') ||
+                        permissions.includes('scheduling.eventProcedure.list')) && (
+                        <div
+                            href="/cadastro"
+                            className={classNames(style.containerOption, {
+                                hoverBgCursorStroke: pathname !== '/cadastro/usuarios' && pathname !== '/cadastro/clientes',
+                                activeStroke: pathname === '/cadastro/usuarios' || pathname === '/cadastro/clientes'
+                            })}
+                            onClick={() => handleSubmenuVisibility('register')}
+                        >
+                            <span className="containerIcon">
+                                <UsersIcon title="Users icon" className="icon strokeIconGrayLight" />
+                            </span>
+                            <span className={classNames(style.iconText, 'textSemiBold')}>Cadastro</span>
+                        </div>
+                    )}
                 </div>
 
-                <div className="marginBottom30">
-                    <div
-                        className={classNames(style.containerOption, {
-                            hoverBgCursorFill:
-                                pathname !== '/configuracoes/grupos' &&
-                                pathname !== '/configuracoes/horario-de-trabalho' &&
-                                pathname !== '/configuracoes/procedimentos',
-                            active:
-                                pathname === '/configuracoes/grupos' ||
-                                pathname === '/configuracoes/horario-de-trabalho' ||
-                                pathname === '/configuracoes/procedimentos'
-                        })}
-                        onClick={() => handleSubmenuVisibility('settings')}
-                    >
-                        <span className="containerIcon">
-                            <ConfigIcon title="Config icon" className="icon colorIconGrayLight" />
-                        </span>
-                        <span className={classNames(style.iconText, 'textSemiBold')}>Configurações</span>
+                {(permissions.includes('system.group.list') || permissions.includes('scheduling.scheduleSettings.list')) && (
+                    <div className="marginBottom30">
+                        <div
+                            className={classNames(style.containerOption, {
+                                hoverBgCursorFill:
+                                    pathname !== '/configuracoes/grupos' &&
+                                    pathname !== '/configuracoes/horario-de-trabalho' &&
+                                    pathname !== '/configuracoes/procedimentos',
+                                active:
+                                    pathname === '/configuracoes/grupos' ||
+                                    pathname === '/configuracoes/horario-de-trabalho' ||
+                                    pathname === '/configuracoes/procedimentos'
+                            })}
+                            onClick={() => handleSubmenuVisibility('settings')}
+                        >
+                            <span className="containerIcon">
+                                <ConfigIcon title="Config icon" className="icon colorIconGrayLight" />
+                            </span>
+                            <span className={classNames(style.iconText, 'textSemiBold')}>Configurações</span>
+                        </div>
                     </div>
-                </div>
+                )}
             </div>
             <SubMenuStock isClosing={subMenuVisibility.stock} />
             <SubMenuRegister isClosing={subMenuVisibility.register} />

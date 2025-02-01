@@ -56,7 +56,12 @@ export default function UserModal({ onClose, userId, onEventChange }) {
 
     const fetchGetUserPermissions = async (userId, groupId) => {
         try {
-            const [responseUserPermission, responseGroupPermission] = await Promise.all([getUserPermissions(userId), getPermissionsGroup(groupId)])
+            const [responseUserPermission, responseGroupPermission] = await Promise.all([
+                getUserPermissions(userId),
+                groupId ? getPermissionsGroup(groupId) : Promise.resolve({ data: [] })
+            ])
+
+            console.log(responseUserPermission, responseGroupPermission)
 
             const individualPermissions = responseUserPermission.data || []
             const groupPermissions = responseGroupPermission.data || []
@@ -146,14 +151,17 @@ export default function UserModal({ onClose, userId, onEventChange }) {
     }, [userId])
 
     useEffect(() => {
-        if (user.id && user.group_id) {
+        if (user.id) {
             fetchGetUserPermissions(user.id, user.group_id)
         }
-    }, [user.id, user.group_id])
+    }, [user.id])
 
     useEffect(() => {
         fetchListPermissions()
     }, [])
+
+    const localPermissions = JSON.parse(localStorage.getItem('user_permissions'))
+    const canEdit = localPermissions.includes('system.user.update')
 
     return (
         <div className={style.overlayContainer}>
@@ -422,7 +430,13 @@ export default function UserModal({ onClose, userId, onEventChange }) {
                 </div>
 
                 <div className={style.modalActionsBar}>
-                    <button className={style.primaryActionButton} onClick={() => handleSubmit(user)}>
+                    <button
+                        className={classNames(style.primaryActionButton, {
+                            [style.disabled]: userId && !canEdit
+                        })}
+                        onClick={userId ? (canEdit ? handleSubmit : null) : handleSubmit}
+                        title={userId && !canEdit ? 'Você não tem acesso para atualizar as informações' : ''}
+                    >
                         {userId ? 'Salvar' : 'Cadastrar'}
                     </button>
                 </div>
