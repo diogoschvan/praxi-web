@@ -3,7 +3,7 @@ import classNames from 'classnames'
 import style from '@/styles/modais/ScheduleEventModal.module.css'
 
 import { postEvent, updateEvent } from '../../pages/api/Scheduling/event'
-import { getClients } from '../../pages/api/Register/client'
+import { listClients } from '@/pages/api/Register/client'
 import CloseIcon from '@/assets/icons/CloseIcon'
 import ArrowDownIcon from '@/assets/icons/ArrowDownIcon'
 import DropDown from '@/components/utilities/DropDown'
@@ -119,8 +119,8 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
         }))
     }
 
-    const fetchGetClients = async () => {
-        const output = await getClients()
+    const fetchListClients = async () => {
+        const output = await listClients()
 
         output.data.names = output.data.map((item) => item.name)
 
@@ -175,7 +175,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
     }
 
     const hadleChangeClient = () => {
-        fetchGetClients()
+        fetchListClients()
     }
 
     useEffect(() => {
@@ -582,6 +582,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                             [style.disabled]: eventToEdit ? !canEditEvent : !canCreateEvent
                         })}
                         disabled={eventToEdit ? !canEditEvent : !canCreateEvent}
+                        onClick={() => handleSubmit(eventData)}
                         title={
                             eventToEdit
                                 ? !canEditEvent

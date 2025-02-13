@@ -78,12 +78,13 @@ export default function UserList() {
     }, [])
 
     const isListEmpty = users.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
+
     const canEdit = permissions.includes('system.user.update')
     const canShow = permissions.includes('system.user.show')
     const canDelete = permissions.includes('system.user.delete')
 
     return (
-        <div className="flexColumnCenterGap5">
+        <div className={classNames(style.wrapper, 'flexColumnCenterGap5')}>
             <div className={style.container}>
                 {isLoading ? (
                     <div className="loading-spinner" style={{ width: '1112px', height: '456px' }}>

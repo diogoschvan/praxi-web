@@ -1,0 +1,143 @@
+.loginContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.imageContainer {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.loginImage {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+}
+
+.formContainer {
+    width: 100%;
+    max-width: 637px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    padding: 20px;
+}
+
+.contentContainer {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    gap: 10px;
+}
+
+.brand {
+    width: 250px;
+    height: 100px;
+}
+
+.formContent {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.formTitle {
+    font-size: 24px;
+    font-weight: bold;
+    font-family: var(--font-family);
+    color: #474a59;
+}
+
+.loginForm {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.inputGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    height: 65px;
+}
+
+.inputField {
+    height: 42px;
+    padding-left: 10px;
+    border-radius: 8px;
+    border: 1px solid #e2e5ea;
+}
+
+.inputField:focus {
+    border: 2px solid #7c83fd;
+    outline: none;
+}
+
+.forgotPassword {
+    margin-top: -16px;
+    font-size: 14px;
+    font-family: var(--font-family);
+    color: #7c83fd;
+}
+
+.submitContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.submitButton {
+    height: 42px;
+    border-radius: 8px;
+    background-color: #7c83fd;
+    color: white;
+    font-size: 16px;
+    font-weight: 500;
+    border: none;
+}
+
+.link {
+    font-family: var(--font-family);
+    color: #7c83fd;
+}
+
+@media (min-width: 769px) {
+    .loginContainer {
+        flex-direction: row;
+    }
+
+    .imageContainer {
+        margin-bottom: 0;
+        flex: 1;
+    }
+
+    .loginImage {
+        max-width: 1000px;
+        min-width: 400px;
+    }
+
+    .formContainer {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .contentContainer {
+        width: 100%;
+        max-width: 400px;
+    }
+}
+
+@media (max-width: 768px) {
+    .imageContainer {
+        display: none;
+    }
+}

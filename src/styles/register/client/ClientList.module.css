@@ -63,6 +63,7 @@
     justify-content: center;
     width: 72px;
     height: 63px;
+    position: relative;
 }
 
 .containerIconSelected {
@@ -84,9 +85,10 @@
     height: 109px;
     background-color: #ffffff;
     position: absolute;
-    right: -133px;
+    left: 88%;
     border-radius: 16px;
     box-shadow: 4px 5px 20px #d9d9d9;
+    z-index: 1;
 }
 
 .optionsItem {
@@ -109,4 +111,28 @@
     background-color: #e0e0e0;
     color: #a0a0a0;
     cursor: not-allowed;
+}
+
+@media (max-width: 1480px) {
+    .options {
+        left: inherit;
+        right: 88%;;
+    }
+}
+
+@media (max-width: 1220px) {
+    .wrapper {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    .container {
+        width: 100%;
+    }
+}
+
+@media (max-width: 750px) {
+    .input{
+        display: none;
+    }
 }

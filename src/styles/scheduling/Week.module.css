@@ -86,7 +86,7 @@
     cursor: pointer;
 }
 
-.event_block.disabled{
+.event_block.disabled {
     cursor: not-allowed;
 }
 
@@ -117,4 +117,28 @@
 .today * {
     color: #ffffff;
     fill: #ffffff;
+}
+
+@media (max-width: 768px) {
+    .item_header {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 500px) {
+    .containerDay {
+        width: 26px;
+        height: 26px;
+    }
+}
+
+@media (max-width: 330px) {
+    .containerDay {
+        width: 26px;
+        height: 26px;
+    }
+
+    .headerNumber {
+        font-size: 18px;
+    }
 }

@@ -44,18 +44,25 @@ export async function updateEvent(id, data) {
     }
 }
 
-export async function getEvents(startDay, endDay) {
+export async function getEvents(startDay, endDay, filters) {
     try {
-        const backendResponse = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/api/${localStorage.getItem('company_id')}/scheduling/events?start_day=${startDay}&end_day=${endDay}`,
-            {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${localStorage.getItem('token')}`
-                }
+        let url = `${process.env.NEXT_PUBLIC_API_URL}/api/${localStorage.getItem(
+            'company_id'
+        )}/scheduling/events?start_day=${startDay}&end_day=${endDay}`
+
+        if (filters) {
+            Object.keys(filters).forEach((key) => {
+                url += `&${key}=${filters[key]}`
+            })
+        }
+
+        const backendResponse = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${localStorage.getItem('token')}`
             }
-        )
+        })
         const responseData = await backendResponse.json()
 
         return responseData

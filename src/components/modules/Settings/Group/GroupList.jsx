@@ -93,7 +93,7 @@ export default function GroupList() {
     const canDelete = permissions.includes('system.group.delete')
 
     return (
-        <div className="flexColumnCenterGap5">
+        <div className={classNames(style.wrapper, 'flexColumnCenterGap5')}>
             <div className={style.container}>
                 {isLoading ? (
                     <div className="loading-spinner" style={{ width: '1112px', height: '456px' }}>

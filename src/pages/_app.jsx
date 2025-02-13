@@ -1,5 +1,6 @@
 import '../styles/globals.css'
 import '@/styles/utilities.css'
+import classNames from 'classnames'
 
 import Navbar from '@/layout/Navbar'
 import Sidebar from '@/layout/Sidebar'
@@ -7,13 +8,10 @@ import Sidebar from '@/layout/Sidebar'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import jwt from 'jsonwebtoken'
-import useWindowSize from '@/hooks/UseWindowSize'
 
 export default function MyApp({ Component, pageProps }) {
     const [isSidebarFull, setIsSidebarFull] = useState(false)
-    const [isSidebarVisible, setIsSidebarVisible] = useState(true)
     const [loading, setLoading] = useState(true)
-    const size = useWindowSize()
     const router = useRouter()
 
     const validateToken = () => {
@@ -39,8 +37,8 @@ export default function MyApp({ Component, pageProps }) {
             }
         } else {
             // Sem token, redireciona para o login
-            if (router.pathname !== '/login') {
-                router.push('/login')
+            if (router.pathname !== '/signup') {
+                router.push('/signup')
             }
         }
     }
@@ -58,20 +56,12 @@ export default function MyApp({ Component, pageProps }) {
     }, [])
 
     useEffect(() => {
-        if (size.width && size.width < 768) {
-            setIsSidebarVisible(false)
-        } else {
-            setIsSidebarVisible(true)
-        }
-    }, [size.width])
-
-    useEffect(() => {
-        if (router.pathname === '/login') {
+        if (router.pathname === '/login' || router.pathname === '/signup') {
             setLoading(false)
         }
     }, [router.pathname])
 
-    const isLoginRoute = router.pathname === '/login'
+    const isAuthRoute = router.pathname === '/login' || router.pathname === '/signup'
 
     if (loading) {
         return <div>Loading...</div>
@@ -79,18 +69,10 @@ export default function MyApp({ Component, pageProps }) {
 
     return (
         <>
-            {!isLoginRoute && <Navbar toggleSidebar={toggleSidebar} />}
+            {!isAuthRoute && <Navbar toggleSidebar={toggleSidebar} />}
             <div style={{ display: 'flex', position: 'relative' }}>
-                {!isLoginRoute && isSidebarVisible && <Sidebar isSidebarFull={isSidebarFull} toggleSidebar={toggleSidebar}/>}
-                <div
-                    className="flexCenter naoSelecionavel"
-                    style={{
-                        overflowY: 'auto',
-                        height: 'calc(100vh - 63px)',
-                        marginLeft: '62px',
-                        flexGrow: 1
-                    }}
-                >
+                {!isAuthRoute && <Sidebar isSidebarFull={isSidebarFull} toggleSidebar={toggleSidebar} />}
+                <div className={classNames('flexCenter', 'naoSelecionavel', 'flexAuto', { app: !isAuthRoute })}>
                     <Component {...pageProps} />
                 </div>
             </div>

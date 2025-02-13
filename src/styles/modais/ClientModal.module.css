@@ -246,3 +246,32 @@
     color: #a0a0a0;
     cursor: not-allowed;
 }
+
+@media (max-width: 760px) {
+    .modalBox {
+        width: 100%;
+        height: 100%;
+    }
+
+    .imageFieldSection{
+        width: 100%;
+    }
+
+    .imageUploadWrapper{
+        width: 100%;
+    }
+
+    .formSection{
+        width: 100%;
+    }
+
+    .formFieldGroup{
+        width: 100%;
+    }
+}
+
+@media (max-width: 570px) {
+    .formRowLayout {
+        flex-direction: column;
+    }
+}

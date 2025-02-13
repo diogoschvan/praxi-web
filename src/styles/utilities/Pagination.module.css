@@ -38,11 +38,10 @@
     border-radius: 8px;
 }
 
-.dropUp{
+.dropUp {
     bottom: 42px;
     top: auto;
 }
-
 
 .dropDownItem {
     width: 100%;
@@ -81,4 +80,10 @@
 .arrowIcon {
     width: 16px;
     height: 16px;
+}
+
+@media (max-width: 1220px) {
+    .containerPagination {
+        width: 100%;
+    }
 }

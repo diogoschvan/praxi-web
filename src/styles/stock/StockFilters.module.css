@@ -55,7 +55,7 @@
 }
 
 .active {
-    border: 3px solid #F0F4FF;
+    border: 3px solid #f0f4ff;
 }
 
 .icon {
@@ -125,3 +125,33 @@
     box-sizing: border-box; /* Adicionado */
 }
 
+@media (max-width: 1220px) {
+    .containerFilter {
+        width: 100%;
+    }
+}
+
+@media (max-width: 690px) {
+    .contentContainer {
+        width: 100%;
+    }
+
+    .dropDownContainer {
+        width: 100%;
+    }
+
+    .dropDown {
+        width: 100%;
+        margin-left: 20px;
+    }
+}
+
+@media (max-width: 450px) {
+    .dropDownOptionsContainer {
+        width: 100%;
+    }
+
+    .options {
+        width: 100%;
+    }
+}

@@ -13,7 +13,7 @@ import { getEventRecurrences } from '@/pages/api/Scheduling/eventRecurrence'
 import ScheduleEventModal from '@/components/modais/ScheduleEventModal'
 import style from '@/styles/scheduling/Week.module.css'
 
-export default function Week({ dados }) {
+export default function Week({ dados, filters }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
 
     const [config, setConfig] = useState(null)
@@ -75,7 +75,7 @@ export default function Week({ dados }) {
             const startDay = `${dados.year}-${String(adjustedMonth).padStart(2, '0')}-${String(dados.startDay).padStart(2, '0')}`
             const endDay = `${nextYear}-${String(nextMonth).padStart(2, '0')}-${String(dados.endDay).padStart(2, '0')}`
 
-            const output = await getEvents(startDay, endDay)
+            const output = await getEvents(startDay, endDay, filters)
 
             setEventos(output.data)
         } catch (error) {
@@ -275,6 +275,12 @@ export default function Week({ dados }) {
             fetchGetEvents()
         }
     }, [dados])
+
+    useEffect(() => {
+        if (filters) {
+            fetchGetEvents()
+        }
+    }, [filters])
 
     useEffect(() => {
         if (year && month !== null) {

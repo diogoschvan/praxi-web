@@ -104,7 +104,6 @@ export default function ClientModal({ onClose, clientId, onEventChange }) {
                                 <div className={classNames(style.imageUploadWrapper, 'flexCenter')}>
                                     <div className={style.imagePreviewBox}>
                                         <span className="flexCenter">
-                                            {console.log(client)}
                                             {imagePreview ? (
                                                 <img className={style.imagePreview} title="Cliente" src={imagePreview} alt="Cliente" />
                                             ) : (

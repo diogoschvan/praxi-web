@@ -6,20 +6,47 @@ import ArrowBackIcon from '@/assets/icons/ArrowBackIcon'
 import ArrowFowardIcon from '@/assets/icons/ArrowFowardIcon'
 import CalendarWeeklyIcon from '@/assets/icons/CalendarWeeklyIcon'
 import ArrowDownIcon from '@/assets/icons/ArrowDownIcon'
+import Day from '@/components/modules/Scheduling/Day'
 import Week from '@/components/modules/Scheduling/Week'
 
-export default function Agenda({ onSelectDate }) {
-    const [viewMode, setViewMode] = useState('week')
+export default function Agenda({ onSelectDate, filters }) {
+    const viewOptions = ['dia', 'semana']
+    const monthNames = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+
+    const [viewMode, setViewMode] = useState('semana')
     const [days, setDays] = useState([])
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false)
     const today = new Date().getDate()
     const [month, setMonth] = useState(new Date().getMonth())
     const [year, setYear] = useState(new Date().getFullYear())
+    const [selectedDay, setSelectedDay] = useState({
+        day: new Date().getDate(),
+        month: new Date().getMonth(),
+        year: new Date().getFullYear()
+    })
     const [selectedWeek, setSelectedWeek] = useState({ days: [] })
-
     const viewComponents = {
-        week: selectedWeek.days.length > 0 ? <Week dados={selectedWeek} /> : null
+        dia: selectedDay ? <Day dados={selectedDay} filters={filters} /> : null,
+        semana: selectedWeek.days.length > 0 ? <Week dados={selectedWeek} filters={filters} /> : null
     }
-    const monthNames = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+
+    useEffect(() => {
+        setDays(generateCalendarDays(month, year))
+    }, [month, year])
+
+    useEffect(() => {
+        if (selectedWeek) {
+            handleSelectDate()
+        }
+    }, [selectedWeek])
+
+    useEffect(() => {
+        if (viewMode === 'semana') {
+            const initialDays = generateCalendarDays(month, year)
+            setDays(initialDays)
+            setSelectedWeek(handleWeekNavigation(null, null, initialDays, month, year))
+        }
+    }, [])
 
     const generateCalendarDays = (month, year) => {
         const daysInPreviousMonth = new Date(year, month, 0).getDate()
@@ -51,8 +78,47 @@ export default function Agenda({ onSelectDate }) {
         return weeks
     }
 
-    const handleNavigation = (direction, index, initialDays, selectedMonth, selectedYear) => {
-        const currentDayIndex = initialDays.reduce((lastIndex, week, index) => (week.includes(today) ? index : lastIndex), -1)
+    const handleDayNavigation = (direction) => {
+        let newDay = selectedDay.day
+        let newMonth = selectedDay.month
+        let newYear = selectedDay.year
+
+        if (direction === 'BACKWARD') {
+            newDay -= 1
+            if (newDay < 1) {
+                newMonth -= 1
+                if (newMonth < 0) {
+                    newMonth = 11
+                    newYear -= 1
+                }
+                newDay = new Date(newYear, newMonth + 1, 0).getDate()
+            }
+        } else {
+            newDay += 1
+            const daysInMonth = new Date(newYear, newMonth + 1, 0).getDate()
+            if (newDay > daysInMonth) {
+                newDay = 1
+                newMonth += 1
+                if (newMonth > 11) {
+                    newMonth = 0
+                    newYear += 1
+                }
+            }
+        }
+
+        setSelectedDay({
+            day: newDay,
+            month: newMonth,
+            year: newYear
+        })
+        onSelectDate(newDay + '/' + newMonth + '/' + newYear)
+    }
+
+    const handleWeekNavigation = (direction, index, initialDays, selectedMonth, selectedYear) => {
+        const currentDayIndex = initialDays.findIndex((week) =>
+            week.some((day) => day === today && selectedMonth === new Date().getMonth() && selectedYear === new Date().getFullYear())
+        )
+
         let currentIndex = index != null ? (direction === 'BACKWARD' ? index - 1 : index + 1) : currentDayIndex
         let currentDays = initialDays ?? days
         let newDays = []
@@ -94,30 +160,27 @@ export default function Agenda({ onSelectDate }) {
         return selectedWeek
     }
 
-    useEffect(() => {
-        setDays(generateCalendarDays(month, year))
-    }, [month, year])
-
-    useEffect(() => {
-        if (selectedWeek) {
-            if (
-                selectedWeek.days.includes(new Date().getDate()) &&
-                month === new Date().getMonth() &&
-                year === new Date().getFullYear() &&
-                selectedWeek.index != 5
-            ) {
-                onSelectDate(new Date().getDate() + '/' + new Date().getMonth() + '/' + new Date().getFullYear())
-            } else {
-                onSelectDate(selectedWeek.startDay + '/' + selectedWeek.month + '/' + selectedWeek.year)
-            }
+    const handleSelectDate = () => {
+        if (
+            selectedWeek.days.includes(new Date().getDate()) &&
+            month === new Date().getMonth() &&
+            year === new Date().getFullYear() &&
+            selectedWeek.index != 5
+        ) {
+            onSelectDate(new Date().getDate() + '/' + new Date().getMonth() + '/' + new Date().getFullYear())
+        } else {
+            onSelectDate(selectedWeek.startDay + '/' + selectedWeek.month + '/' + selectedWeek.year)
         }
-    }, [selectedWeek])
+    }
 
-    useEffect(() => {
-        const initialDays = generateCalendarDays(month, year)
-        setDays(initialDays)
-        setSelectedWeek(handleNavigation(null, null, initialDays, month, year))
-    }, [])
+    const toggleDropdown = () => {
+        setIsDropdownOpen(!isDropdownOpen)
+    }
+
+    const handleViewModeChange = (mode) => {
+        setViewMode(mode)
+        setIsDropdownOpen(false)
+    }
 
     return (
         <div className={style.schedule}>
@@ -130,36 +193,70 @@ export default function Agenda({ onSelectDate }) {
                     </div>
                     <div className="flexCenter">
                         <span
-                            onClick={() => setSelectedWeek(handleNavigation('BACKWARD', selectedWeek.index, days, month, year))}
+                            onClick={() =>
+                                viewMode === 'dia'
+                                    ? handleDayNavigation('BACKWARD')
+                                    : setSelectedWeek(handleWeekNavigation('BACKWARD', selectedWeek.index, days, month, year))
+                            }
                             className="containerIcon hoverBgCursorPinkFill"
                         >
                             <ArrowBackIcon className={classNames(style.arrowIcon, 'colorIconDefault')} />
                         </span>
-                        <span className="textSemiBold">
-                            {selectedWeek.startDay +
-                                ' - ' +
-                                selectedWeek.endDay +
-                                ' de ' +
-                                monthNames[selectedWeek.month] +
-                                ' de ' +
-                                selectedWeek.year}
-                        </span>
+                        {viewMode === 'dia' && (
+                            <span className="textSemiBold">
+                                {selectedDay.day + ' de ' + monthNames[selectedDay.month] + ' de ' + selectedDay.year}
+                            </span>
+                        )}
+                        {viewMode === 'semana' && (
+                            <span className="textSemiBold">
+                                {selectedWeek.startDay +
+                                    ' - ' +
+                                    selectedWeek.endDay +
+                                    ' de ' +
+                                    monthNames[selectedWeek.month] +
+                                    ' de ' +
+                                    selectedWeek.year}
+                            </span>
+                        )}
                         <span
-                            onClick={() => setSelectedWeek(handleNavigation('FORWARD', selectedWeek.index, days, month, year))}
+                            onClick={() =>
+                                viewMode === 'dia'
+                                    ? handleDayNavigation('FORWARD')
+                                    : setSelectedWeek(handleWeekNavigation('FORWARD', selectedWeek.index, days, month, year))
+                            }
                             className="containerIcon hoverBgCursorPinkFill"
                         >
                             <ArrowFowardIcon className={classNames(style.arrowIcon, 'colorIconDefault')} />
                         </span>
                     </div>
                 </div>
-                <div className={classNames(style.containerDropdown, 'hoverBgCursorPinkFill')}>
+                <div className={classNames(style.containerDropdown)} onClick={toggleDropdown}>
                     <span className="containerIcon">
                         <CalendarWeeklyIcon className="icon colorIconDefault" />
                     </span>
-                    <samp className="textSemiBold">Semana</samp>
-                    {/* <span className="containerIcon">
+                    <span className="textSemiBold">{viewMode}</span>
+                    <span className="containerIcon">
                         <ArrowDownIcon className="icon colorIconDefault" />
-                    </span> */}
+                    </span>
+                    {isDropdownOpen && (
+                        <div className={style.dropdownMenu}>
+                            {viewOptions.map((option, index) => (
+                                <div
+                                    key={index}
+                                    onClick={() => handleViewModeChange(option)}
+                                    className={classNames(
+                                        {
+                                            active: viewMode == option,
+                                            hoverBgCursorOnly: viewMode != option
+                                        },
+                                        style.dropdownItem
+                                    )}
+                                >
+                                    <span className="text">{option}</span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
             {viewComponents[viewMode]}
