@@ -61,8 +61,6 @@ export default function UserModal({ onClose, userId, onEventChange }) {
                 groupId ? getPermissionsGroup(groupId) : Promise.resolve({ data: [] })
             ])
 
-            console.log(responseUserPermission, responseGroupPermission)
-
             const individualPermissions = responseUserPermission.data || []
             const groupPermissions = responseGroupPermission.data || []
 

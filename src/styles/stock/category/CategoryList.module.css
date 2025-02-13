@@ -128,6 +128,7 @@
     justify-content: center;
     width: 72px;
     height: 63px;
+    position: relative;
 }
 
 .containerIconSelected {
@@ -149,9 +150,10 @@
     height: 109px;
     background-color: #ffffff;
     position: absolute;
-    right: -133px;
+    left: 88%;
     border-radius: 16px;
     box-shadow: 4px 5px 20px #d9d9d9;
+    z-index: 1;
 }
 
 .optionsItem {

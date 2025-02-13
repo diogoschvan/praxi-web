@@ -7,7 +7,7 @@
     flex-direction: column;
     align-items: center;
     border-right: 1px solid #e2e5ea;
-    background-color: #FFFFFF;
+    background-color: #ffffff;
 }
 
 .schedule {
@@ -24,7 +24,7 @@
     align-items: center;
     flex-direction: column;
     padding: 16px;
-    gap: 40px;
+    gap: 30px;
 }
 
 .filtersHeader {
@@ -92,4 +92,10 @@
     align-items: center;
     gap: 10px;
     margin-bottom: 20px;
+}
+
+@media (max-width: 1080px) {
+    .sidebar {
+        display: none;
+    }
 }

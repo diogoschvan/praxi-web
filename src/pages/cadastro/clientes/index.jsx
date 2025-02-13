@@ -7,13 +7,13 @@ import ClientList from '@/components/modules/Register/Client/ClientList'
 
 export default function index() {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
-    
+
     return (
         <>
             {permissions.includes('scheduling.client.list') && (
-                <div className={classNames(style.container, 'flexColumnCenter')}>
-                    <div className="flexColumnCenter">
-                        <div className={style.containerHeader}>
+                <div className={classNames(style.wrapper, 'flexColumnCenter')}>
+                    <div className={classNames(style.contentContainer, 'flexColumnCenter')}>
+                        <div className={style.sectionHeader}>
                             <span className="textBoldTitle">Listagem de Clientes</span>
                         </div>
                         <ClientFilter />

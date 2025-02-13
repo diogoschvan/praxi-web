@@ -61,7 +61,7 @@ export default function Sidebar({ isSidebarFull }) {
 
     useEffect(() => {
         const fetchPermissions = async () => {
-            const userPermissions = await JSON.parse(localStorage.getItem('user_permissions')) || []
+            const userPermissions = (await JSON.parse(localStorage.getItem('user_permissions'))) || []
             setPermissions(userPermissions)
             setLoading(false)
         }
@@ -125,8 +125,10 @@ export default function Sidebar({ isSidebarFull }) {
                         <div
                             href="/cadastro"
                             className={classNames(style.containerOption, {
-                                hoverBgCursorStroke: pathname !== '/cadastro/usuarios' && pathname !== '/cadastro/clientes',
-                                activeStroke: pathname === '/cadastro/usuarios' || pathname === '/cadastro/clientes'
+                                hoverBgCursorStroke:
+                                    pathname !== '/cadastro/usuarios' && pathname !== '/cadastro/clientes' && pathname !== '/cadastro/procedimentos',
+                                activeStroke:
+                                    pathname === '/cadastro/usuarios' || pathname === '/cadastro/clientes' || pathname === '/cadastro/procedimentos'
                             })}
                             onClick={() => handleSubmenuVisibility('register')}
                         >

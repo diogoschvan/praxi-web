@@ -14,7 +14,7 @@
     gap: 10px;
 }
 
-.sidebarProfileTitle{
+.sidebarProfileTitle {
     font-size: 20px;
 }
 
@@ -81,7 +81,7 @@
     border-radius: 8px;
 }
 
-.navIcon{
+.navIcon {
     display: flex;
     margin-left: 10px;
     gap: 5px;
@@ -107,8 +107,19 @@
     gap: 10px;
 }
 
-.informationTitle{
+.informationHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+.informationTitle {
     font-size: 20px;
+}
+
+.onClose {
+    display: none;
 }
 
 .informationContent {
@@ -121,4 +132,32 @@
     flex-direction: column;
     justify-content: flex-start;
     box-sizing: border-box;
+}
+
+@media (max-width: 1222px) {
+    .informationContainer {
+        width: 95%;
+        height: 100vh;
+        position: fixed;
+        top: 63px;
+        left: 63px;
+        background-color: white;
+        padding: 20px;
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+
+    .informationContent {
+        border: none;
+    }
+
+    .onClose {
+        display: flex;
+    }
+}
+
+@media (max-width: 768px) {
+    .informationContainer {
+        left: 0px;
+    }
 }

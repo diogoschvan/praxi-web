@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { useRouter } from 'next/router'
 import jwt from 'jsonwebtoken'
+import classNames from 'classnames'
 
+import style from '@/styles/login/Login.module.css'
 import { login } from '@/pages/api/login'
 import { getUserPermissions } from '@/pages/api/Register/user'
 import { getPermissionsGroup } from '@/pages/api/Settings/group'
 import { listPermissions } from '@/pages/api/Core/core'
+import BrandLogo from '@/assets/icons/logos/BrandLogo'
+import Link from 'next/link'
 
 export default function LoginForm() {
     const [username, setUsername] = useState('')
@@ -25,7 +29,9 @@ export default function LoginForm() {
 
             const permissionsResponse = await listPermissions({ permission_ids: combinedPermissions })
             const permissionNames = permissionsResponse.data
-                ? Object.values(permissionsResponse.data).flat().map(p => p.name)
+                ? Object.values(permissionsResponse.data)
+                      .flat()
+                      .map((p) => p.name)
                 : []
 
             localStorage.setItem('user_permissions', JSON.stringify(permissionNames))
@@ -60,12 +66,56 @@ export default function LoginForm() {
     }
 
     return (
-        <div>
-            <form onSubmit={handleSubmit}>
-                <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username" />
-                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
-                <button type="submit">Login</button>
-            </form>
+        <div className={style.loginContainer}>
+            <div className={style.imageContainer}>
+                <img className={style.loginImage} src="/images/openart-image.jpg" />
+            </div>
+            <div className={style.formContainer}>
+                <div className={style.contentContainer}>
+                    <div className={style.logoContainer}>
+                        <BrandLogo className={style.brand} title="Logo Marca" />
+                    </div>
+                    <div className={style.formContent}>
+                        <h1 className={style.formTitle}>Entre na sua conta</h1>
+                        <form onSubmit={handleSubmit} className={style.loginForm}>
+                            <div className={style.inputGroup}>
+                                <span className={classNames('textSemiBold', style.inputLabel)}>E-mail</span>
+                                <input
+                                    type="text"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    placeholder="Username"
+                                    className={style.inputField}
+                                />
+                            </div>
+                            <div className={style.inputGroup}>
+                                <span className={classNames('textSemiBold', style.inputLabel)}>Senha</span>
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    placeholder="Password"
+                                    className={style.inputField}
+                                />
+                            </div>
+                            <div className={style.forgotPassword}>
+                                <Link href="forgot">Esqueci minha senha</Link>
+                            </div>
+                            <div className={style.submitContainer}>
+                                <button type="submit" className={style.submitButton}>
+                                    Entrar
+                                </button>
+                                <span className={style.signupPrompt}>
+                                    Ainda não possui uma conta?{' '}
+                                    <Link className={style.link} href="/signup">
+                                        Criar conta
+                                    </Link>
+                                </span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
     )
 }

@@ -18,6 +18,23 @@
     border-radius: 5px;
 }
 
+.app {
+    height: calc(100vh - 63px);
+    margin-left: 62px;
+}
+
+.flexAuto {
+    height: 100vh;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+@media (max-width: 768px) {
+    .app {
+        margin-left: 0;
+    }
+}
+
 /* -------------------------------- */
 
 html,

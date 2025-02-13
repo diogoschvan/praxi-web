@@ -10,9 +10,9 @@ export default function index() {
     return (
         <>
             {permissions.includes('scheduling.eventProcedure.list') && (
-                <div className={classNames(style.container, 'flexColumnCenter')}>
-                    <div className="flexColumnCenter">
-                        <div className={style.containerHeader}>
+                <div className={classNames(style.wrapper, 'flexColumnCenter')}>
+                    <div className={classNames(style.contentContainer, 'flexColumnCenter')}>
+                        <div className={style.sectionHeader}>
                             <span className="textBoldTitle">Listagem de Procedimentos</span>
                         </div>
                         <EventProcedureList />

@@ -92,7 +92,7 @@ export default function EventProcedureList() {
     const canDelete = permissions.includes('scheduling.eventProcedure.delete')
 
     return (
-        <div className="flexColumnCenterGap5">
+        <div className={classNames(style.wrapper, 'flexColumnCenterGap5')}>
             <div className={style.container}>
                 {isLoading ? (
                     <div className="loading-spinner" style={{ width: '1112px', height: '456px' }}>
