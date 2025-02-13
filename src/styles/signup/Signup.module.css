@@ -1,0 +1,464 @@
+.signupContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.imageContainer {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.signupImage {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+}
+
+.formContainer {
+    width: 100%;
+    max-width: 637px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    padding: 20px;
+}
+
+.contentContainer {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    gap: 10px;
+}
+
+.brand {
+    width: 250px;
+    height: 100px;
+}
+
+.formContent {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.formTitle {
+    font-size: 24px;
+    font-weight: bold;
+    font-family: var(--font-family);
+    color: #474a59;
+}
+
+.signupForm {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.inputGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    height: 65px;
+}
+
+.inputField {
+    height: 42px;
+    padding-left: 10px;
+    border-radius: 8px;
+    border: 1px solid #e2e5ea;
+}
+
+.inputField:focus {
+    border: 2px solid #7c83fd;
+    outline: none;
+}
+
+.forgotPassword {
+    margin-top: -16px;
+    font-size: 14px;
+    font-family: var(--font-family);
+    color: #7c83fd;
+}
+
+.submitContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.submitButton {
+    height: 42px;
+    border-radius: 8px;
+    background-color: #7c83fd;
+    color: white;
+    font-size: 16px;
+    font-weight: 500;
+    border: none;
+}
+
+.link {
+    font-family: var(--font-family);
+    color: #7c83fd;
+}
+
+.stepContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.stepIndicators {
+    display: flex;
+    justify-content: flex-start;
+    gap: 5px;
+}
+
+.stepIndicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #e2e5ea;
+    cursor: pointer;
+}
+
+.stepIndicator.active {
+    background-color: #7c83fd;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    height: 63px;
+    width: 100%;
+    box-sizing: border-box;
+    align-items: center;
+}
+
+.rowActive {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 63px;
+}
+
+.rowEdit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.textInput {
+    height: 42px;
+    width: 100%;
+    padding: 0 10px;
+    border: 2px solid #e2e5ea;
+    border-radius: 8px;
+    box-sizing: border-box;
+    transition: border 0.3s linear;
+}
+
+.textInput:focus {
+    border: 2px solid #7c83fd;
+    outline: none;
+}
+
+.timeContainer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    border: 2px solid #7c83fd;
+    border-radius: 8px;
+    position: absolute;
+    box-sizing: border-box;
+    z-index: 1;
+}
+
+.timeSection {
+    width: 100%;
+    height: 176px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+    overflow-y: auto;
+}
+
+.timeLabel {
+    width: 100%;
+    height: 42px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px 0px;
+    font-family: var(--font-family);
+    font-size: 13px;
+    color: var(--color-default);
+}
+
+.timeValue {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px 0px;
+    border-radius: 5px;
+    font-family: var(--font-family);
+    font-size: 13px;
+}
+
+.timeValueSelected {
+    background-color: #7c83fd;
+    color: #ffffff;
+}
+
+.itemsDropDown,
+.itemsDropDownColor {
+    width: 100%;
+    background-color: #ffffff;
+    border: 2px solid #7c83fd;
+    border-radius: 8px;
+    position: absolute;
+    z-index: 999;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.itemsDropDownColor {
+    height: 200px;
+}
+
+.itemDropDown {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.customSelect,
+.customSelectStatus,
+.customSelectColor {
+    height: 42px;
+    width: 336px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    border: 2px solid #e2e5ea;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.customSelectStatus {
+    width: 216px;
+}
+
+.customSelectColor {
+    width: 98px;
+}
+
+.customSelectActive {
+    border: 2px solid #7c83fd;
+}
+
+.colorItem {
+    width: 20px;
+    height: 20px;
+    border-radius: 8px;
+    margin-right: 10px;
+}
+
+.modalActionsBar {
+    width: 100%;
+    height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid #e2e5ea;
+}
+
+.primaryActionButton {
+    width: 187px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #7c83fd;
+    color: #fff;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.disabled {
+    background-color: #e0e0e0;
+    color: #a0a0a0;
+    cursor: not-allowed;
+}
+
+.navigationButtons {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.nextButton,
+.prevButton {
+    height: 42px;
+    border-radius: 8px;
+    background-color: #7c83fd;
+    color: white;
+    font-size: 16px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    flex: 1;
+    margin: 0 5px;
+}
+
+.scheduleContainer {
+    display: flex;
+    flex-direction: column;
+}
+
+.scheduleRow {
+    display: flex;
+    align-items: center;
+    height: 63px;
+    width: 100%;
+    box-sizing: border-box;
+    align-items: center;
+}
+
+.scheduleDayWrapper{
+    width: 36%;
+}
+
+.scheduleRowActive {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 63px;
+}
+
+.scheduleRowEdit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.categoryInputWrapper{
+    position: relative;
+}
+
+.scheduleTextInput {
+    height: 42px;
+    width: 100%;
+    padding: 0 10px;
+    border: 2px solid #e2e5ea;
+    border-radius: 8px;
+    box-sizing: border-box;
+    transition: border 0.3s linear;
+}
+
+.scheduleTextInput:focus {
+    border: 2px solid #7c83fd;
+    outline: none;
+}
+
+.scheduleTimeContainer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+    border: 2px solid #7c83fd;
+    border-radius: 8px;
+    position: absolute;
+    box-sizing: border-box;
+    z-index: 1;
+}
+
+.scheduleTimeSection {
+    width: 100%;
+    height: 176px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+    overflow-y: auto;
+}
+
+.scheduleTimeLabel {
+    width: 100%;
+    height: 42px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px 0px;
+    font-family: var(--font-family);
+    font-size: 13px;
+    color: var(--color-default);
+}
+
+.scheduleTimeValue {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px 0px;
+    border-radius: 5px;
+    font-family: var(--font-family);
+    font-size: 13px;
+}
+
+.scheduleTimeValueSelected {
+    background-color: #7c83fd;
+    color: #ffffff;
+}
+
+@media (min-width: 769px) {
+    .signupContainer {
+        flex-direction: row;
+    }
+
+    .imageContainer {
+        margin-bottom: 0;
+        flex: 1;
+    }
+
+    .signupImage {
+        max-width: 1000px;
+        min-width: 400px;
+    }
+
+    .formContainer {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .contentContainer {
+        width: 100%;
+        max-width: 400px;
+    }
+}
+
+@media (max-width: 768px) {
+    .imageContainer {
+        display: none;
+    }
+}
