@@ -25,12 +25,41 @@ const handleResponse = async (response) => {
     return response.json()
 }
 
-export async function listUsers() {
+export async function listUsers(filters) {
     try {
-        const response = await fetch(getBaseUrl('users'), {
+        const queryParams = new URLSearchParams()
+
+        const appendQueryParam = (key, value) => {
+            if (value !== null && value !== undefined) {
+                queryParams.append(key, String(value))
+            }
+        }
+
+        if (filters) {
+            if (filters.filter) {
+                Object.entries(filters.filter).forEach(([key, value]) => {
+                    appendQueryParam(key, value)
+                })
+            }
+
+            appendQueryParam('search_query', filters.searchQuery)
+            appendQueryParam('page', filters.page)
+            appendQueryParam('per_page', filters.perPage)
+        }
+
+        let url = null
+        if (filters?.url) {
+            const separator = filters.url.includes('?') ? '&' : '?'
+            url = `${filters.url}${separator}${queryParams.toString()}`
+        } else {
+            url = `${getBaseUrl('users')}?${queryParams.toString()}`
+        }
+        
+        const response = await fetch(url, {
             method: 'GET',
             headers: getHeaders()
         })
+
         return await handleResponse(response)
     } catch (error) {
         console.error('Error fetching users:', error)

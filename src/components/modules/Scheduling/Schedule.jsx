@@ -9,7 +9,7 @@ import ArrowDownIcon from '@/assets/icons/ArrowDownIcon'
 import Day from '@/components/modules/Scheduling/Day'
 import Week from '@/components/modules/Scheduling/Week'
 
-export default function Agenda({ onSelectDate, filters }) {
+export default function Agenda({ onSelectDate, selectedDate, selectedViewMode, onSelectViewMode, filters }) {
     const viewOptions = ['dia', 'semana']
     const monthNames = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
@@ -25,10 +25,49 @@ export default function Agenda({ onSelectDate, filters }) {
         year: new Date().getFullYear()
     })
     const [selectedWeek, setSelectedWeek] = useState({ days: [] })
+
+    const handleSelectDay = (day, month, year) => {
+        onSelectDate(day + '/' + month + '/' + year)
+        onSelectViewMode('dia')
+    }
+
+    const handleToday = () => {
+        if (viewMode === 'dia') {
+            setSelectedDay({
+                day: new Date().getDate(),
+                month: new Date().getMonth(),
+                year: new Date().getFullYear()
+            })
+            onSelectDate(new Date().getDate() + '/' + new Date().getMonth() + '/' + new Date().getFullYear())
+        }
+
+        if (viewMode === 'semana') {
+            const initialDays = generateCalendarDays(new Date().getMonth(), new Date().getFullYear())
+            setDays(initialDays)
+            setSelectedWeek(handleWeekNavigation(null, null, initialDays, new Date().getMonth(), new Date().getFullYear()))
+            onSelectDate(new Date().getDate() + '/' + new Date().getMonth() + '/' + new Date().getFullYear())
+        }
+    }
+
     const viewComponents = {
         dia: selectedDay ? <Day dados={selectedDay} filters={filters} /> : null,
-        semana: selectedWeek.days.length > 0 ? <Week dados={selectedWeek} filters={filters} /> : null
+        semana: selectedWeek.days.length > 0 ? <Week dados={selectedWeek} onSelectDay={handleSelectDay} filters={filters} /> : null
     }
+
+    useEffect(() => {
+        if (selectedViewMode) {
+            setViewMode(selectedViewMode)
+        }
+
+        if (selectedDate) {
+            const [day, month, year] = selectedDate.split('/')
+            setSelectedDay({
+                day: parseInt(day),
+                month: parseInt(month),
+                year: parseInt(year)
+            })
+        }
+    }, [selectedViewMode, selectedDate])
 
     useEffect(() => {
         setDays(generateCalendarDays(month, year))
@@ -151,6 +190,7 @@ export default function Agenda({ onSelectDate, filters }) {
             index: currentIndex,
             days: newDays.length > 0 ? newDays[currentIndex] : currentDays[currentIndex],
             month: selectedMonth,
+            nextMonth : currentIndex == 5 ? (selectedMonth + 1) : null,
             year: selectedYear,
             startDay: (newDays.length > 0 ? newDays[currentIndex] : currentDays[currentIndex])[0],
             endDay: (newDays.length > 0 ? newDays[currentIndex] : currentDays[currentIndex]).slice(-1)[0],
@@ -180,6 +220,7 @@ export default function Agenda({ onSelectDate, filters }) {
     const handleViewModeChange = (mode) => {
         setViewMode(mode)
         setIsDropdownOpen(false)
+        onSelectViewMode(mode)
     }
 
     return (
@@ -187,7 +228,7 @@ export default function Agenda({ onSelectDate, filters }) {
             <div className={style.scheduleHeader}>
                 <div className="flexCenterGap5">
                     <div className={classNames(style.today, 'hoverBgCursorPink')}>
-                        <span className="text">
+                        <span className="text" onClick={handleToday}>
                             <strong>Hoje</strong>
                         </span>
                     </div>

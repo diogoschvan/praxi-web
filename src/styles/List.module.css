@@ -1,4 +1,14 @@
-/* Container principal do inventário */
+.container {
+    flex-grow: 1; /* 🔹 Ocupa todo o espaço disponível */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: calc(100vh - 113px); /* 🔹 Ajusta a altura baseada no layout */
+    overflow-y: auto; /* 🔹 Ativa a rolagem interna */
+    padding: 30px 20px 20px 20px;
+}
+
+/* Mantém o wrapper ajustável, mas sem rolagem própria */
 .wrapper {
     width: 1152px;
     padding: 17px 0;
@@ -6,6 +16,8 @@
     border: 1px solid #e0e0e0;
     border-radius: 16px;
     display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
 }
 
 /* Cabeçalho do container */
@@ -19,7 +31,6 @@
 @media (max-width: 1220px) {
     .wrapper {
         width: 100%;
-        overflow-x: hidden;
     }
 
     .contentContainer{
@@ -34,3 +45,14 @@
     }
 }
 
+@media (max-width: 750px) {
+    .container {
+        flex-grow: 1; /* 🔹 Ocupa todo o espaço disponível */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: calc(100vh - 86px); /* 🔹 Ajusta a altura baseada no layout */
+        overflow-y: auto; /* 🔹 Ativa a rolagem interna */
+        padding: 0px 20px 20px 20px;
+    }
+}

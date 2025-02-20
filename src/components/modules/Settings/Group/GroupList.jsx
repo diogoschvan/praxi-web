@@ -12,14 +12,16 @@ import GearIcon from '@/assets/icons/GearIcon'
 import OptionIcon from '@/assets/icons/OptionIcon'
 import EditIcon from '@/assets/icons/EditIcon'
 import TrashIcon from '@/assets/icons/TrashIcon'
+import PlusButton from '@/components/utilities/PlusButton'
 
-export default function GroupList() {
+export default function GroupList({setFilterState }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [modals, setModals] = useState({
         isRegisterGroupOpen: false,
         isDeleteItemOpen: false
     })
     const [groups, setGroups] = useState([])
+    const [pagination, setPagination] = useState({ meta: {}, links: {} })
     const [isLoading, setIsLoading] = useState(true) // Estado para controlar o carregamento
     const [selectedGroupId, setSelectedGroupId] = useState(null)
     const [groupToEdit, setGroupToEdit] = useState(null)
@@ -29,7 +31,11 @@ export default function GroupList() {
         setIsLoading(true) // Ativa o estado de carregamento
         try {
             const response = await listGroups()
-            setGroups(response.data || []) // Atualiza a lista de produtos
+            setGroups(response.data.groups || []) // Atualiza a lista de produtos
+            setPagination({
+                meta: response.data.meta || {},
+                links: response.data.links || {}
+            })
         } catch (error) {
             console.error('Error fetching products:', error)
         } finally {
@@ -55,6 +61,15 @@ export default function GroupList() {
                 return group
             })
         )
+    }
+
+    const handlePagination = (perPage, url) => {
+        setFilterState((prev) => ({
+            ...prev,
+            page: url ? null : pagination.meta.current_page,
+            perPage: perPage,
+            url: url
+        }))
     }
 
     const handleEditGroup = (group) => {
@@ -180,7 +195,9 @@ export default function GroupList() {
                 )}
             </div>
 
-            {!isLoading && !isListEmpty && <Pagination />}
+            {!isListEmpty && <PlusButton handleClick={() => toggleModal('isRegisterGroupOpen', true)} />}
+
+            {!isLoading && !isListEmpty && <Pagination pagination={pagination} handlePagination={handlePagination} />}
 
             {modals.isRegisterGroupOpen && <GroupPermissionsModal onClose={onClose} groupId={groupToEdit} onEventChange={fetchListGroups} />}
             {modals.isDeleteItemOpen && (

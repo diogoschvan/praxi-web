@@ -12,25 +12,31 @@ import GearIcon from '@/assets/icons/GearIcon'
 import OptionIcon from '@/assets/icons/OptionIcon'
 import EditIcon from '@/assets/icons/EditIcon'
 import TrashIcon from '@/assets/icons/TrashIcon'
+import PlusButton from '@/components/utilities/PlusButton'
 
-export default function ClientList() {
+export default function ClientList({ filterState, setFilterState }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [modals, setModals] = useState({
         isRegisterClientOpen: false,
         isDeleteItemOpen: false
     })
     const [clients, setClients] = useState([])
+    const [pagination, setPagination] = useState({ meta: {}, links: {} })
     const [isLoading, setIsLoading] = useState(true)
     const [selectedClientId, setSelectedClientId] = useState(null)
     const [clientToEdit, setClientToEdit] = useState(null)
     const [clientToDelete, setClientToDelete] = useState(null)
 
-    const fetchListClient = async () => {
+    const fetchListClient = async (filterState) => {
         setIsLoading(true)
         try {
-            const response = await listClients()
+            const response = await listClients(filterState)
 
-            setClients(response.data || [])
+            setClients(response.data.clients || [])
+            setPagination({
+                meta: response.data.meta || {},
+                links: response.data.links || {}
+            })
         } catch (error) {
             console.error('Error fetching products:', error)
         } finally {
@@ -58,6 +64,15 @@ export default function ClientList() {
         )
     }
 
+    const handlePagination = (perPage, url) => {
+        setFilterState((prev) => ({
+            ...prev,
+            page: url ? null : pagination.meta.current_page,
+            perPage: perPage,
+            url: url
+        }))
+    }
+
     const handleEditClient = (client) => {
         setClientToEdit(client)
         toggleModal('isRegisterClientOpen', true)
@@ -75,8 +90,8 @@ export default function ClientList() {
 
     const confirmDeleteClient = async () => {
         try {
-            await deleteClient(supplierToDelete)
-            fetchCategories()
+            await deleteClient(clientToDelete)
+            fetchListClient()
             toggleModal('isDeleteItemOpen', false)
         } catch (error) {
             console.error('Error deleting product:', error)
@@ -84,8 +99,13 @@ export default function ClientList() {
     }
 
     useEffect(() => {
-        fetchListClient()
-    }, [])
+        setFilterState((prev) => ({ ...prev, page: 1 }))
+        fetchListClient({ ...filterState, page: 1 })
+    }, [filterState.filter, filterState.searchQuery])
+
+    useEffect(() => {
+        fetchListClient(filterState)
+    }, [filterState.page, filterState.perPage, filterState.url])
 
     const isListEmpty = clients.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
     const canEdit = permissions.includes('scheduling.client.update')
@@ -109,7 +129,7 @@ export default function ClientList() {
                 ) : (
                     <>
                         <div className={style.header}>
-                            <span className={classNames(style.inputItem, 'textSemiBold')}>Clientes</span>
+                            <span className={classNames(style.inputItem, 'textSemiBold')}>Nome</span>
                             <div className="flexCenter">
                                 <span className={classNames(style.input, 'textSemiBold')}>Email</span>
                                 <span className={classNames(style.input, 'textSemiBold')}>Telefone</span>
@@ -184,7 +204,9 @@ export default function ClientList() {
                 )}
             </div>
 
-            {!isLoading && !isListEmpty && <Pagination />}
+            {!isListEmpty && <PlusButton handleClick={() => toggleModal('isRegisterClientOpen', true)} />}
+
+            {!isLoading && !isListEmpty && <Pagination pagination={pagination} handlePagination={handlePagination} />}
 
             {modals.isRegisterClientOpen && <ClientModal onClose={onClose} clientId={clientToEdit} onEventChange={fetchListClient} />}
             {modals.isDeleteItemOpen && (

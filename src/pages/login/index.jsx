@@ -2,18 +2,20 @@ import { useState } from 'react'
 import { useRouter } from 'next/router'
 import jwt from 'jsonwebtoken'
 import classNames from 'classnames'
+import Link from 'next/link'
 
 import style from '@/styles/login/Login.module.css'
 import { login } from '@/pages/api/login'
 import { getUserPermissions } from '@/pages/api/Register/user'
 import { getPermissionsGroup } from '@/pages/api/Settings/group'
 import { listPermissions } from '@/pages/api/Core/core'
+import AlertMessage from '@/components/utilities/AlertMessage'
 import BrandLogo from '@/assets/icons/logos/BrandLogo'
-import Link from 'next/link'
 
 export default function LoginForm() {
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
+    const [alert, setAlert] = useState({ message: '', type: '' })
     const router = useRouter()
 
     const fetchUserPermissions = async (userId, groupId) => {
@@ -28,6 +30,7 @@ export default function LoginForm() {
             const combinedPermissions = [...new Set([...individualPermissions, ...groupPermissionsData])]
 
             const permissionsResponse = await listPermissions({ permission_ids: combinedPermissions })
+
             const permissionNames = permissionsResponse.data
                 ? Object.values(permissionsResponse.data)
                       .flat()
@@ -44,24 +47,37 @@ export default function LoginForm() {
         event.preventDefault()
         try {
             const output = await login({ username, password })
-            if (output?.data?.token) {
-                // Decodifica o token para pegar user_id e group_id
-                const decoded = jwt.decode(output?.data?.token)
+
+            // Se houver erro, exibe a mensagem no alerta
+            if (!output.type) {
+                setAlert({ message: output.mensagem, type: output.type })
+                return
+            }
+
+
+            if (output.data?.token) {
+                const decoded = jwt.decode(output.data.token)
                 const jsonDecoded = JSON.parse(decoded.sub)
 
-                // Salva os dados principais no localStorage
                 localStorage.setItem('token', output.data.token)
                 localStorage.setItem('user_id', jsonDecoded.user_id)
                 localStorage.setItem('company_id', jsonDecoded.company_id)
                 localStorage.setItem('startSecion', new Date().toISOString())
 
-                // ⚡ Busca permissões e depois redireciona
                 await fetchUserPermissions(jsonDecoded.user_id, jsonDecoded.group_id)
 
-                router.push('/agenda')
+                if (jsonDecoded.end_trial) {
+                    localStorage.setItem('end_trial', jsonDecoded.end_trial)
+                }
+
+                if (new Date() > new Date(jsonDecoded.end_trial)) {
+                    router.push('/planos')
+                } else {
+                    router.push('/agenda')
+                }
             }
         } catch (error) {
-            console.error('Erro no handleSubmit:', error)
+            setAlert({ message: 'Ocorreu um erro inesperado.', type: 'error' })
         }
     }
 
@@ -79,13 +95,14 @@ export default function LoginForm() {
                         <h1 className={style.formTitle}>Entre na sua conta</h1>
                         <form onSubmit={handleSubmit} className={style.loginForm}>
                             <div className={style.inputGroup}>
-                                <span className={classNames('textSemiBold', style.inputLabel)}>E-mail</span>
+                                <span className={classNames('textSemiBold', style.inputLabel)}>Usuário</span>
                                 <input
                                     type="text"
                                     value={username}
                                     onChange={(e) => setUsername(e.target.value)}
                                     placeholder="Username"
                                     className={style.inputField}
+                                    required
                                 />
                             </div>
                             <div className={style.inputGroup}>
@@ -96,6 +113,7 @@ export default function LoginForm() {
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="Password"
                                     className={style.inputField}
+                                    required
                                 />
                             </div>
                             <div className={style.forgotPassword}>
@@ -116,6 +134,7 @@ export default function LoginForm() {
                     </div>
                 </div>
             </div>
+            {alert.message && <AlertMessage message={alert.message} type={alert.type} onClose={() => setAlert({ message: '', type: '' })} />}
         </div>
     )
 }

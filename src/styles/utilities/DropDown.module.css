@@ -33,6 +33,8 @@
     position: absolute;
     z-index: 999;
     box-sizing: border-box;
+    max-height: 200px; /* Adicionado */
+    overflow-y: auto; /* Adicionado */
 }
 
 .customSelectOption {

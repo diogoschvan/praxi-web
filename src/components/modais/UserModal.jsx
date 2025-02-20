@@ -4,9 +4,10 @@ import classNames from 'classnames'
 import style from '@/styles/modais/UserModal.module.css'
 
 import { getUser, getUserPermissions, postUser, updateUser, assignPermissionsToUser, updateUserPermissions } from '@/pages/api/Register/user'
-import { getPermissionsGroup } from '@/pages/api/Settings/group'
+import { getPermissionsGroup, listGroups } from '@/pages/api/Settings/group'
 import { listPermissions } from '@/pages/api/Core/core'
 import CloseIcon from '@/assets/icons/CloseIcon'
+import DropDown from '@/components/utilities/DropDown'
 
 export default function UserModal({ onClose, userId, onEventChange }) {
     const [user, setUser] = useState({
@@ -23,11 +24,10 @@ export default function UserModal({ onClose, userId, onEventChange }) {
         path_image: 'storage/images/default_user_image.png',
         password: '',
         is_professional: false,
-        group_id: '',
         group: '',
         status: true
     })
-
+    const [groups, setGroups] = useState([])
     const [groupPermissions, setGroupPermissions] = useState([])
     const [userPermissions, setUserPermissions] = useState([])
     const [permissions, setPermissions] = useState({
@@ -39,11 +39,14 @@ export default function UserModal({ onClose, userId, onEventChange }) {
     const [imagePreview, setImagePreview] = useState(null)
     const [imageBase64, setImageBase64] = useState(null)
 
+    const genderOptions = ['Masculino', 'Feminino', 'Outro']
+
     const fetchGetUser = async (userId) => {
         try {
             const response = await getUser(userId)
 
             if (response.data) {
+                console.log('response.data:', response.data)
                 response.data.date_of_birth = response.data.date_of_birth?.split('-').reverse().join('/')
                 setUser(response.data)
             } else {
@@ -54,10 +57,22 @@ export default function UserModal({ onClose, userId, onEventChange }) {
         }
     }
 
+    const fetchGetGroups = async () => {
+        try {
+            const response = await listGroups()
+            if (response.data) {
+                response.data.groups.names = response.data.groups.map((group) => group.name)
+            }
+            setGroups(response.data.groups || [])
+        } catch (error) {
+            console.error('Error fetching groups:', error)
+        }
+    }
+
     const fetchGetUserPermissions = async (userId, groupId) => {
         try {
             const [responseUserPermission, responseGroupPermission] = await Promise.all([
-                getUserPermissions(userId),
+                userId ? getUserPermissions(userId) : Promise.resolve({ data: [] }),
                 groupId ? getPermissionsGroup(groupId) : Promise.resolve({ data: [] })
             ])
 
@@ -101,32 +116,40 @@ export default function UserModal({ onClose, userId, onEventChange }) {
 
     const handleTogglePermissions = (permissionId) => {
         if (groupPermissions.includes(permissionId)) {
-            // Não permite alteração de permissões do grupo
             return
         }
-
-        setUserPermissions(
-            (prevPermissions) =>
-                prevPermissions.includes(permissionId)
-                    ? prevPermissions.filter((id) => id !== permissionId) // Remove a permissão
-                    : [...prevPermissions, permissionId] // Adiciona a permissão
+        setUserPermissions((prevPermissions) =>
+            prevPermissions.includes(permissionId) ? prevPermissions.filter((id) => id !== permissionId) : [...prevPermissions, permissionId]
         )
     }
 
     const handleSubmit = async () => {
-        const userData = {
-            ...user,
-            date_of_birth: user.date_of_birth?.split('/').reverse().join('-'),
-            image_base_64: imageBase64
-        }
-
-        delete userData.path_image
-
-        const permissionsData = {
-            permission_id: userPermissions
-        }
-
         try {
+            let dateOfBirth = user.date_of_birth ?? null
+            if (dateOfBirth) {
+                const [day, month, year] = dateOfBirth.split('/').map(Number)
+                const date = new Date(year, month - 1, day)
+                dateOfBirth = date.toISOString().split('T')[0]
+            }
+
+            const userData = {
+                username: user.username,
+                name: user.name,
+                email: user.email,
+                phone_number: user.phone_number,
+                date_of_birth: dateOfBirth,
+                cpf_number: user.cpf_number,
+                gender: user.gender,
+                is_professional: user.is_professional,
+                group_id: groups?.find((group) => group.name === user.group)?.id,
+                status: user.status,
+                image_base_64: imageBase64
+            }
+
+            const permissionsData = {
+                permission_id: userPermissions
+            }
+
             if (userId) {
                 await updateUser(userId, userData)
                 await updateUserPermissions(userId, permissionsData)
@@ -142,6 +165,36 @@ export default function UserModal({ onClose, userId, onEventChange }) {
         }
     }
 
+    const [dropDownState, setDropDownState] = useState({
+        isGenderDropDownOpen: false,
+        isGroupDropDownOpen: false
+    })
+
+    const dropdownRefs = {
+        gender: React.createRef(),
+        group: React.createRef()
+    }
+
+    const handleDropDown = (field) => {
+        setDropDownState((prevState) => ({
+            ...prevState,
+            [field]: !prevState[field]
+        }))
+    }
+
+    const handleSelect = (field, value) => {
+        setUser((prevState) => ({
+            ...prevState,
+            [field]: value
+        }))
+    }
+
+    useEffect(() => {
+        if (user.group) {
+            fetchGetUserPermissions(null, groups.find((group) => group.name === user.group)?.id)
+        }
+    }, [user.group])
+
     useEffect(() => {
         if (userId) {
             fetchGetUser(userId)
@@ -155,6 +208,7 @@ export default function UserModal({ onClose, userId, onEventChange }) {
     }, [user.id])
 
     useEffect(() => {
+        fetchGetGroups()
         fetchListPermissions()
     }, [])
 
@@ -284,39 +338,31 @@ export default function UserModal({ onClose, userId, onEventChange }) {
 
                         <div className={style.formRowLayout}>
                             <div className={style.formFieldGroup}>
-                                <label className="textSemiBold">Sexo</label>
-                                <input
-                                    type="text"
-                                    className={style.textInput}
-                                    placeholder="Digite"
-                                    value={user.gender}
-                                    onChange={(e) => setUser({ ...user, gender: e.target.value })}
+                                <DropDown
+                                    ref={dropdownRefs.gender}
+                                    customStyle={{
+                                        customContent: { gap: '5px', padding: '0' }
+                                    }}
+                                    label="Sexo"
+                                    selected={user.gender}
+                                    options={genderOptions}
+                                    isOpen={dropDownState.isGenderDropDownOpen}
+                                    onToggle={() => handleDropDown('isGenderDropDownOpen')}
+                                    onSelect={(gender) => handleSelect('gender', gender)}
                                 />
                             </div>
                             <div className={style.formFieldGroup}>
                                 <label className="textSemiBold">Profissional</label>
-                                <input
-                                    type="text"
-                                    className={style.textInput}
-                                    placeholder="Digite"
-                                    value={user.is_professional}
-                                    onChange={(e) => setUser({ ...user, is_professional: e.target.value })}
-                                />
+                                <span className={style.toggleSwitchContainer}>
+                                    <label className="switch">
+                                        <input type="checkbox" checked={user.is_professional} onChange={() => handleToggle('is_professional')} />
+                                        <span className="slider round"></span>
+                                    </label>
+                                </span>
                             </div>
                         </div>
 
-                        <div className={style.formRowLayout}>
-                            <div className={style.formFieldGroup}>
-                                <label className="textSemiBold">Senha</label>
-                                <input
-                                    type="text"
-                                    className={style.textInput}
-                                    placeholder="Digite"
-                                    value={user.password}
-                                    onChange={(e) => setUser({ ...user, password: e.target.value })}
-                                />
-                            </div>
-
+                        <div className={style.formRowLastLayout}>
                             <div className={style.formFieldGroup}>
                                 <label className="textSemiBold">Ativo</label>
                                 <span className={style.toggleSwitchContainer}>
@@ -334,13 +380,17 @@ export default function UserModal({ onClose, userId, onEventChange }) {
                         <label className="textBoldTitle">Acessos</label>
                         <div className={style.accessFormRowLayout}>
                             <div className={style.formFieldGroup}>
-                                <label className="textSemiBold">Grupos</label>
-                                <input
-                                    type="text"
-                                    className={style.textInput}
-                                    placeholder="Digite"
-                                    value={user.group}
-                                    onChange={(e) => setUser({ ...user, group: e.target.value })}
+                                <DropDown
+                                    ref={dropdownRefs.group}
+                                    customStyle={{
+                                        customContent: { gap: '5px', padding: '0' }
+                                    }}
+                                    label="Grupos"
+                                    selected={user.group}
+                                    options={groups.names}
+                                    isOpen={dropDownState.isGroupDropDownOpen}
+                                    onToggle={() => handleDropDown('isGroupDropDownOpen')}
+                                    onSelect={(group) => handleSelect('group', group)}
                                 />
                             </div>
                             {permissions.stock?.length > 0 && (
@@ -351,14 +401,17 @@ export default function UserModal({ onClose, userId, onEventChange }) {
                                             <div key={permission.id} className={style.formFieldGroup}>
                                                 <label className="textSemiBold">{permission.display_name}</label>
                                                 <span className={style.toggleSwitchContainer}>
-                                                    <label className="switch">
+                                                    <label
+                                                        className={classNames('switch', {
+                                                            [style.disabledActiveCheckbox]: groupPermissions.includes(permission.id)
+                                                        })}
+                                                    >
                                                         <input
                                                             type="checkbox"
                                                             checked={
-                                                                groupPermissions.includes(permission.id) || // Exibe como ativo se vier do grupo
-                                                                userPermissions.includes(permission.id) // Ou se for uma permissão individual
+                                                                groupPermissions.includes(permission.id) || userPermissions.includes(permission.id)
                                                             }
-                                                            disabled={groupPermissions.includes(permission.id)} // Bloqueia se for do grupo
+                                                            disabled={groupPermissions.includes(permission.id)}
                                                             onChange={() => handleTogglePermissions(permission.id)}
                                                         />
                                                         <span className="slider round"></span>
@@ -378,17 +431,25 @@ export default function UserModal({ onClose, userId, onEventChange }) {
                                             <div key={permission.id} className={style.formFieldGroup}>
                                                 <label className="textSemiBold">{permission.display_name}</label>
                                                 <span className={style.toggleSwitchContainer}>
-                                                    <label className="switch">
+                                                    <label
+                                                        className={classNames('switch', {
+                                                            [style.disabledActiveCheckbox]: groupPermissions.includes(permission.id)
+                                                        })}
+                                                    >
                                                         <input
                                                             type="checkbox"
                                                             checked={
-                                                                groupPermissions.includes(permission.id) || // Exibe como ativo se vier do grupo
-                                                                userPermissions.includes(permission.id) // Ou se for uma permissão individual
+                                                                groupPermissions.includes(permission.id) || userPermissions.includes(permission.id)
                                                             }
-                                                            disabled={groupPermissions.includes(permission.id)} // Bloqueia se for do grupo
+                                                            disabled={groupPermissions.includes(permission.id)}
                                                             onChange={() => handleTogglePermissions(permission.id)}
                                                         />
-                                                        <span className="slider round"></span>
+                                                        <span
+                                                            className={classNames('round', {
+                                                                slider: !groupPermissions.includes(permission.id),
+                                                                sliderDisabled: groupPermissions.includes(permission.id)
+                                                            })}
+                                                        ></span>
                                                     </label>
                                                 </span>
                                             </div>
@@ -405,17 +466,26 @@ export default function UserModal({ onClose, userId, onEventChange }) {
                                             <div key={permission.id} className={style.formFieldGroup}>
                                                 <label className="textSemiBold">{permission.display_name}</label>
                                                 <span className={style.toggleSwitchContainer}>
-                                                    <label className="switch">
+                                                    {' '}
+                                                    <label
+                                                        className={classNames('switch', {
+                                                            [style.disabledActiveCheckbox]: groupPermissions.includes(permission.id)
+                                                        })}
+                                                    >
                                                         <input
                                                             type="checkbox"
                                                             checked={
-                                                                groupPermissions.includes(permission.id) || // Exibe como ativo se vier do grupo
-                                                                userPermissions.includes(permission.id) // Ou se for uma permissão individual
+                                                                groupPermissions.includes(permission.id) || userPermissions.includes(permission.id)
                                                             }
-                                                            disabled={groupPermissions.includes(permission.id)} // Bloqueia se for do grupo
+                                                            disabled={groupPermissions.includes(permission.id)}
                                                             onChange={() => handleTogglePermissions(permission.id)}
                                                         />
-                                                        <span className="slider round"></span>
+                                                        <span
+                                                            className={classNames('round', {
+                                                                slider: !groupPermissions.includes(permission.id),
+                                                                sliderDisabled: groupPermissions.includes(permission.id)
+                                                            })}
+                                                        ></span>
                                                     </label>
                                                 </span>
                                             </div>

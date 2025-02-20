@@ -5,16 +5,19 @@ export async function login({ username, password }) {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ username, password }) // Definindo o body da requisição
-        })
+            body: JSON.stringify({ username, password })
+        });
 
+        const response = backendResponse.json(); // Converte a resposta da API em JSON
+
+        // Se a resposta não for bem-sucedida, retorna o erro da API
         if (!backendResponse.ok) {
-            throw new Error('Erro na autenticação')
+            return { success: false, type: "error", mensagem: response.mensagem || 'Erro na autenticação' };
         }
 
-        return backendResponse.json()
+        return response;
     } catch (error) {
-        console.error('Erro na requisição:', error)
-        return { success: false, error: 'Erro ao tentar fazer login' }
+        console.error('Erro na requisição:', error);
+        return { success: false, type: "error", mensagem: 'Erro ao tentar fazer login' };
     }
 }

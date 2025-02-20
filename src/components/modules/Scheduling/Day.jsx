@@ -15,11 +15,12 @@ import style from '@/styles/scheduling/Day.module.css'
 export default function Day({ dados, filters }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
 
-    const monthNames = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+    const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
     const [day, setDay] = useState(null)
     const [month, setMonth] = useState(null)
     const [year, setYear] = useState(null)
+    const [dayOfWeek, setDayOfWeek] = useState(null)
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [startCell, setStartCell] = useState(null)
     const [draggedCells, setDraggedCells] = useState([])
@@ -89,13 +90,13 @@ export default function Day({ dados, filters }) {
                 getEventRecurrences()
             ])
 
-            if (clients.data) {
+            if (Array.isArray(clients.data)) {
                 clients.data.names = clients.data.map((item) => item.name)
             }
-            if (procedures.data) {
+            if (Array.isArray(procedures.data)) {
                 procedures.data.names = procedures.data.map((item) => item.name)
             }
-            if (recurrences.data) {
+            if (Array.isArray(recurrences.data)) {
                 recurrences.data.names = recurrences.data.map((item) => item.name)
             }
 
@@ -227,10 +228,10 @@ export default function Day({ dados, filters }) {
 
     useEffect(() => {
         if (dados) {
-            console.log(dados.month)
             setDay(dados.day)
             setMonth(dados.month)
             setYear(dados.year)
+            setDayOfWeek(dayNames[new Date(dados.year, dados.month, dados.day).getDay()])
 
             fetchGetEvents()
         }
@@ -259,18 +260,26 @@ export default function Day({ dados, filters }) {
             <div className={style.calendar_header}>
                 <div></div>
                 <div className={style.item_header}>
-                    <div
-                        className={classNames(style.containerDay, {
-                            [style.today]: isToday(day, month, year),
-                            hoverBgCursorPink: day !== new Date().getDate()
-                        })}
-                    >
-                        <span className={classNames(style.headerNumber, 'text')}>{day}</span>
+                    <div className={style.dayDetailsContainer}>
+                        <div
+                            className={classNames(style.containerDay, {
+                                [style.today]: isToday(day, month, year),
+                                hoverBgCursorPink: day !== new Date().getDate()
+                            })}
+                        >
+                            <span className={classNames(style.headerNumber, 'text')}>{day}</span>
+                        </div>
+                        <div>
+                            <span className="textSemiBold">{dayOfWeek}</span>
+                        </div>
                     </div>
-                    <div>
-                        <span>{' de ' + monthNames[month] + ' de ' + year}</span>
-                    </div>
-                    {isHoliday(day) && <div>Feriado</div>}
+                    {isHoliday(day) && (
+                        <div className={style.holidayContainer}>
+                            {holidays.current_month?.map((holiday, index) => (
+                                <div key={index} className={classNames('textSemiBold', style.holiday)}>{holiday.name}</div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
             <div className={style.calendar_body}>

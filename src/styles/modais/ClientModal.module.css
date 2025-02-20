@@ -13,7 +13,7 @@
 
 .modalBox {
     width: 740px;
-    height: 740px;
+    /* height: 740px; Comentado pq tem duas secoes comentadas no clientModal */
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -53,6 +53,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 20px;
+}
+
+.formRowLayoutLast {
+    display: flex;
+    align-items: center;
     gap: 20px;
 }
 

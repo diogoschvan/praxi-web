@@ -12,24 +12,30 @@ import GearIcon from '@/assets/icons/GearIcon'
 import OptionIcon from '@/assets/icons/OptionIcon'
 import EditIcon from '@/assets/icons/EditIcon'
 import TrashIcon from '@/assets/icons/TrashIcon'
+import PlusButton from '@/components/utilities/PlusButton'
 
-export default function UserList() {
+export default function UserList({ filterState, setFilterState }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [modals, setModals] = useState({
         isRegisterUserOpen: false,
         isDeleteItemOpen: false
     })
     const [users, setUsers] = useState([])
+    const [pagination, setPagination] = useState({ meta: {}, links: {} })
     const [isLoading, setIsLoading] = useState(true) // Estado para controlar o carregamento
     const [selectedUserId, setSelectedUserId] = useState(null)
     const [userToEdit, setUserToEdit] = useState(null)
     const [userToDelete, setUserToDelete] = useState(null)
 
-    const fetchListUsers = async () => {
+    const fetchListUsers = async (filters) => {
         setIsLoading(true) // Ativa o estado de carregamento
         try {
-            const response = await listUsers()
-            setUsers(response.data || []) // Atualiza a lista de produtos
+            const response = await listUsers(filters)
+            setUsers(response.data.users || []) // Atualiza a lista de produtos
+            setPagination({
+                meta: response.data.meta || {},
+                links: response.data.links || {}
+            })
         } catch (error) {
             console.error('Error fetching products:', error)
         } finally {
@@ -45,7 +51,25 @@ export default function UserList() {
     }
 
     const toggleUserStatus = (userId) => {
-        setUsers((prevUsers) => prevUsers.map((user) => (user.id === userId ? { ...user, status: !user.status } : user)))
+        setUsers((prevUsers) =>
+            prevUsers.map((user) => {
+                if (user.id === userId) {
+                    const updatedUser = { ...user, status: !user.status }
+                    updateUser(userId, updatedUser)
+                    return updatedUser
+                }
+                return user
+            })
+        )
+    }
+
+    const handlePagination = (perPage, url) => {
+        setFilterState((prev) => ({
+            ...prev,
+            page: url ? null : pagination.meta.current_page,
+            perPage: perPage,
+            url: url
+        }))
     }
 
     const handleEditUser = (user) => {
@@ -74,8 +98,13 @@ export default function UserList() {
     }
 
     useEffect(() => {
-        fetchListUsers()
-    }, [])
+        setFilterState((prev) => ({ ...prev, page: 1 }))
+        fetchListUsers({ ...filterState, page: 1 })
+    }, [filterState.filter, filterState.searchQuery])
+
+    useEffect(() => {
+        fetchListUsers(filterState)
+    }, [filterState.page, filterState.perPage, filterState.url])
 
     const isListEmpty = users.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
 
@@ -100,7 +129,7 @@ export default function UserList() {
                 ) : (
                     <>
                         <div className={style.header}>
-                            <span className={classNames(style.inputItem, 'textSemiBold')}>User</span>
+                            <span className={classNames(style.inputItem, 'textSemiBold')}>Nome</span>
                             <div className="flexCenter">
                                 <span className={classNames(style.input, 'textSemiBold')}>Email</span>
                                 <span className={classNames(style.input, 'textSemiBold')}>Telefone</span>
@@ -177,7 +206,9 @@ export default function UserList() {
                 )}
             </div>
 
-            {!isLoading && !isListEmpty && <Pagination />}
+            {!isListEmpty && <PlusButton handleClick={() => toggleModal('isRegisterUserOpen', true)} />}
+
+            {!isLoading && !isListEmpty && <Pagination pagination={pagination} handlePagination={handlePagination}/>}
 
             {modals.isRegisterUserOpen && <UserModal onClose={onClose} userId={userToEdit} onEventChange={fetchListUsers} />}
             {modals.isDeleteItemOpen && (

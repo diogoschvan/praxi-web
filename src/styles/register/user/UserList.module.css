@@ -1,3 +1,10 @@
+.wrapper{
+    .userListContainer {
+        flex-grow: 1; /* 🔹 Permite que cresça sem afetar o wrapper */
+        overflow-y: auto; /* 🔹 Adiciona rolagem somente se necessário */
+    }
+}
+
 .container {
     width: 1112px;
 }

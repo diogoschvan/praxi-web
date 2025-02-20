@@ -9,7 +9,7 @@ import ArrowDownIcon from '@/assets/icons/ArrowDownIcon'
 
 import MiniCalendar from '@/components/modules/Scheduling/MiniCalendar'
 
-export default function ScheduleSidebar({ selectedDate, onFiltersChange }) {
+export default function ScheduleSidebar({ onSelectDate, onSelectViewMode, selectedDate, onFiltersChange }) {
     const [dropDownState, setDropDownState] = useState({
         isProfissionalDropDownOpen: false,
         isPacientDropDownOpen: false,
@@ -29,6 +29,11 @@ export default function ScheduleSidebar({ selectedDate, onFiltersChange }) {
     const [isOpenOpcoesAvancadas, setIsOpenOpcoesAvancadas] = useState(false)
 
     const dropDownRef = useRef(null)
+    const dropdownRefs = {
+        professional: useRef(null),
+        client: useRef(null),
+        procedure: useRef(null)
+    };
 
     const fetchFiltersOptions = async () => {
         try {
@@ -36,9 +41,9 @@ export default function ScheduleSidebar({ selectedDate, onFiltersChange }) {
 
             const mapNames = (data) => (data ? data.map((item) => item.name) : [])
 
-            const clientsData = clients.data || []
+            const clientsData = clients.data.clients || []
             const professionalsData = professionals.data || []
-            const proceduresData = procedures.data || []
+            const proceduresData = procedures.data.procedures || []
 
             if (clientsData.length === 0) {
                 setSelectedItem((prevState) => ({ ...prevState, client: 'Nenhum paciente cadastrado' }))
@@ -130,22 +135,45 @@ export default function ScheduleSidebar({ selectedDate, onFiltersChange }) {
 
     const handleClearFilters = () => {
         setSelectedItem({
-            professional: professionals.length > 0 ? 'Selecione' : 'Nenhum profissional cadastrado',
-            client: clients.length > 0 ? 'Selecione' : 'Nenhum paciente cadastrado',
-            procedure: procedures.length > 0 ? 'Selecione' : 'Nenhum procedimento cadastrado'
-        })
-        setFilters({})
-        onFiltersChange({})
-    }
+            professional: professionals.names && professionals.names.length > 0 ? 'Selecione' : 'Nenhum profissional cadastrado',
+            client: clients.names && clients.names.length > 0 ? 'Selecione' : 'Nenhum paciente cadastrado',
+            procedure: procedures.names && procedures.names.length > 0 ? 'Selecione' : 'Nenhum procedimento cadastrado'
+        });
+        setFilters({});
+        onFiltersChange({});
+    };
 
     useEffect(() => {
         fetchFiltersOptions()
     }, [])
 
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            Object.keys(dropdownRefs).forEach((key) => {
+                if (dropdownRefs[key].current && !dropdownRefs[key].current.contains(event.target) && dropDownState[`is${key.charAt(0).toUpperCase() + key.slice(1)}DropDownOpen`]) {
+                    setDropDownState((prevState) => ({
+                        ...prevState,
+                        [`is${key.charAt(0).toUpperCase() + key.slice(1)}DropDownOpen`]: false
+                    }));
+                }
+            });
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [dropdownRefs, dropDownState]);
+
+    const handleDateSelection = (date) => {
+        onSelectDate(date)
+        onSelectViewMode('dia')
+    }
+
     return (
         <div className={style.sidebar}>
             <div className={style.schedule}>
-                <MiniCalendar data={selectedDate} />
+                <MiniCalendar data={selectedDate} onSelectDate={handleDateSelection} />
             </div>
             <div className={style.filters}>
                 <div className={style.filtersHeader}>
@@ -157,9 +185,10 @@ export default function ScheduleSidebar({ selectedDate, onFiltersChange }) {
                 <div className={style.filtersOptions}>
                     <div className={style.containerOptions}>
                         <FilterDropDown
+                            ref={dropdownRefs.professional}
                             label="Profisional"
                             selected={selectedItem.professional}
-                            options={professionals.names}
+                            options={professionals.names || []}
                             isOpen={dropDownState.isProfissionalDropDownOpen}
                             onToggle={() => handleDropDown('isProfissionalDropDownOpen')}
                             onSelect={(professional) => handleSelect('professional', professional)}
@@ -167,9 +196,10 @@ export default function ScheduleSidebar({ selectedDate, onFiltersChange }) {
                     </div>
                     <div className={style.containerOptions}>
                         <FilterDropDown
+                            ref={dropdownRefs.client}
                             label="Clientes"
                             selected={selectedItem.client}
-                            options={clients.names}
+                            options={clients.names || []}
                             isOpen={dropDownState.isPacientDropDownOpen}
                             onToggle={() => handleDropDown('isPacientDropDownOpen')}
                             onSelect={(client) => handleSelect('client', client)}
@@ -177,9 +207,10 @@ export default function ScheduleSidebar({ selectedDate, onFiltersChange }) {
                     </div>
                     <div className={style.containerOptions}>
                         <FilterDropDown
+                            ref={dropdownRefs.procedure}
                             label="Procedimento"
                             selected={selectedItem.procedure}
-                            options={procedures.names}
+                            options={procedures.names || []}
                             isOpen={dropDownState.isProcedimentoDropDownOpen}
                             onToggle={() => handleDropDown('isProcedimentoDropDownOpen')}
                             onSelect={(procedure) => handleSelect('procedure', procedure)}

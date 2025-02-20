@@ -13,7 +13,7 @@ import { getEventRecurrences } from '@/pages/api/Scheduling/eventRecurrence'
 import ScheduleEventModal from '@/components/modais/ScheduleEventModal'
 import style from '@/styles/scheduling/Week.module.css'
 
-export default function Week({ dados, filters }) {
+export default function Week({ dados, onSelectDay, filters }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
 
     const [config, setConfig] = useState(null)
@@ -98,32 +98,33 @@ export default function Week({ dados, filters }) {
 
     const fetchFormOptions = async () => {
         try {
-            const [clients, professionals, procedures, status, colors, recurrences] = await Promise.all([
-                listClients(),
-                listProfessionals(),
-                listEventProcedures(),
-                getEventStatus(),
-                getEventColors(),
-                getEventRecurrences()
-            ])
+            const [clientsResponse, professionalsResponse, proceduresResponse, statusResponse, colorsResponse, recurrencesResponse] =
+                await Promise.all([
+                    listClients(),
+                    listProfessionals(),
+                    listEventProcedures(),
+                    getEventStatus(),
+                    getEventColors(),
+                    getEventRecurrences()
+                ])
 
-            if (clients.data) {
-                clients.data.names = clients.data.map((item) => item.name)
+            if (clientsResponse.data) {
+                clientsResponse.data.clients.names = clientsResponse.data.clients.map((client) => client.name)
             }
-            if (procedures.data) {
-                procedures.data.names = procedures.data.map((item) => item.name)
+            if (proceduresResponse.data) {
+                proceduresResponse.data.procedures.names = proceduresResponse.data.procedures.map((procedure) => procedure.name)
             }
-            if (recurrences.data) {
-                recurrences.data.names = recurrences.data.map((item) => item.name)
+            if (recurrencesResponse.data) {
+                recurrencesResponse.data.names = recurrencesResponse.data.map((recurrence) => recurrence.name)
             }
 
             setFormOptions({
-                clients: clients.data || [],
-                professionals: professionals.data || [],
-                procedures: procedures.data || [],
-                status: status.data || [],
-                colors: colors.data || [],
-                recurrences: recurrences.data || []
+                clients: clientsResponse.data.clients || [],
+                professionals: professionalsResponse.data || [],
+                procedures: proceduresResponse.data.procedures || [],
+                status: statusResponse.data || [],
+                colors: colorsResponse.data || [],
+                recurrences: recurrencesResponse.data || []
             })
         } catch (error) {
             console.error('Erro ao buscar opções do formulário:', error)
@@ -228,6 +229,8 @@ export default function Week({ dados, filters }) {
         }
     }
 
+    const hasHolidayThisWeek = dados.nextMonth != null ?  holidays.next_month?.some((holiday) => days.includes(holiday.day)) : holidays.current_month?.some((holiday) => days.includes(holiday.day))
+
     const isHoliday = (day) => {
         if (holidays) {
             if ((weekIndex === 0 || weekIndex === 1) && days.includes(1)) {
@@ -307,12 +310,26 @@ export default function Week({ dados, filters }) {
                                     [style.today]: handleSelectDay(day, index, weekIndex, direction),
                                     hoverBgCursorPink: day !== new Date().getDate()
                                 })}
+                                onClick={() => onSelectDay(day, month, year)}
                             >
                                 <span className={classNames(style.headerNumber, 'text')}>{day}</span>
                             </div>
                             <span className="text">{weekDays[index]}</span>
                         </div>
-                        {isHoliday(day) && <div>Feriado</div>}
+                        {hasHolidayThisWeek &&
+                            holidays.current_month?.map((holiday, index) => (
+                                <div
+                                    key={index}
+                                    className={classNames('textSemiBold', {
+                                        [style.holidayContainer]: !isHoliday(day),
+                                        [style.holiday]: isHoliday(day),
+                                        [style.firstHoliday]: index === 0,
+                                        [style.lastHoliday]: index === holidays.current_month.length - 1
+                                    })}
+                                >
+                                    {isHoliday(day) && holiday.name}
+                                </div>
+                            ))}
                     </div>
                 ))}
             </div>

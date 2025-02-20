@@ -1,0 +1,12 @@
+.content{
+    display: flex;
+    justify-content: center;
+    background-color: var(--color-active-bg);
+    width: 60px;
+    height: 60px;
+    bottom: 60px;
+    right: 60px;
+    border-radius: 50%;
+    position: fixed;
+    cursor: pointer;
+}
