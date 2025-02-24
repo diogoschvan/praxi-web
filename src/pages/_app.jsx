@@ -8,6 +8,7 @@ import Sidebar from '@/layout/Sidebar'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import jwt from 'jsonwebtoken'
+import Loader from '@/components/Loader'
 
 export default function MyApp({ Component, pageProps }) {
     const [isSidebarFull, setIsSidebarFull] = useState(false)
@@ -70,7 +71,7 @@ export default function MyApp({ Component, pageProps }) {
     const isAuthRoute = router.pathname === '/login' || router.pathname === '/signup'
 
     if (loading) {
-        return <div>Loading...</div>
+        return <Loader />
     }
 
     return (

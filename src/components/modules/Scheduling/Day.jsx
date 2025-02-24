@@ -11,6 +11,7 @@ import { getEventColors } from '@/pages/api/Scheduling/eventColor'
 import { getEventRecurrences } from '@/pages/api/Scheduling/eventRecurrence'
 import ScheduleEventModal from '@/components/modais/ScheduleEventModal'
 import style from '@/styles/scheduling/Day.module.css'
+import Loader from '@/components/Loader' // Import the Loader component
 
 export default function Day({ dados, filters }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
@@ -36,6 +37,7 @@ export default function Day({ dados, filters }) {
         colors: [],
         recurrences: []
     })
+    const [loading, setLoading] = useState(true) // Add loading state
 
     const generateTimeSlots = (interval) => {
         const slots = []
@@ -54,6 +56,7 @@ export default function Day({ dados, filters }) {
 
     const fetchGetEvents = async () => {
         try {
+            setLoading(true) // Set loading to true before fetching
             const adjustedMonth = dados.month + 1 // Ajusta o mês para ficar no formato correto (1-12)
             const startDay = `${dados.year}-${String(adjustedMonth).padStart(2, '0')}-${String(dados.day).padStart(2, '0')}`
             const endDay = startDay
@@ -63,6 +66,8 @@ export default function Day({ dados, filters }) {
             setEventos(output.data)
         } catch (error) {
             console.error('Erro ao carregar eventos:', error)
+        } finally {
+            setTimeout(() => setLoading(false), 50) // Delay setting loading to false
         }
     }
 
@@ -81,32 +86,33 @@ export default function Day({ dados, filters }) {
 
     const fetchFormOptions = async () => {
         try {
-            const [clients, professionals, procedures, status, colors, recurrences] = await Promise.all([
-                listClients(),
-                listProfessionals(),
-                listEventProcedures(),
-                getEventStatus(),
-                getEventColors(),
-                getEventRecurrences()
-            ])
+            const [clientsResponse, professionalsResponse, proceduresResponse, statusResponse, colorsResponse, recurrencesResponse] =
+                await Promise.all([
+                    listClients(),
+                    listProfessionals(),
+                    listEventProcedures(),
+                    getEventStatus(),
+                    getEventColors(),
+                    getEventRecurrences()
+                ])
 
-            if (Array.isArray(clients.data)) {
-                clients.data.names = clients.data.map((item) => item.name)
+            if (clientsResponse.data && clientsResponse.data.clients) {
+                clientsResponse.data.clients.names = clientsResponse.data.clients.map((client) => client.name)
             }
-            if (Array.isArray(procedures.data)) {
-                procedures.data.names = procedures.data.map((item) => item.name)
+            if (proceduresResponse.data && proceduresResponse.data.procedures) {
+                proceduresResponse.data.procedures.names = proceduresResponse.data.procedures.map((procedure) => procedure.name)
             }
-            if (Array.isArray(recurrences.data)) {
-                recurrences.data.names = recurrences.data.map((item) => item.name)
+            if (recurrencesResponse.data) {
+                recurrencesResponse.data.names = recurrencesResponse.data.map((recurrence) => recurrence.name)
             }
 
             setFormOptions({
-                clients: clients.data || [],
-                professionals: professionals.data || [],
-                procedures: procedures.data || [],
-                status: status.data || [],
-                colors: colors.data || [],
-                recurrences: recurrences.data || []
+                clients: clientsResponse.data.clients || [],
+                professionals: professionalsResponse.data || [],
+                procedures: proceduresResponse.data.procedures || [],
+                status: statusResponse.data || [],
+                colors: colorsResponse.data || [],
+                recurrences: recurrencesResponse.data || []
             })
         } catch (error) {
             console.error('Erro ao buscar opções do formulário:', error)
@@ -211,10 +217,8 @@ export default function Day({ dados, filters }) {
         }
     }
 
-    const isHoliday = (day) => {
-        if (holidays) {
-            return holidays.current_month && holidays.current_month.some((holiday) => holiday.day === day)
-        }
+    const isHoliday = (day, month, year) => {
+        return holidays.some((holiday) => holiday.day === day && holiday.month === month + 1 && holiday.year === year)
     }
 
     const isToday = (day, month, year) => {
@@ -235,7 +239,7 @@ export default function Day({ dados, filters }) {
 
             fetchGetEvents()
         }
-    }, [dados])
+    }, [dados]) // Only depend on 'dados' to avoid multiple re-renders
 
     useEffect(() => {
         if (filters) {
@@ -251,68 +255,77 @@ export default function Day({ dados, filters }) {
 
     useEffect(() => {
         fetchFormOptions()
-    }, [])
+    }, []) // Only run once on mount
 
     const canEdit = permissions.includes('scheduling.event.show')
+    
 
     return (
-        <div className={style.calendar}>
-            <div className={style.calendar_header}>
-                <div></div>
-                <div className={style.item_header}>
-                    <div className={style.dayDetailsContainer}>
-                        <div
-                            className={classNames(style.containerDay, {
-                                [style.today]: isToday(day, month, year),
-                                hoverBgCursorPink: day !== new Date().getDate()
-                            })}
-                        >
-                            <span className={classNames(style.headerNumber, 'text')}>{day}</span>
+        <div className={style.calendarContainer}>
+            {loading && <Loader />}
+            <div className={style.calendar}>
+                <div className={style.calendar_header}>
+                    <div></div>
+                    <div className={style.item_header}>
+                        <div className={style.dayDetailsContainer}>
+                            <div
+                                className={classNames(style.containerDay, {
+                                    [style.today]: isToday(day, month, year),
+                                    hoverBgCursorPink: day !== new Date().getDate()
+                                })}
+                            >
+                                <span className={classNames(style.headerNumber, 'text')}>{day}</span>
+                            </div>
+                            <div>
+                                <span className="textSemiBold">{dayOfWeek}</span>
+                            </div>
                         </div>
-                        <div>
-                            <span className="textSemiBold">{dayOfWeek}</span>
-                        </div>
+                        {isHoliday(day, month, year) && (
+                            <div className={style.holidayContainer}>
+                                {holidays
+                                    .filter((holiday) => holiday.day === day && holiday.month === month + 1 && holiday.year === year)
+                                    .map((holiday, index) => (
+                                        <div key={index} className={classNames('textSemiBold', style.holiday)}>
+                                            {holiday.name}
+                                        </div>
+                                    ))}
+                            </div>
+                        )}
                     </div>
-                    {isHoliday(day) && (
-                        <div className={style.holidayContainer}>
-                            {holidays.current_month?.map((holiday, index) => (
-                                <div key={index} className={classNames('textSemiBold', style.holiday)}>{holiday.name}</div>
-                            ))}
-                        </div>
-                    )}
                 </div>
-            </div>
-            <div className={style.calendar_body}>
-                {dataTime.map((hour, hourIndex) => (
-                    <React.Fragment key={hour}>
-                        <div className={classNames(style.calendar_hour, 'text')}>{hour.endsWith('0') ? hour : ''}</div>
-                        <div
-                            className={classNames({
-                                [style.event_cell]: handleLoadCellContent(style, hourIndex, hour, eventos, draggedCells, editEvent).cellContent,
-                                [style.draggedCells]: handleLoadCellContent(style, hourIndex, hour, eventos, draggedCells, editEvent).isCellDragged,
-                                [style.calendar_cell]: true
-                            })}
-                            key={`${hourIndex}`}
-                            data-time={hour}
-                            onMouseDown={() => handleMouseDown(hourIndex, hour)}
-                            onMouseEnter={() => handleMouseEnter(hourIndex)}
-                            onMouseUp={() => handleMouseUp(hour)}
-                        >
-                            {handleLoadCellContent(style, hourIndex, hour, eventos, draggedCells, editEvent).cellContent}
-                        </div>
-                    </React.Fragment>
-                ))}
-            </div>
+                <div className={style.calendar_body}>
+                    {dataTime.map((hour, hourIndex) => (
+                        <React.Fragment key={hour}>
+                            <div className={classNames(style.calendar_hour, 'text')}>{hour.endsWith('0') ? hour : ''}</div>
+                            <div
+                                className={classNames({
+                                    [style.event_cell]: handleLoadCellContent(style, hourIndex, hour, eventos, draggedCells, editEvent).cellContent,
+                                    [style.draggedCells]: handleLoadCellContent(style, hourIndex, hour, eventos, draggedCells, editEvent)
+                                        .isCellDragged,
+                                    [style.calendar_cell]: true
+                                })}
+                                key={`${hourIndex}`}
+                                data-time={hour}
+                                onMouseDown={() => handleMouseDown(hourIndex, hour)}
+                                onMouseEnter={() => handleMouseEnter(hourIndex)}
+                                onMouseUp={() => handleMouseUp(hour)}
+                            >
+                                {handleLoadCellContent(style, hourIndex, hour, eventos, draggedCells, editEvent).cellContent}
+                            </div>
+                        </React.Fragment>
+                    ))}
+                </div>
 
-            {isModalOpen && (
-                <ScheduleEventModal
-                    onClose={() => setIsModalOpen(false)}
-                    newEvent={eventoNovo}
-                    eventToEdit={eventToEdit}
-                    onEventChange={handleEventChange}
-                    formOptions={formOptions}
-                />
-            )}
+                {isModalOpen && (
+                    <ScheduleEventModal
+                        onClose={() => setIsModalOpen(false)}
+                        newEvent={eventoNovo}
+                        eventToEdit={eventToEdit}
+                        onEventChange={handleEventChange}
+                        formOptions={formOptions}
+                    />
+                )}
+            </div>
         </div>
     )
 }

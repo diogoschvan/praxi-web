@@ -48,12 +48,11 @@ export default function LoginForm() {
         try {
             const output = await login({ username, password })
 
-            // Se houver erro, exibe a mensagem no alerta
-            if (!output.type) {
-                setAlert({ message: output.mensagem, type: output.type })
+            // Verifica se existe algum erro no output
+            if (output.type === 'error') {
+                setAlert({ message: output.mensagem, type: 'error' })
                 return
             }
-
 
             if (output.data?.token) {
                 const decoded = jwt.decode(output.data.token)
@@ -77,7 +76,9 @@ export default function LoginForm() {
                 }
             }
         } catch (error) {
-            setAlert({ message: 'Ocorreu um erro inesperado.', type: 'error' })
+            // Verifica se o erro possui uma mensagem vinda do backend
+            const errorMessage = error.response?.data?.mensagem || 'Ocorreu um erro inesperado.'
+            setAlert({ message: errorMessage, type: 'error' })
         }
     }
 

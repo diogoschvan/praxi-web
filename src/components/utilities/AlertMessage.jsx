@@ -27,6 +27,11 @@ export default function AlertMessage({ message, type = "error", onClose, duratio
         return () => clearInterval(interval);
     }, [isPaused, isVisible]);
 
+    const handleClose = () => {
+        setIsVisible(false);
+        onClose();
+    };
+
     if (!isVisible) return null;
 
     return (
@@ -40,7 +45,7 @@ export default function AlertMessage({ message, type = "error", onClose, duratio
         >
             <span className={style.message}>{message}</span>
             <div className={style.progressBar} style={{ width: `${progress}%` }} />
-            <button className={style.closeButton} onClick={() => setIsVisible(false)}>✖</button>
+            <button className={style.closeButton} onClick={handleClose}>✖</button>
         </div>
     );
 }

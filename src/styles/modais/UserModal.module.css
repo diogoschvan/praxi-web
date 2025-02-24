@@ -294,6 +294,11 @@
     cursor: not-allowed;
 }
 
+.disabledToggle {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
 @media (max-width: 760px) {
     .modalBox {
         width: 100%;

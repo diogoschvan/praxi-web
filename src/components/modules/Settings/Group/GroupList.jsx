@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import classNames from 'classnames'
 
 import style from '@/styles/settings/group/GroupList.module.css'
@@ -13,8 +13,10 @@ import OptionIcon from '@/assets/icons/OptionIcon'
 import EditIcon from '@/assets/icons/EditIcon'
 import TrashIcon from '@/assets/icons/TrashIcon'
 import PlusButton from '@/components/utilities/PlusButton'
+import useOutsideClick from '@/hooks/UseOutsideClick'
+import Loader from '@/components/Loader'
 
-export default function GroupList({setFilterState }) {
+export default function GroupList({ setFilterState }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [modals, setModals] = useState({
         isRegisterGroupOpen: false,
@@ -23,15 +25,19 @@ export default function GroupList({setFilterState }) {
     const [groups, setGroups] = useState([])
     const [pagination, setPagination] = useState({ meta: {}, links: {} })
     const [isLoading, setIsLoading] = useState(true) // Estado para controlar o carregamento
+    const [showLoader, setShowLoader] = useState(true)
     const [selectedGroupId, setSelectedGroupId] = useState(null)
     const [groupToEdit, setGroupToEdit] = useState(null)
     const [groupToDelete, setGroupToDelete] = useState(null)
+    const optionsRef = useRef(null)
+
+    useOutsideClick(optionsRef, () => setSelectedGroupId(null))
 
     const fetchListGroups = async () => {
         setIsLoading(true) // Ativa o estado de carregamento
         try {
             const response = await listGroups()
-            setGroups(response.data.groups || []) // Atualiza a lista de produtos
+            setGroups(response.data.groups || [])
             setPagination({
                 meta: response.data.meta || {},
                 links: response.data.links || {}
@@ -53,7 +59,7 @@ export default function GroupList({setFilterState }) {
     const toggleGroupStatus = (groupId) => {
         setGroups((prevGroups) =>
             prevGroups.map((group) => {
-                if (group.id === groupId) {
+                if (group.id === groupId && group.name !== 'Administrador') {
                     const updatedGroup = { ...group, status: !group.status }
                     updateGroup(groupId, updatedGroup)
                     return updatedGroup
@@ -100,6 +106,7 @@ export default function GroupList({setFilterState }) {
 
     useEffect(() => {
         fetchListGroups()
+        setTimeout(() => setShowLoader(false), 300)
     }, [])
 
     const isListEmpty = groups.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
@@ -109,12 +116,13 @@ export default function GroupList({setFilterState }) {
 
     return (
         <div className={classNames(style.wrapper, 'flexColumnCenterGap5')}>
-            <div className={style.container}>
-                {isLoading ? (
-                    <div className="loading-spinner" style={{ width: '1112px', height: '456px' }}>
-                        Carregando...
-                    </div>
-                ) : isListEmpty ? (
+            <div
+                className={classNames(style.container, {
+                    [style.containerLoading]: showLoader
+                })}
+            >
+                {showLoader && <Loader />}
+                {isListEmpty ? (
                     <EmptyListMessage
                         onAddItemClick={() => toggleModal('isRegisterGroupOpen', true)}
                         text="Hmm, está vazio por aqui!"
@@ -141,34 +149,42 @@ export default function GroupList({setFilterState }) {
                                             <input
                                                 type="checkbox"
                                                 checked={group.status}
-                                                onChange={() => toggleGroupStatus(group.id)}
+                                                onChange={group.name !== 'Administrador' ? () => toggleGroupStatus(group.id) : null}
                                                 disabled={!canEdit}
+                                                readOnly={group.name === 'Administrador'}
                                             />
                                             <span
                                                 className={classNames('slider', ' round', {
-                                                    [style.disabledToggle]: !canEdit
+                                                    [style.disabledToggle]: !canEdit,
+                                                    sliderDisabled: group.name === 'Administrador'
                                                 })}
-                                                title={!canEdit ? 'Você não tem acesso para editar as informações' : ''}
+                                                title={!canEdit || group.name === 'Administrador' ? 'Você não tem acesso para editar as informações' : ''}
                                             ></span>
                                         </label>
                                     </span>
                                     <div className={style.rowEdit}>
                                         <span
-                                            onClick={() => setSelectedGroupId((prevId) => (prevId === group.id ? null : group.id))}
+                                            onClick={
+                                                group.name !== 'Administrador'
+                                                    ? () => setSelectedGroupId((prevId) => (prevId === group.id ? null : group.id))
+                                                    : null
+                                            }
                                             className={classNames('containerIcon hoverBgCursorOnly', {
                                                 [style.containerIconSelected]: selectedGroupId === group.id
                                             })}
+                                            style={group.name === 'Administrador' ? { cursor: 'not-allowed' } : {}}
+                                            title={group.name === 'Administrador' ? 'Você não tem acesso para editar as informações' : ''}
                                         >
                                             <OptionIcon className={style.optionIcon} />
                                         </span>
                                         {selectedGroupId === group.id && (
-                                            <div className={style.options}>
+                                            <div className={style.options} ref={optionsRef}>
                                                 <div
                                                     className={classNames(style.optionsItem, {
                                                         [style.disabled]: !canView,
                                                         hoverBgCursorFill: canView
                                                     })}
-                                                    onClick={canView ? () => handleEditGroup(group.id) : null}
+                                                    onClick={canView && group.name !== 'Administrador' ? () => handleEditGroup(group.id) : null}
                                                     title={!canView ? 'Você não tem acesso para visualizar as informações' : ''}
                                                 >
                                                     <EditIcon className="icon colorIconDefault" />
@@ -179,7 +195,7 @@ export default function GroupList({setFilterState }) {
                                                         [style.disabled]: !canDelete,
                                                         hoverBgCursorStroke: canDelete
                                                     })}
-                                                    onClick={canDelete ? () => handleDeleteGroup(group.id) : null}
+                                                    onClick={canDelete && group.name !== 'Administrador' ? () => handleDeleteGroup(group.id) : null}
                                                     title={!canDelete ? 'Você não tem acesso para deletar as informações' : ''}
                                                 >
                                                     <TrashIcon className="icon colorIconDefaultStroke" />

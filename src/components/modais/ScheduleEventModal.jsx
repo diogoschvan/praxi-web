@@ -59,7 +59,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
         procedure: 'Selecione',
         status: 'Agendado',
         color: '#c2c4d6',
-        observations: 'Digite',
+        observations: '',
         selectedDayIndex: null,
         date: null,
         startTime: null,
@@ -219,7 +219,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                 color: eventToEdit.color,
                 observations: eventToEdit.observations,
                 selectedDayIndex: eventToEdit.selected_day_index,
-                date: eventToEdit.date,
+                date: eventToEdit.date.split('/').map(part => part.padStart(2, '0')).join('/'),
                 startTime: eventToEdit.start_time,
                 endTime: eventToEdit.end_time,
                 recurrence: eventToEdit.recurrence
@@ -235,7 +235,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                     : formOptions.procedures.length > 0
                     ? 'Selecione'
                     : 'Procedimento não cadastrado',
-                date: newEvent.date,
+                date: newEvent.date.split('/').map(part => part.padStart(2, '0')).join('/'),
                 startTime: newEvent.start,
                 endTime: newEvent.end
             }))
@@ -304,8 +304,9 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                         <div className={style.typeContainer}>
                             <span className="text">Tipo*</span>
                             <div className={style.typeContainerButton}>
-                                {types.map((type) => (
+                                {types.map((type, index) => (
                                     <span
+                                        key={index}
                                         onClick={() => handleSelect('type', type)}
                                         className={eventData.type === type ? style.typeButtonActive : style.typeButton}
                                     >
@@ -385,8 +386,9 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                     </div>
                                     {dropDownState.isDropDownStatusOpen && (
                                         <div className={style.itemsDropDown}>
-                                            {status.map((status) => (
+                                            {status.map((status, index) => (
                                                 <div
+                                                    key={index}
                                                     className={classNames('text', style.itemDropDown, {
                                                         active: eventData.status === status.name,
                                                         hoverBgCursorPink: eventData.status !== status.name
@@ -415,8 +417,9 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                     </div>
                                     {dropDownState.isDropDownColorOpen && (
                                         <div className={style.itemsDropDownColor}>
-                                            {colors.map((color) => (
+                                            {colors.map((color, index) => (
                                                 <div
+                                                    key={index}
                                                     className={classNames('text', style.itemDropDown, {
                                                         active: eventData.color === color.hash,
                                                         hoverBgCursorPink: eventData.color !== color.hash
@@ -440,6 +443,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                 <label className="textSemiBold">Observações*</label>
                                 <textarea
                                     className={classNames('text', style.textInputObservation)}
+                                    placeholder='Digite'
                                     value={eventData.observations}
                                     onChange={(e) => handleSelect('observations', e.target.value)}
                                 ></textarea>
@@ -457,7 +461,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                         type="text"
                                         className={style.textInputDay}
                                         placeholder="Digite"
-                                        value={eventData.date}
+                                        value={eventData.date || ''}
                                         maxLength={10}
                                         onClick={() => handleDropDown('isDropDownDayOpen')}
                                         onChange={(e) => handleChangeData(e.target.value, 'date')}
@@ -482,7 +486,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                             [style.customSelectActive]: dropDownState.isDropDownDateBeginOpen
                                         })}
                                         placeholder="Digite"
-                                        value={eventData.startTime}
+                                        value={eventData.startTime || ''}
                                         maxLength={5}
                                         onClick={() => handleDropDown('isDropDownDateBeginOpen')}
                                         onChange={(e) => handleChangeHorario(e.target.value, 'startTime')}
@@ -530,7 +534,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                             [style.customSelectActive]: dropDownState.isDropDownDateEndOpen
                                         })}
                                         placeholder="Digite"
-                                        value={eventData.endTime}
+                                        value={eventData.endTime || ''}
                                         maxLength={5}
                                         onClick={() => handleDropDown('isDropDownDateEndOpen')}
                                         onChange={(e) => handleChangeHorario(e.target.value, 'endTime')}

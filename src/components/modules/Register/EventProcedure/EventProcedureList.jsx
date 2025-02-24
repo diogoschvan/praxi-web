@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import classNames from 'classnames'
 
 import style from '@/styles/register/eventProcedure/EventProcedureList.module.css'
@@ -13,6 +13,8 @@ import OptionIcon from '@/assets/icons/OptionIcon'
 import EditIcon from '@/assets/icons/EditIcon'
 import TrashIcon from '@/assets/icons/TrashIcon'
 import PlusButton from '@/components/utilities/PlusButton'
+import useOutsideClick from '@/hooks/UseOutsideClick'
+import Loader from '@/components/Loader'
 
 export default function EventProcedureList({ filterState, setFilterState }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
@@ -23,9 +25,13 @@ export default function EventProcedureList({ filterState, setFilterState }) {
     const [eventProcedures, setEventProcedures] = useState([])
     const [pagination, setPagination] = useState({ meta: {}, links: {} })
     const [isLoading, setIsLoading] = useState(true) // Estado para controlar o carregamento
+    const [showLoader, setShowLoader] = useState(true)
     const [selectedEventProcedureId, setSelectedEventProcedureId] = useState(null)
     const [eventProcedureToEdit, setEventProcedureToEdit] = useState(null)
     const [eventProcedureToDelete, setEventProcedureToDelete] = useState(null)
+    const optionsRef = useRef(null)
+
+    useOutsideClick(optionsRef, () => setSelectedEventProcedureId(null))
 
     const fetchListEventProcedures = async (filterState) => {
         setIsLoading(true) // Ativa o estado de carregamento
@@ -100,12 +106,17 @@ export default function EventProcedureList({ filterState, setFilterState }) {
     useEffect(() => {
         setFilterState((prev) => ({ ...prev, page: 1 }))
         fetchListEventProcedures({ ...filterState, page: 1 })
+        setShowLoader(true)
+        setTimeout(() => setShowLoader(false), 300)
     }, [filterState.filter, filterState.searchQuery])
 
     useEffect(() => {
         fetchListEventProcedures(filterState)
     }, [filterState.page, filterState.perPage, filterState.url])
 
+    useEffect(() => {
+        setTimeout(() => setShowLoader(false), 300)
+    }, [])
 
     const isListEmpty = eventProcedures.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
     const canEdit = permissions.includes('scheduling.eventProcedure.update')
@@ -114,12 +125,13 @@ export default function EventProcedureList({ filterState, setFilterState }) {
 
     return (
         <div className={classNames(style.wrapper, 'flexColumnCenterGap5')}>
-            <div className={style.container}>
-                {isLoading ? (
-                    <div className="loading-spinner" style={{ width: '1112px', height: '456px' }}>
-                        Carregando...
-                    </div>
-                ) : isListEmpty ? (
+            <div
+                className={classNames(style.container, {
+                    [style.containerLoading]: showLoader
+                })}
+            >
+                {showLoader && <Loader />}
+                {isListEmpty ? (
                     <EmptyListMessage
                         onAddItemClick={() => toggleModal('isRegisterEventProcedureOpen', true)}
                         text="Hmm, está vazio por aqui!"
@@ -169,7 +181,7 @@ export default function EventProcedureList({ filterState, setFilterState }) {
                                             <OptionIcon className={style.optionIcon} />
                                         </span>
                                         {selectedEventProcedureId === eventProcedure.id && (
-                                            <div className={style.options}>
+                                            <div className={style.options} ref={optionsRef}>
                                                 <div
                                                     className={classNames(style.optionsItem, {
                                                         [style.disabled]: !canView,

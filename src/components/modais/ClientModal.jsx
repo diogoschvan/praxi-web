@@ -7,8 +7,11 @@ import style from '@/styles/modais/ClientModal.module.css'
 import { getClient } from '@/pages/api/Register/client'
 import CloseIcon from '@/assets/icons/CloseIcon'
 import DropDown from '@/components/utilities/DropDown'
+import Loader from '@/components/Loader'
+import AlertMessage from '@/components/utilities/AlertMessage'
 
 export default function ClientModal({ onClose, clientId, onEventChange }) {
+    const [showLoader, setShowLoader] = useState(true)
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [client, setClient] = useState({
         name: '',
@@ -29,6 +32,7 @@ export default function ClientModal({ onClose, clientId, onEventChange }) {
 
     const [imagePreview, setImagePreview] = useState(null)
     const [imageBase64, setImageBase64] = useState(null)
+    const [alertMessage, setAlertMessage] = useState(null)
 
     const [dropDownState, setDropDownState] = useState({
         isGenderDropDownOpen: false
@@ -53,7 +57,6 @@ export default function ClientModal({ onClose, clientId, onEventChange }) {
     }
 
     const fetchGetClient = async (clientId) => {
-        // setIsLoading(true)
         try {
             const response = await getClient(clientId)
             setClient(response.data || [])
@@ -82,6 +85,15 @@ export default function ClientModal({ onClose, clientId, onEventChange }) {
     }
 
     const handleSubmit = async (client) => {
+        if (!client.name) {
+            setAlertMessage('Por favor, preencha o campo Nome.')
+            return
+        }
+        if (!client.email) {
+            setAlertMessage('Por favor, preencha o campo Email.')
+            return
+        }
+
         const clientData = {
             ...client,
             date_of_birth: client.date_of_birth?.split('/').reverse().join('-'),
@@ -104,18 +116,19 @@ export default function ClientModal({ onClose, clientId, onEventChange }) {
         }
     }, [clientId])
 
+    useEffect(() => {
+        setTimeout(() => setShowLoader(false), 400)
+    }, [])
+
     const canCreate = permissions.includes('scheduling.client.store')
     const canEdit = permissions.includes('scheduling.client.update')
 
-    const genderOptions = [
-        'Masculino',
-        'Feminino',
-        'Outro'
-    ]
+    const genderOptions = ['Masculino', 'Feminino', 'Outro']
 
     return (
         <div className={style.overlayContainer}>
             <div className={style.modalBox}>
+                {showLoader && clientId && <Loader />}
                 <div className={style.modalHeaderBar}>
                     <h2 className="textBoldTitle">{clientId ? 'Editar item' : 'Cadastrar item padrão'}</h2>
                     <span className="containerIcon hoverBgCursorOnly" onClick={onClose}>
@@ -346,6 +359,8 @@ export default function ClientModal({ onClose, clientId, onEventChange }) {
                         {clientId ? 'Salvar' : 'Cadastrar'}
                     </button>
                 </div>
+
+                {alertMessage && <AlertMessage message={alertMessage} onClose={() => setAlertMessage(null)} />}
             </div>
         </div>
     )

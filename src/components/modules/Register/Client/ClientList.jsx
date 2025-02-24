@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import classNames from 'classnames'
 
 import style from '@/styles/register/client/ClientList.module.css'
@@ -13,6 +13,8 @@ import OptionIcon from '@/assets/icons/OptionIcon'
 import EditIcon from '@/assets/icons/EditIcon'
 import TrashIcon from '@/assets/icons/TrashIcon'
 import PlusButton from '@/components/utilities/PlusButton'
+import useOutsideClick from '@/hooks/UseOutsideClick'
+import Loader from '@/components/Loader'
 
 export default function ClientList({ filterState, setFilterState }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
@@ -23,9 +25,13 @@ export default function ClientList({ filterState, setFilterState }) {
     const [clients, setClients] = useState([])
     const [pagination, setPagination] = useState({ meta: {}, links: {} })
     const [isLoading, setIsLoading] = useState(true)
+    const [showLoader, setShowLoader] = useState(true)
     const [selectedClientId, setSelectedClientId] = useState(null)
     const [clientToEdit, setClientToEdit] = useState(null)
     const [clientToDelete, setClientToDelete] = useState(null)
+    const optionsRef = useRef(null)
+
+    useOutsideClick(optionsRef, () => setSelectedClientId(null))
 
     const fetchListClient = async (filterState) => {
         setIsLoading(true)
@@ -101,11 +107,17 @@ export default function ClientList({ filterState, setFilterState }) {
     useEffect(() => {
         setFilterState((prev) => ({ ...prev, page: 1 }))
         fetchListClient({ ...filterState, page: 1 })
+        setShowLoader(true)
+        setTimeout(() => setShowLoader(false), 300)
     }, [filterState.filter, filterState.searchQuery])
 
     useEffect(() => {
         fetchListClient(filterState)
     }, [filterState.page, filterState.perPage, filterState.url])
+
+    useEffect(() => {
+        setTimeout(() => setShowLoader(false), 300)
+    }, [])
 
     const isListEmpty = clients.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
     const canEdit = permissions.includes('scheduling.client.update')
@@ -114,12 +126,13 @@ export default function ClientList({ filterState, setFilterState }) {
 
     return (
         <div className={classNames(style.wrapper, 'flexColumnCenterGap5')}>
-            <div className={style.container}>
-                {isLoading ? (
-                    <div className="loading-spinner" style={{ width: '1112px', height: '456px' }}>
-                        Carregando...
-                    </div>
-                ) : isListEmpty ? (
+            <div
+                className={classNames(style.container, {
+                    [style.containerLoading]: showLoader
+                })}
+            >
+                {showLoader && <Loader />}
+                {isListEmpty ? (
                     <EmptyListMessage
                         onAddItemClick={() => toggleModal('isRegisterClientOpen', true)}
                         text="Hmm, está vazio por aqui!"
@@ -161,7 +174,7 @@ export default function ClientList({ filterState, setFilterState }) {
                                             ></span>
                                         </label>
                                     </span>
-                                    <div className={style.rowEdit}>
+                                    <div className={style.rowEdit} ref={optionsRef}>
                                         <span
                                             onClick={() => setSelectedClientId((prevId) => (prevId === client.id ? null : client.id))}
                                             className={classNames('containerIcon hoverBgCursorOnly', {

@@ -19,22 +19,26 @@ export default function UserFilter({ setFilterState }) {
     const [selectedFilter, setSelectedFilter] = useState('Status')
     const [selectedStatus, setSelectedStatus] = useState('')
     const [searchQuery, setSearchQuery] = useState('')
+    const [justClosed, setJustClosed] = useState(false);
 
     const dropDownRef = useRef(null)
 
     const handleCloseDropdown = () => {
-        setDropDownState((prevState) => ({
-            ...prevState,
+        setDropDownState({
             isDropDownOpen: false,
             isStatusDropDownOpen: false
-        }))
-    }
+        });
+        setJustClosed(true);
+        setTimeout(() => setJustClosed(false), 300); // Prevent reopening for 300ms
+    };
 
     const handleDropDown = (key) => {
-        setDropDownState((prevState) => ({
-            ...prevState,
-            [key]: !prevState[key]
-        }))
+        if (!justClosed) {
+            setDropDownState((prevState) => ({
+                ...prevState,
+                [key]: !prevState[key] // Toggle the dropdown state
+            }));
+        }
     }
 
     const handleSelect = (setSelected, key, value) => {
@@ -77,7 +81,11 @@ export default function UserFilter({ setFilterState }) {
         return () => clearTimeout(delayDebounceFn)
     }, [searchQuery, setFilterState])
 
-    useOutsideClick(dropDownRef, handleCloseDropdown)
+    useOutsideClick(dropDownRef, () => {
+        if (dropDownState.isDropDownOpen) {
+            handleCloseDropdown();
+        }
+    });
 
     return (
         <div className={style.containerFilter}>

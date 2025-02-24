@@ -8,7 +8,7 @@ export async function login({ username, password }) {
             body: JSON.stringify({ username, password })
         });
 
-        const response = backendResponse.json(); // Converte a resposta da API em JSON
+        const response = await backendResponse.json(); // Converte a resposta da API em JSON
 
         // Se a resposta não for bem-sucedida, retorna o erro da API
         if (!backendResponse.ok) {

@@ -127,7 +127,7 @@
     height: 42px;
     width: 100%;
     padding: 0 10px;
-    border: 1px solid #e2e5ea;
+    border: 2px solid #e2e5ea;
     border-radius: 8px;
     box-sizing: border-box; /* Adicionado */
 }

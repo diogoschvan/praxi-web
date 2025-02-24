@@ -12,6 +12,37 @@ import { getEventColors } from '@/pages/api/Scheduling/eventColor'
 import { getEventRecurrences } from '@/pages/api/Scheduling/eventRecurrence'
 import ScheduleEventModal from '@/components/modais/ScheduleEventModal'
 import style from '@/styles/scheduling/Week.module.css'
+import Loader from '@/components/Loader' // Import the Loader component
+
+const generateTimeSlots = (interval) => {
+    const slots = []
+    for (let hour = 0; hour < 24; hour++) {
+        for (let minute = 0; minute < 60; minute += interval) {
+            const formattedHour = String(hour).padStart(2, '0')
+            const formattedMinute = String(minute).padStart(2, '0')
+            slots.push(`${formattedHour}:${formattedMinute}`)
+        }
+    }
+    return slots
+}
+
+const hours = generateTimeSlots(30) // Gerando os horários
+const dataTime = generateTimeSlots(15) // Gerando os horários menores
+const weekDays = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
+
+const isHoliday = (holiday, day, month, year) => {
+    return holiday.day === day && holiday.month === month + 1 && holiday.year === year
+}
+
+const isToday = (day, month, year) => {
+    const today = new Date()
+    return day === today.getDate() && month === today.getMonth() && year === today.getFullYear()
+}
+
+const timeToHour = (time) => {
+    const [hours] = time.split(':').map(Number)
+    return hours
+}
 
 export default function Week({ dados, onSelectDay, filters }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
@@ -37,22 +68,7 @@ export default function Week({ dados, onSelectDay, filters }) {
         colors: [],
         recurrences: []
     })
-
-    const generateTimeSlots = (interval) => {
-        const slots = []
-        for (let hour = 0; hour < 24; hour++) {
-            for (let minute = 0; minute < 60; minute += interval) {
-                const formattedHour = String(hour).padStart(2, '0')
-                const formattedMinute = String(minute).padStart(2, '0')
-                slots.push(`${formattedHour}:${formattedMinute}`)
-            }
-        }
-        return slots
-    }
-
-    const hours = generateTimeSlots(30) // Gerando os horários
-    const dataTime = generateTimeSlots(15) // Gerando os horários menores
-    const weekDays = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
+    const [loading, setLoading] = useState(true) // Add loading state
 
     const fetchGetConfig = async () => {
         try {
@@ -65,6 +81,7 @@ export default function Week({ dados, onSelectDay, filters }) {
 
     const fetchGetEvents = async () => {
         try {
+            setLoading(true) // Set loading to true before fetching
             const adjustedMonth = dados.month + 1 // Ajusta o mês para ficar no formato correto (1-12)
 
             // Se a semana está cruzando o mês (ex: de dezembro para janeiro), verificamos se ainda estamos no mesmo mês
@@ -80,6 +97,8 @@ export default function Week({ dados, onSelectDay, filters }) {
             setEventos(output.data)
         } catch (error) {
             console.error('Erro ao carregar eventos:', error)
+        } finally {
+            setTimeout(() => setLoading(false), 50) // Delay setting loading to false
         }
     }
 
@@ -108,10 +127,10 @@ export default function Week({ dados, onSelectDay, filters }) {
                     getEventRecurrences()
                 ])
 
-            if (clientsResponse.data) {
+            if (clientsResponse.data && clientsResponse.data.clients) {
                 clientsResponse.data.clients.names = clientsResponse.data.clients.map((client) => client.name)
             }
-            if (proceduresResponse.data) {
+            if (proceduresResponse.data && proceduresResponse.data.procedures) {
                 proceduresResponse.data.procedures.names = proceduresResponse.data.procedures.map((procedure) => procedure.name)
             }
             if (recurrencesResponse.data) {
@@ -130,6 +149,30 @@ export default function Week({ dados, onSelectDay, filters }) {
             console.error('Erro ao buscar opções do formulário:', error)
         }
     }
+
+    useEffect(() => {
+        if (dados) {
+            setLoading(true) // Set loading to true when new data is received
+            setDays(dados.days)
+            setMonth(dados.month)
+            setYear(dados.year)
+            setWeekIndex(dados.index)
+            setDirection(dados.direction ?? null)
+
+            fetchGetEvents()
+        }
+    }, [dados, filters]) // Combine dependencies to avoid multiple executions
+
+    useEffect(() => {
+        if (month !== null && year !== null) {
+            fetchHolidays()
+        }
+    }, [month, year]) // Add year as dependency to ensure holidays are fetched correctly
+
+    useEffect(() => {
+        fetchGetConfig()
+        fetchFormOptions()
+    }, []) // Only run once on mount
 
     const handleMouseDown = (hourIndex, hora, dayIndex) => {
         setStartCell({ hourIndex, hora })
@@ -165,11 +208,6 @@ export default function Week({ dados, onSelectDay, filters }) {
 
     const editEvent = (event) => {
         setEventToEdit(event)
-    }
-
-    const timeToHour = (time) => {
-        const [hours] = time.split(':').map(Number)
-        return hours
     }
 
     const handleLoadCellContent = (style, hourIndex, hora, dayIndex, eventos, draggedCells, editEvent) => {
@@ -229,31 +267,8 @@ export default function Week({ dados, onSelectDay, filters }) {
         }
     }
 
-    const hasHolidayThisWeek = dados.nextMonth != null ?  holidays.next_month?.some((holiday) => days.includes(holiday.day)) : holidays.current_month?.some((holiday) => days.includes(holiday.day))
-
-    const isHoliday = (day) => {
-        if (holidays) {
-            if ((weekIndex === 0 || weekIndex === 1) && days.includes(1)) {
-                if (holidays.last_month && holidays.last_month.some((holiday) => holiday.day === day)) {
-                    return true
-                }
-                return holidays.current_month && holidays.current_month.some((holiday) => holiday.day === day)
-            } else if ((weekIndex === 4 || weekIndex === 5) && days[0] !== 1 && days[6] !== 30) {
-                if (holidays.next_month && holidays.next_month.some((holiday) => holiday.day === day)) {
-                    return true
-                }
-                if (day !== 1 && day <= 30) {
-                    return holidays.current_month && holidays.current_month.some((holiday) => holiday.day === day)
-                }
-            } else {
-                return holidays.current_month && holidays.current_month.some((holiday) => holiday.day === day)
-            }
-        }
-    }
-
-    const isToday = (day, month, year) => {
-        const today = new Date()
-        return day === today.getDate() && month === today.getMonth() && year === today.getFullYear()
+    const handleEventChange = () => {
+        fetchGetEvents()
     }
 
     const handleSelectDay = (day, index, weekIndex, direction) => {
@@ -263,131 +278,115 @@ export default function Week({ dados, onSelectDay, filters }) {
         )
     }
 
-    const handleEventChange = () => {
-        fetchGetEvents()
+    const renderDayHeader = (day, index, dayLabel, key, dayMonth, dayYear) => {
+        const isHolidayFlag = holidays.some((holiday) => isHoliday(holiday, day != null ? day : dayLabel, dayMonth, dayYear))
+
+        return (
+            <div key={index}>
+                <div className={style.item_header}>
+                    <div
+                        className={classNames(style.containerDay, {
+                            [style.today]: handleSelectDay(day, index, weekIndex, key),
+                            hoverBgCursorPink: day !== new Date().getDate()
+                        })}
+                        onClick={() => onSelectDay(day, dayMonth, dayYear)}
+                    >
+                        <span className={classNames(style.headerNumber, 'text')}>{day != null ? day : dayLabel}</span>
+                    </div>
+                    <span className="text">{weekDays[index]}</span>
+                </div>
+                {isHolidayFlag && (
+                    <div className={classNames('textSemiBold', { [style.holidayContainer]: !isHolidayFlag, [style.holiday]: isHolidayFlag })}>
+                        {holidays
+                            .filter((holiday) => isHoliday(holiday, day != null ? day : dayLabel, dayMonth, dayYear))
+                            .map((holiday, index) => (
+                                <span key={index} className={style.holidayText}>
+                                    {holiday.name}
+                                </span>
+                            ))}
+                    </div>
+                )}
+            </div>
+        )
     }
 
-    useEffect(() => {
-        if (dados) {
-            setDays(dados.days)
-            setMonth(dados.month)
-            setYear(dados.year)
-            setWeekIndex(dados.index)
-            setDirection(dados.direction ?? null)
-
-            fetchGetEvents()
-        }
-    }, [dados])
-
-    useEffect(() => {
-        if (filters) {
-            fetchGetEvents()
-        }
-    }, [filters])
-
-    useEffect(() => {
-        if (year && month !== null) {
-            fetchHolidays()
-        }
-    }, [year, month])
-
-    useEffect(() => {
-        fetchGetConfig()
-        fetchFormOptions()
-    }, [])
+    const handleGenerateHeader = () => {
+        return days.map((day, index) => {
+            if (day.prev) {
+                return renderDayHeader(null, index, day.prev, 'prev', day.month, day.year)
+            } else if (day.aft) {
+                return renderDayHeader(null, index, day.aft, 'aft', day.month, day.year)
+            } else {
+                return renderDayHeader(day, index, null, null, month, year)
+            }
+        })
+    }
 
     const canEdit = permissions.includes('scheduling.event.show')
 
     return (
-        <div className={style.calendar}>
-            <div className={style.calendar_header}>
-                <div className={style.empty_header}></div>
-                {days.map((day, index) => (
-                    <div key={index}>
-                        <div className={style.item_header}>
-                            <div
-                                className={classNames(style.containerDay, {
-                                    [style.today]: handleSelectDay(day, index, weekIndex, direction),
-                                    hoverBgCursorPink: day !== new Date().getDate()
-                                })}
-                                onClick={() => onSelectDay(day, month, year)}
-                            >
-                                <span className={classNames(style.headerNumber, 'text')}>{day}</span>
-                            </div>
-                            <span className="text">{weekDays[index]}</span>
-                        </div>
-                        {hasHolidayThisWeek &&
-                            holidays.current_month?.map((holiday, index) => (
-                                <div
-                                    key={index}
-                                    className={classNames('textSemiBold', {
-                                        [style.holidayContainer]: !isHoliday(day),
-                                        [style.holiday]: isHoliday(day),
-                                        [style.firstHoliday]: index === 0,
-                                        [style.lastHoliday]: index === holidays.current_month.length - 1
-                                    })}
-                                >
-                                    {isHoliday(day) && holiday.name}
-                                </div>
-                            ))}
-                    </div>
-                ))}
-            </div>
-            <div className={style.calendar_body}>
-                {dataTime.map((hour, hourIndex) => (
-                    <React.Fragment key={hour}>
-                        <div className={classNames(style.calendar_hour, 'text')}>{hour.endsWith('0') ? hour : ''}</div>
-                        {weekDays.map((day, dayIndex) => {
-                            const { cellContent, isCellDragged } = handleLoadCellContent(
-                                style,
-                                hourIndex,
-                                hour,
-                                dayIndex,
-                                eventos,
-                                draggedCells,
-                                editEvent
-                            )
-                            const isWorkingDay = config?.some((item) => {
-                                return item.day_of_week === day && item.is_working_day
-                            })
+        <div className={style.calendarContainer}>
+            {loading && <Loader />}
+            <div className={style.calendar}>
+                <div className={style.calendar_header}>
+                    <div className={style.empty_header}></div>
+                    {handleGenerateHeader()}
+                </div>
+                <div className={style.calendar_body}>
+                    {dataTime.map((hour, hourIndex) => (
+                        <React.Fragment key={hour}>
+                            <div className={classNames(style.calendar_hour, 'text')}>{hour.endsWith('0') ? hour : ''}</div>
+                            {weekDays.map((day, dayIndex) => {
+                                const { cellContent, isCellDragged } = handleLoadCellContent(
+                                    style,
+                                    hourIndex,
+                                    hour,
+                                    dayIndex,
+                                    eventos,
+                                    draggedCells,
+                                    editEvent
+                                )
+                                const isWorkingDay = config?.some((item) => {
+                                    return item.day_of_week === day && item.is_working_day
+                                })
 
-                            const isWorkingHour = config?.some((item) => {
-                                return hour >= item.start_time && hour <= item.end_time
-                            })
-                            const isHalfHour = !String(hour).endsWith('0')
-                            return (
-                                <div
-                                    className={classNames({
-                                        [style.event_cell]: cellContent,
-                                        [style.draggedCells]: isCellDragged,
-                                        [style.calendar_cell]: isWorkingDay && isWorkingHour,
-                                        [style.calendar_cell_non_working_hour]: !isWorkingDay || !isWorkingHour,
-                                        [style.calendar_cell_half]: isWorkingDay && isWorkingHour && isHalfHour,
-                                        [style.calendar_cell_half_non_working_hour]: (!isWorkingDay || !isWorkingHour) && isHalfHour
-                                    })}
-                                    key={`${hourIndex}-${dayIndex}`}
-                                    data-time={hour}
-                                    onMouseDown={() => handleMouseDown(hourIndex, hour, dayIndex)}
-                                    onMouseEnter={() => handleMouseEnter(hourIndex, dayIndex)}
-                                    onMouseUp={() => handleMouseUp(days[dayIndex], hour)}
-                                >
-                                    {cellContent}
-                                </div>
-                            )
-                        })}
-                    </React.Fragment>
-                ))}
+                                const isWorkingHour = config?.some((item) => {
+                                    return hour >= item.start_time && hour <= item.end_time
+                                })
+                                const isHalfHour = !String(hour).endsWith('0')
+                                return (
+                                    <div
+                                        className={classNames({
+                                            [style.event_cell]: cellContent,
+                                            [style.draggedCells]: isCellDragged,
+                                            [style.calendar_cell]: isWorkingDay && isWorkingHour,
+                                            [style.calendar_cell_non_working_hour]: !isWorkingDay || !isWorkingHour,
+                                            [style.calendar_cell_half]: isWorkingDay && isWorkingHour && isHalfHour,
+                                            [style.calendar_cell_half_non_working_hour]: (!isWorkingDay || !isWorkingHour) && isHalfHour
+                                        })}
+                                        key={`${hourIndex}-${dayIndex}`}
+                                        data-time={hour}
+                                        onMouseDown={() => handleMouseDown(hourIndex, hour, dayIndex)}
+                                        onMouseEnter={() => handleMouseEnter(hourIndex, dayIndex)}
+                                        onMouseUp={() => handleMouseUp(days[dayIndex], hour)}
+                                    >
+                                        {cellContent}
+                                    </div>
+                                )
+                            })}
+                        </React.Fragment>
+                    ))}
+                </div>
+                {isModalOpen && (
+                    <ScheduleEventModal
+                        onClose={() => setIsModalOpen(false)}
+                        newEvent={eventoNovo}
+                        eventToEdit={eventToEdit}
+                        onEventChange={handleEventChange}
+                        formOptions={formOptions}
+                    />
+                )}
             </div>
-
-            {isModalOpen && (
-                <ScheduleEventModal
-                    onClose={() => setIsModalOpen(false)}
-                    newEvent={eventoNovo}
-                    eventToEdit={eventToEdit}
-                    onEventChange={handleEventChange}
-                    formOptions={formOptions}
-                />
-            )}
         </div>
     )
 }

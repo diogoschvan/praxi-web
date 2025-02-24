@@ -19,11 +19,17 @@ const DropDown = forwardRef(({
     const dropdownRef = useRef(null);
 
     useEffect(() => {
-        setFilteredOptions(
-            searchTerm.trim() === ''
-                ? options
-                : options.filter(option => option.toLowerCase().includes(searchTerm.toLowerCase()))
-        );
+        const handler = setTimeout(() => {
+            setFilteredOptions(
+                searchTerm.trim() === ''
+                    ? options
+                    : options.filter(option => option.toLowerCase().includes(searchTerm.toLowerCase()))
+            );
+        }, 300); // Debounce time of 300ms
+
+        return () => {
+            clearTimeout(handler);
+        };
     }, [searchTerm, options]);
 
     useEffect(() => {
@@ -57,7 +63,7 @@ const DropDown = forwardRef(({
             </div>
             <div>
                 <div
-                    onClick={() => !isOpen && onToggle(true)}
+                    onClick={() => !isOpen && typeof onToggle === 'function' && onToggle(true)}
                     className={classNames({ [style.open]: isOpen }, style.customSelect, { [style.disabled]: options.length === 0 })}
                     style={customStyle.customSelect}
                 >

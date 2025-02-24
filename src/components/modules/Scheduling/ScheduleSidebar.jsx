@@ -120,18 +120,16 @@ export default function ScheduleSidebar({ onSelectDate, onSelectViewMode, select
     }
 
     const handleSelect = (key, value) => {
-        handleFilterChange(key, value)
+        handleFilterChange(key, value);
         setSelectedItem((prevState) => ({
             ...prevState,
             [key]: value
-        }))
+        }));
         setDropDownState((prevState) => ({
             ...prevState,
-            isProfissionalDropDownOpen: false,
-            isPacientDropDownOpen: false,
-            isProcedimentoDropDownOpen: false
-        }))
-    }
+            [`is${key.charAt(0).toUpperCase() + key.slice(1)}DropDownOpen`]: false
+        }));
+    };
 
     const handleClearFilters = () => {
         setSelectedItem({
@@ -141,6 +139,9 @@ export default function ScheduleSidebar({ onSelectDate, onSelectViewMode, select
         });
         setFilters({});
         onFiltersChange({});
+        Object.keys(dropdownRefs).forEach((key) => {
+            dropdownRefs[key].current.resetSearchTerm();
+        });
     };
 
     useEffect(() => {

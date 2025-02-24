@@ -21,6 +21,9 @@ export default function Pagination({ pagination, handlePagination }) {
     const [prevPage, setPrevPage] = useState(null)
     const [nextPage, setNextPage] = useState(null)
     const [lastPage, setLastPage] = useState(null)
+    const optionsRef = useRef(null)
+
+    useOutsideClick(optionsRef, () => setDropDownOpen(false))
 
     const perPaginaOptions = ['10 por página', '25 por página', '50 por página', '100 por página']
 
@@ -87,7 +90,7 @@ export default function Pagination({ pagination, handlePagination }) {
 
     return (
         <div className={style.containerPagination} ref={paginationRef}>
-            <div onClick={handleDropDown} className={style.pagination}>
+            <div onClick={handleDropDown} className={style.pagination} ref={optionsRef}>
                 <span className="text">{itemsPerPage}</span>
                 {isDropDownOpen && (
                     <div

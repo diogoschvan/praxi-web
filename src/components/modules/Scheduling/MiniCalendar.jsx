@@ -148,7 +148,7 @@ export default function MiniCalendar({ onSelectDate, data, setSelectDate }) {
                     <ArrowBackIcon className={classNames(style.icon, 'colorIconDefault')} />
                 </span>
                 <div className="flexRow">
-                    <span>{`${monthNames[month]} ${year}`}</span>
+                    <span className='textSemiBold'>{`${monthNames[month]} ${year}`}</span>
                 </div>
                 <span onClick={() => handleNavigation(FORWARD)} className={style.containerIcon}>
                     <ArrowFowardIcon className={classNames(style.icon, 'colorIconDefault')} />
