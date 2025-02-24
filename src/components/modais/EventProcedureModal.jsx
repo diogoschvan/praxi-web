@@ -5,6 +5,7 @@ import style from '@/styles/modais/EventProcedureModal.module.css'
 
 import { getEventProcedure, postEventProcedure, updateEventProcedure } from '@/pages/api/Scheduling/eventProcedure'
 import CloseIcon from '@/assets/icons/CloseIcon'
+import AlertMessage from '@/components/utilities/AlertMessage'
 
 export default function EventProcedureModal({ onClose, eventProcedureId, onEventChange }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
@@ -12,6 +13,7 @@ export default function EventProcedureModal({ onClose, eventProcedureId, onEvent
         name: '',
         status: true
     })
+    const [alertMessage, setAlertMessage] = useState(null)
 
     const handleToggle = () => {
         setEventProcedure((prev) => ({ ...prev, status: !prev?.status }))
@@ -23,8 +25,11 @@ export default function EventProcedureModal({ onClose, eventProcedureId, onEvent
     }
 
     const handleSubmit = async (eventProcedure) => {
+        if (!eventProcedure.name) {
+            setAlertMessage({ message: 'O campo nome é obrigatório', type: 'error' })
+            return
+        }
         eventProcedureId ? await updateEventProcedure(eventProcedureId, eventProcedure) : await postEventProcedure(eventProcedure)
-
         onEventChange()
         onClose()
     }
@@ -36,6 +41,7 @@ export default function EventProcedureModal({ onClose, eventProcedureId, onEvent
     }, [eventProcedureId])
 
     const canEdit = permissions.includes('scheduling.eventProcedure.update')
+    const canCreate = permissions.includes('scheduling.eventProcedure.store')
 
     return (
         <div className={style.overlayContainer}>
@@ -72,15 +78,24 @@ export default function EventProcedureModal({ onClose, eventProcedureId, onEvent
                 <div className={style.modalActionsBar}>
                     <button
                         className={classNames(style.primaryActionButton, {
-                            [style.disabled]: eventProcedureId && !canEdit
+                            [style.disabled]: (eventProcedureId && !canEdit) || (!canCreate && !eventProcedureId)
                         })}
-                        onClick={eventProcedureId ? (canEdit ? () => handleSubmit(client) : null) : () => handleSubmit(eventProcedure)}
-                        title={eventProcedureId && !canEdit ? 'Você não tem acesso para atualizar as informações' : ''}
+                        onClick={
+                            eventProcedureId ? (canEdit ? () => handleSubmit(eventProcedure) : null) : canCreate ? () => handleSubmit(eventProcedure) : null
+                        }
+                        title={
+                            eventProcedureId && !canEdit
+                                ? 'Você não tem acesso para atualizar as informações'
+                                : !canCreate && !eventProcedureId
+                                ? 'Você não tem acesso para criar novos procedimentos'
+                                : ''
+                        }
                     >
                         {eventProcedureId ? 'Salvar' : 'Cadastrar'}
                     </button>
                 </div>
             </div>
+            {alertMessage && <AlertMessage message={alertMessage.message} type={alertMessage.type} onClose={() => setAlertMessage(null)} />}
         </div>
     )
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, use } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import classNames from 'classnames'
 import style from '@/styles/modais/ScheduleEventModal.module.css'
 
@@ -59,13 +59,43 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
         procedure: 'Selecione',
         status: 'Agendado',
         color: '#c2c4d6',
-        observations: 'Digite',
+        observations: '',
         selectedDayIndex: null,
         date: null,
         startTime: null,
         endTime: null,
         recurrence: 'Não se repete'
     })
+
+    const dropdownRefs = {
+        client: useRef(null),
+        professional: useRef(null),
+        procedures: useRef(null),
+        status: useRef(null),
+        color: useRef(null),
+        day: useRef(null),
+        dateBegin: useRef(null),
+        dateEnd: useRef(null),
+        recurrence: useRef(null)
+    };
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            Object.keys(dropdownRefs).forEach((key) => {
+                if (dropdownRefs[key].current && !dropdownRefs[key].current.contains(event.target) && dropDownState[`isDropDown${key.charAt(0).toUpperCase() + key.slice(1)}Open`]) {
+                    setDropDownState((prevState) => ({
+                        ...prevState,
+                        [`isDropDown${key.charAt(0).toUpperCase() + key.slice(1)}Open`]: false
+                    }));
+                }
+            });
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [dropdownRefs, dropDownState]);
 
     const handleToggleEventData = (field, value) => {
         setEventData((prevState) => ({
@@ -120,11 +150,11 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
     }
 
     const fetchListClients = async () => {
-        const output = await listClients()
-
-        output.data.names = output.data.map((item) => item.name)
-
-        setClients(output.data)
+        const response = await listClients()
+    
+        response.data.names = response.data.clients.map((client) => client.name)
+    
+        setClients(response.data)
     }
 
     const handleChangeData = (targuet, field) => {
@@ -189,7 +219,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                 color: eventToEdit.color,
                 observations: eventToEdit.observations,
                 selectedDayIndex: eventToEdit.selected_day_index,
-                date: eventToEdit.date,
+                date: eventToEdit.date.split('/').map(part => part.padStart(2, '0')).join('/'),
                 startTime: eventToEdit.start_time,
                 endTime: eventToEdit.end_time,
                 recurrence: eventToEdit.recurrence
@@ -205,7 +235,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                     : formOptions.procedures.length > 0
                     ? 'Selecione'
                     : 'Procedimento não cadastrado',
-                date: newEvent.date,
+                date: newEvent.date.split('/').map(part => part.padStart(2, '0')).join('/'),
                 startTime: newEvent.start,
                 endTime: newEvent.end
             }))
@@ -274,8 +304,9 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                         <div className={style.typeContainer}>
                             <span className="text">Tipo*</span>
                             <div className={style.typeContainerButton}>
-                                {types.map((type) => (
+                                {types.map((type, index) => (
                                     <span
+                                        key={index}
                                         onClick={() => handleSelect('type', type)}
                                         className={eventData.type === type ? style.typeButtonActive : style.typeButton}
                                     >
@@ -291,6 +322,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                         <div className={style.formRowLayout}>
                             <div className={style.formFieldGroup}>
                                 <DropDown
+                                    ref={dropdownRefs.client}
                                     customStyle={{
                                         text: 'textSemiBold',
                                         customSelectOptions: { width: '337px' },
@@ -306,42 +338,26 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                 />
                             </div>
                             <div className={style.formFieldGroup}>
-                                <label className="textSemiBold">Profissional*</label>
-                                <div
-                                    onClick={canListProfessional && professionals ? () => handleDropDown('isDropDownProfessionalOpen') : null}
-                                    className={style.categoryInputWrapper}
-                                >
-                                    <div
-                                        className={classNames(style.customSelect, {
-                                            [style.customSelectActive]: dropDownState.isDropDownProfessionalOpen
-                                        })}
-                                    >
-                                        <span className="text">{eventData.professional}</span>
-                                        <span className={style.inputDropdownIcon}>
-                                            <ArrowDownIcon className="icon colorIconDefault" />
-                                        </span>
-                                    </div>
-                                    {dropDownState.isDropDownProfessionalOpen && (
-                                        <div className={style.itemsDropDown}>
-                                            {professionals.map((professional) => (
-                                                <div
-                                                    className={classNames('text', style.itemDropDown, {
-                                                        active: eventData.professional === professional.name,
-                                                        hoverBgCursorPink: eventData.professional !== professional.name
-                                                    })}
-                                                    onClick={() => handleSelect('professional', professional.name)}
-                                                >
-                                                    <span>{professional.name}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
+                                <DropDown
+                                    ref={dropdownRefs.professional}
+                                    customStyle={{
+                                        text: 'textSemiBold',
+                                        customSelectOptions: { width: '337px' },
+                                        customContent: { gap: '5px', padding: '0' }
+                                    }}
+                                    label="Profissional"
+                                    selected={eventData.professional}
+                                    options={professionals.map(professional => professional.name)}
+                                    isOpen={dropDownState.isDropDownProfessionalOpen}
+                                    onToggle={canListProfessional && professionals.length > 0 ? () => handleDropDown('isDropDownProfessionalOpen') : null}
+                                    onSelect={(professional) => handleSelect('professional', professional)}
+                                />
                             </div>
                         </div>
                         <div className={style.formRowLayout}>
                             <div className={style.formFieldGroup}>
                                 <DropDown
+                                    ref={dropdownRefs.procedures}
                                     customStyle={{
                                         text: 'textSemiBold',
                                         customSelectOptions: { width: '337px' },
@@ -357,7 +373,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                             </div>
                             <div className={style.formFieldGroupStatus}>
                                 <label className="textSemiBold">Status*</label>
-                                <div onClick={() => handleDropDown('isDropDownStatusOpen')} className={style.categoryInputWrapper}>
+                                <div ref={dropdownRefs.status} onClick={() => handleDropDown('isDropDownStatusOpen')} className={style.categoryInputWrapper}>
                                     <div
                                         className={classNames(style.customSelectStatus, {
                                             [style.customSelectActive]: dropDownState.isDropDownStatusOpen
@@ -370,8 +386,9 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                     </div>
                                     {dropDownState.isDropDownStatusOpen && (
                                         <div className={style.itemsDropDown}>
-                                            {status.map((status) => (
+                                            {status.map((status, index) => (
                                                 <div
+                                                    key={index}
                                                     className={classNames('text', style.itemDropDown, {
                                                         active: eventData.status === status.name,
                                                         hoverBgCursorPink: eventData.status !== status.name
@@ -387,7 +404,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                             </div>
                             <div className={style.formFieldGroupColor}>
                                 <label className="textSemiBold">Cor*</label>
-                                <div onClick={() => handleDropDown('isDropDownColorOpen')} className={style.categoryInputWrapper}>
+                                <div ref={dropdownRefs.color} onClick={() => handleDropDown('isDropDownColorOpen')} className={style.categoryInputWrapper}>
                                     <div
                                         className={classNames(style.customSelectColor, {
                                             [style.customSelectActive]: dropDownState.isDropDownColorOpen
@@ -400,8 +417,9 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                     </div>
                                     {dropDownState.isDropDownColorOpen && (
                                         <div className={style.itemsDropDownColor}>
-                                            {colors.map((color) => (
+                                            {colors.map((color, index) => (
                                                 <div
+                                                    key={index}
                                                     className={classNames('text', style.itemDropDown, {
                                                         active: eventData.color === color.hash,
                                                         hoverBgCursorPink: eventData.color !== color.hash
@@ -425,6 +443,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                 <label className="textSemiBold">Observações*</label>
                                 <textarea
                                     className={classNames('text', style.textInputObservation)}
+                                    placeholder='Digite'
                                     value={eventData.observations}
                                     onChange={(e) => handleSelect('observations', e.target.value)}
                                 ></textarea>
@@ -437,12 +456,12 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                         <div className={style.formRowLayout}>
                             <div className={style.formFieldGroup}>
                                 <label className="textSemiBold">Dia*</label>
-                                <div className={style.categoryInputWrapper}>
+                                <div ref={dropdownRefs.day} className={style.categoryInputWrapper}>
                                     <input
                                         type="text"
                                         className={style.textInputDay}
                                         placeholder="Digite"
-                                        value={eventData.date}
+                                        value={eventData.date || ''}
                                         maxLength={10}
                                         onClick={() => handleDropDown('isDropDownDayOpen')}
                                         onChange={(e) => handleChangeData(e.target.value, 'date')}
@@ -460,14 +479,14 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                             </div>
                             <div className={style.formFieldGroup}>
                                 <label className="textSemiBold">Início*</label>
-                                <div className={style.categoryInputWrapper}>
+                                <div ref={dropdownRefs.dateBegin} className={style.categoryInputWrapper}>
                                     <input
                                         type="text"
                                         className={classNames(style.textInput, {
                                             [style.customSelectActive]: dropDownState.isDropDownDateBeginOpen
                                         })}
                                         placeholder="Digite"
-                                        value={eventData.startTime}
+                                        value={eventData.startTime || ''}
                                         maxLength={5}
                                         onClick={() => handleDropDown('isDropDownDateBeginOpen')}
                                         onChange={(e) => handleChangeHorario(e.target.value, 'startTime')}
@@ -508,14 +527,14 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                             </div>
                             <div className={style.formFieldGroup}>
                                 <label className="textSemiBold">Fim*</label>
-                                <div className={style.categoryInputWrapper}>
+                                <div ref={dropdownRefs.dateEnd} className={style.categoryInputWrapper}>
                                     <input
                                         type="text"
                                         className={classNames(style.textInput, {
                                             [style.customSelectActive]: dropDownState.isDropDownDateEndOpen
                                         })}
                                         placeholder="Digite"
-                                        value={eventData.endTime}
+                                        value={eventData.endTime || ''}
                                         maxLength={5}
                                         onClick={() => handleDropDown('isDropDownDateEndOpen')}
                                         onChange={(e) => handleChangeHorario(e.target.value, 'endTime')}
@@ -558,6 +577,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                         <div className={style.formRowLayout}>
                             <div className={style.formFieldGroup}>
                                 <DropDown
+                                    ref={dropdownRefs.recurrence}
                                     customStyle={{
                                         text: 'textSemiBold',
                                         customSelect: { width: '337px' },

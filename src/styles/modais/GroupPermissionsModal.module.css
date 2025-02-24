@@ -17,7 +17,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     background-color: #ffffff;
     border-radius: 16px;
     z-index: 1000;
@@ -36,7 +35,7 @@
 
 .modalBody {
     width: 100%;
-    overflow-y: auto;
+    overflow-y: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -77,10 +76,8 @@
     align-items: center;
 }
 
-.permissionsContainer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px; /* Espaçamento entre os itens */
+.containerPermissions {
+    overflow-y: auto;
 }
 
 .formSectionPermissions {
@@ -102,24 +99,44 @@
     padding: 0px 50px 0 50px;
 }
 
-.permissionItem {
+.permissionsContainer {
     display: flex;
-    flex-direction: column;
-    gap: 5px;
-    box-sizing: border-box;
+    flex-wrap: wrap;
+    gap: 5px; /* Espaçamento entre os itens */
 }
 
 .permissionItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     flex: 0 1 calc(46% - 210px); /* Cada item ocupa 50% do contêiner menos o espaçamento */
     box-sizing: border-box;
+    padding: 5px 0;
+    min-width: 300px; /* Define a largura mínima para evitar que o texto fique vertical */
+}
+
+.permissionItem label {
+    flex: 1;
+    margin-right: 10px;
+    word-break: break-word; /* Quebra de linha para textos longos */
+}
+
+.summary {
+    margin-bottom: 15px;
+}
+
+.disabledToggle {
+    cursor: not-allowed;
+    opacity: 0.4;
 }
 
 .modalActionsBar {
     width: 100%;
-    height: 84px;
+    height: 134px;
     display: flex;
     align-items: center;
     justify-content: center;
+    border-top: 1px solid #e2e5ea;
 }
 
 .primaryActionButton {
@@ -139,4 +156,11 @@
     background-color: #e0e0e0;
     color: #a0a0a0;
     cursor: not-allowed;
+}
+
+.loaderContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
 }

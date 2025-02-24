@@ -56,6 +56,12 @@
     gap: 20px;
 }
 
+.formRowLastLayout {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
 .imageFieldSection {
     width: 336px;
     height: 146px;
@@ -237,7 +243,7 @@
     padding-left: 10px;
     align-items: center;
     cursor: pointer;
-    height: 42px;
+    height: 52px;
     border-radius: 8px;
 }
 
@@ -249,11 +255,15 @@
     max-height: 0;
     overflow: hidden; /* Impede conteúdo visível durante a animação */
     transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Define duas colunas de igual largura */
+    gap: 20px; /* Espaçamento entre as colunas */
 }
 
 .details[open] .detailsContent {
     max-height: 500px; /* Um valor suficientemente grande para acomodar o conteúdo */
     padding: 0.5em;
+    overflow-y: auto;
 }
 
 .modalActionsBar {
@@ -282,6 +292,11 @@
     background-color: #e0e0e0;
     color: #a0a0a0;
     cursor: not-allowed;
+}
+
+.disabledToggle {
+    cursor: not-allowed;
+    opacity: 0.4;
 }
 
 @media (max-width: 760px) {

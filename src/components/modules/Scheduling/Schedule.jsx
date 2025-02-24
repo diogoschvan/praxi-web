@@ -9,7 +9,7 @@ import ArrowDownIcon from '@/assets/icons/ArrowDownIcon'
 import Day from '@/components/modules/Scheduling/Day'
 import Week from '@/components/modules/Scheduling/Week'
 
-export default function Agenda({ onSelectDate, filters }) {
+export default function Agenda({ onSelectDate, selectedDate, selectedViewMode, onSelectViewMode, filters }) {
     const viewOptions = ['dia', 'semana']
     const monthNames = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
@@ -25,10 +25,49 @@ export default function Agenda({ onSelectDate, filters }) {
         year: new Date().getFullYear()
     })
     const [selectedWeek, setSelectedWeek] = useState({ days: [] })
+
+    const handleSelectDay = (day, month, year) => {
+        onSelectDate(day + '/' + month + '/' + year)
+        onSelectViewMode('dia')
+    }
+
+    const handleToday = () => {
+        if (viewMode === 'dia') {
+            setSelectedDay({
+                day: new Date().getDate(),
+                month: new Date().getMonth(),
+                year: new Date().getFullYear()
+            })
+            onSelectDate(new Date().getDate() + '/' + new Date().getMonth() + '/' + new Date().getFullYear())
+        }
+
+        if (viewMode === 'semana') {
+            const initialDays = generateCalendarDays(new Date().getMonth(), new Date().getFullYear())
+            setDays(initialDays)
+            setSelectedWeek(handleWeekNavigation(null, null, initialDays, new Date().getMonth(), new Date().getFullYear()))
+            onSelectDate(new Date().getDate() + '/' + new Date().getMonth() + '/' + new Date().getFullYear())
+        }
+    }
+
     const viewComponents = {
         dia: selectedDay ? <Day dados={selectedDay} filters={filters} /> : null,
-        semana: selectedWeek.days.length > 0 ? <Week dados={selectedWeek} filters={filters} /> : null
+        semana: selectedWeek.days.length > 0 ? <Week dados={selectedWeek} onSelectDay={handleSelectDay} filters={filters} /> : null
     }
+
+    useEffect(() => {
+        if (selectedViewMode) {
+            setViewMode(selectedViewMode)
+        }
+
+        if (selectedDate) {
+            const [day, month, year] = selectedDate.split('/')
+            setSelectedDay({
+                day: parseInt(day),
+                month: parseInt(month),
+                year: parseInt(year)
+            })
+        }
+    }, [selectedViewMode, selectedDate])
 
     useEffect(() => {
         setDays(generateCalendarDays(month, year))
@@ -57,7 +96,12 @@ export default function Agenda({ onSelectDate, filters }) {
         const previousMonthDaysToShow = firstDayOfWeek === 0 ? 7 : firstDayOfWeek
 
         for (let i = previousMonthDaysToShow; i > 0; i--) {
-            days.push(daysInPreviousMonth - i + 1)
+            const arrayPrev = []
+            arrayPrev['prev'] = daysInPreviousMonth - i + 1
+            arrayPrev['month'] = month === 0 ? 11 : month - 1
+            arrayPrev['year'] = month === 0 ? year - 1 : year
+
+            days.push(arrayPrev)
         }
 
         for (let i = 1; i <= daysInMonth; i++) {
@@ -67,7 +111,12 @@ export default function Agenda({ onSelectDate, filters }) {
         const restoDias = 42 - days.length
 
         for (let i = 1; i <= restoDias; i++) {
-            days.push(i)
+            const arrayAfter = []
+            arrayAfter['aft'] = i
+            arrayAfter['month'] = month === 11 ? 0 : month + 1
+            arrayAfter['year'] = month === 11 ? year + 1 : year
+
+            days.push(arrayAfter)
         }
 
         const weeks = []
@@ -114,46 +163,47 @@ export default function Agenda({ onSelectDate, filters }) {
         onSelectDate(newDay + '/' + newMonth + '/' + newYear)
     }
 
-    const handleWeekNavigation = (direction, index, initialDays, selectedMonth, selectedYear) => {
-        const currentDayIndex = initialDays.findIndex((week) =>
-            week.some((day) => day === today && selectedMonth === new Date().getMonth() && selectedYear === new Date().getFullYear())
+    const handleWeekNavigation = (direction, weekIndex, initialWeeks, currentMonth, currentYear) => {
+        const todayIndex = initialWeeks.findIndex((week) =>
+            week.some((day) => day === today && currentMonth === new Date().getMonth() && currentYear === new Date().getFullYear())
         )
 
-        let currentIndex = index != null ? (direction === 'BACKWARD' ? index - 1 : index + 1) : currentDayIndex
-        let currentDays = initialDays ?? days
-        let newDays = []
-        let avanca = index != 5 && direction != 'BACKWARD' ? !currentDays[5].some((day) => [31, 30, 29].includes(day)) : true
+        let newIndex = weekIndex != null ? (direction === 'BACKWARD' ? weekIndex - 1 : weekIndex + 1) : todayIndex
+        let weeks = initialWeeks ?? days
+        let canAdvance = weekIndex != 5 && direction != 'BACKWARD' ? weeks[5].every((day) => Array.isArray(day)) : true
 
-        if (index != null && (currentIndex <= 0 || currentIndex >= currentDays.length - 1) && avanca) {
+        let newWeeks = []
+        if (weekIndex != null && (newIndex == 0 || newIndex >= weeks.length - 1) && canAdvance) {
             const isBackward = direction === 'BACKWARD'
-            selectedMonth = isBackward ? (selectedMonth - 1 + 12) % 12 : (selectedMonth + 1) % 12
-            selectedYear =
-                isBackward && selectedMonth === 11 ? selectedYear - 1 : !isBackward && selectedMonth === 0 ? selectedYear + 1 : selectedYear
-            setMonth(selectedMonth)
-            setYear(selectedYear)
-            newDays = generateCalendarDays(selectedMonth, selectedYear)
-            currentIndex = isBackward ? newDays.length - 1 : 0
+            currentMonth = isBackward ? (currentMonth - 1 + 12) % 12 : (currentMonth + 1) % 12
+            currentYear = isBackward && currentMonth === 11 ? currentYear - 1 : !isBackward && currentMonth === 0 ? currentYear + 1 : currentYear
+            setMonth(currentMonth)
+            setYear(currentYear)
+
+            newWeeks = generateCalendarDays(currentMonth, currentYear)
+            newIndex = isBackward ? newWeeks.length - 1 : 0
         }
 
-        if (newDays.length > 0) {
+        if (newWeeks.length) {
             const isBackward = direction === 'BACKWARD'
-            if (isBackward && !newDays[currentIndex].some((day) => [31, 30, 29].includes(day))) {
-                currentIndex -= 1
-            } else if (!isBackward && newDays[0][0] !== 1 && avanca) {
-                currentIndex += 1
-            } else if (!isBackward && !avanca) {
-                selectedMonth = (selectedMonth - 1 + 12) % 12
-                selectedYear = selectedMonth === 11 ? selectedYear - 1 : selectedYear
+            if (isBackward && !newWeeks[newIndex].some((day) => [31, 30, 29].includes(day))) {
+                newIndex -= 1
+            }
+            if (!isBackward && Array.isArray(newWeeks[newIndex])) {
+                newIndex += 1
             }
         }
 
+        const getStartDay = (day) => (day.prev ? day.prev : day)
+        const getEndDay = (day) => (day.aft ? day.aft : day)
+
         const selectedWeek = {
-            index: currentIndex,
-            days: newDays.length > 0 ? newDays[currentIndex] : currentDays[currentIndex],
-            month: selectedMonth,
-            year: selectedYear,
-            startDay: (newDays.length > 0 ? newDays[currentIndex] : currentDays[currentIndex])[0],
-            endDay: (newDays.length > 0 ? newDays[currentIndex] : currentDays[currentIndex]).slice(-1)[0],
+            index: newIndex,
+            days: newWeeks.length ? newWeeks[newIndex] : weeks[newIndex],
+            month: currentMonth,
+            year: currentYear,
+            startDay: getStartDay((newWeeks.length ? newWeeks[newIndex] : weeks[newIndex])[0]),
+            endDay: getEndDay((newWeeks.length ? newWeeks[newIndex] : weeks[newIndex]).slice(-1)[0]),
             direction: direction
         }
 
@@ -180,6 +230,7 @@ export default function Agenda({ onSelectDate, filters }) {
     const handleViewModeChange = (mode) => {
         setViewMode(mode)
         setIsDropdownOpen(false)
+        onSelectViewMode(mode)
     }
 
     return (
@@ -187,7 +238,7 @@ export default function Agenda({ onSelectDate, filters }) {
             <div className={style.scheduleHeader}>
                 <div className="flexCenterGap5">
                     <div className={classNames(style.today, 'hoverBgCursorPink')}>
-                        <span className="text">
+                        <span className="text" onClick={handleToday}>
                             <strong>Hoje</strong>
                         </span>
                     </div>
@@ -252,7 +303,7 @@ export default function Agenda({ onSelectDate, filters }) {
                                         style.dropdownItem
                                     )}
                                 >
-                                    <span className="text">{option}</span>
+                                    <span className="textSemiBold">{option}</span>
                                 </div>
                             ))}
                         </div>

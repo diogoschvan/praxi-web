@@ -77,13 +77,54 @@
     flex-shrink: 0;
 }
 
+.containerPageNumber {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius);
+    flex-shrink: 0;
+}
+
+.containerPageNumber:hover {
+    background-color: #f0f1f3;
+}
+
+.containerPageNumber.activePage:hover {
+    background-color: #7C83FD;
+    color: #ffffff;
+}
+
+.activePage {
+    background-color: #7C83FD;
+    color: #ffffff;
+}
+
 .arrowIcon {
     width: 16px;
     height: 16px;
 }
 
+.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
 @media (max-width: 1220px) {
     .containerPagination {
         width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .containerPagination {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .pagination{
+        display: none;
     }
 }

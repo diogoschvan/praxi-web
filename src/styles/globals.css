@@ -19,8 +19,11 @@
 }
 
 .app {
+    position: relative;
     height: calc(100vh - 63px);
     margin-left: 62px;
+    overflow-y: auto;
+    flex-grow: 1;
 }
 
 .flexAuto {

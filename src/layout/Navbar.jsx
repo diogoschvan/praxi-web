@@ -16,7 +16,7 @@ import NotificationIcon from '@/assets/icons/NotificationIcon'
 export default function Navbar({ toggleSidebar }) {
     const [isMenuVisible, setisMenuVisible] = useState(false)
     const [isProfileMenuVisible, setisProfileMenuVisible] = useState(false)
-    const [isNotificationsListVisible, setIsNotificationsListVisible] = useState(false)
+    // const [isNotificationsListVisible, setIsNotificationsListVisible] = useState(false)
     const [user, setUser] = useState('')
     const menuRef = useRef(null)
 
@@ -38,23 +38,12 @@ export default function Navbar({ toggleSidebar }) {
         setisProfileMenuVisible(!isProfileMenuVisible)
     }
 
-    const handleNotificationClick = () => {
-        setIsNotificationsListVisible(!isNotificationsListVisible)
-    }
-
-    const handleClickOutside = (event) => {
-        if (menuRef.current && !menuRef.current.contains(event.target)) {
-            setisMenuVisible(false)
-            toggleSidebar(false)
-        }
-    }
+    // const handleNotificationClick = () => {
+    //     setIsNotificationsListVisible(!isNotificationsListVisible)
+    // }
 
     useEffect(() => {
         fetchUser()
-        document.addEventListener('mousedown', handleClickOutside)
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside)
-        }
     }, [])
 
     return (
@@ -82,7 +71,7 @@ export default function Navbar({ toggleSidebar }) {
                     <img title="Usuario" src={process.env.NEXT_PUBLIC_API_URL + '/' + user?.path_image} alt="Usuário" />
                 </span>
 
-                <NotificationsList isNotificationsListVisible={isNotificationsListVisible} handleNotificationClick={handleNotificationClick} />
+                {/* <NotificationsList isNotificationsListVisible={isNotificationsListVisible} handleNotificationClick={handleNotificationClick} /> */}
                 <ProfileMenu isProfileMenuVisible={isProfileMenuVisible} name={user?.name} pathImage={user?.path_image} />
             </div>
         </div>

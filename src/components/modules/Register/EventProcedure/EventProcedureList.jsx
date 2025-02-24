@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import classNames from 'classnames'
 
 import style from '@/styles/register/eventProcedure/EventProcedureList.module.css'
@@ -12,24 +12,36 @@ import GearIcon from '@/assets/icons/GearIcon'
 import OptionIcon from '@/assets/icons/OptionIcon'
 import EditIcon from '@/assets/icons/EditIcon'
 import TrashIcon from '@/assets/icons/TrashIcon'
+import PlusButton from '@/components/utilities/PlusButton'
+import useOutsideClick from '@/hooks/UseOutsideClick'
+import Loader from '@/components/Loader'
 
-export default function EventProcedureList() {
+export default function EventProcedureList({ filterState, setFilterState }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
     const [modals, setModals] = useState({
         isRegisterEventProcedureOpen: false,
         isDeleteItemOpen: false
     })
     const [eventProcedures, setEventProcedures] = useState([])
+    const [pagination, setPagination] = useState({ meta: {}, links: {} })
     const [isLoading, setIsLoading] = useState(true) // Estado para controlar o carregamento
+    const [showLoader, setShowLoader] = useState(true)
     const [selectedEventProcedureId, setSelectedEventProcedureId] = useState(null)
     const [eventProcedureToEdit, setEventProcedureToEdit] = useState(null)
     const [eventProcedureToDelete, setEventProcedureToDelete] = useState(null)
+    const optionsRef = useRef(null)
 
-    const fetchListEventProcedures = async () => {
+    useOutsideClick(optionsRef, () => setSelectedEventProcedureId(null))
+
+    const fetchListEventProcedures = async (filterState) => {
         setIsLoading(true) // Ativa o estado de carregamento
         try {
-            const response = await listEventProcedures()
-            setEventProcedures(response.data || []) // Atualiza a lista de produtos
+            const response = await listEventProcedures(filterState)
+            setEventProcedures(response.data.procedures || []) // Atualiza a lista de produtos
+            setPagination({
+                meta: response.data.meta || {},
+                links: response.data.links || {}
+            })
         } catch (error) {
             console.error('Error fetching products:', error)
         } finally {
@@ -55,6 +67,15 @@ export default function EventProcedureList() {
                 return eventProcedure
             })
         )
+    }
+
+    const handlePagination = (perPage, url) => {
+        setFilterState((prev) => ({
+            ...prev,
+            page: url ? null : pagination.meta.current_page,
+            perPage: perPage,
+            url: url
+        }))
     }
 
     const handleEditEventProcedure = (eventProcedure) => {
@@ -83,7 +104,18 @@ export default function EventProcedureList() {
     }
 
     useEffect(() => {
-        fetchListEventProcedures()
+        setFilterState((prev) => ({ ...prev, page: 1 }))
+        fetchListEventProcedures({ ...filterState, page: 1 })
+        setShowLoader(true)
+        setTimeout(() => setShowLoader(false), 300)
+    }, [filterState.filter, filterState.searchQuery])
+
+    useEffect(() => {
+        fetchListEventProcedures(filterState)
+    }, [filterState.page, filterState.perPage, filterState.url])
+
+    useEffect(() => {
+        setTimeout(() => setShowLoader(false), 300)
     }, [])
 
     const isListEmpty = eventProcedures.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
@@ -93,12 +125,13 @@ export default function EventProcedureList() {
 
     return (
         <div className={classNames(style.wrapper, 'flexColumnCenterGap5')}>
-            <div className={style.container}>
-                {isLoading ? (
-                    <div className="loading-spinner" style={{ width: '1112px', height: '456px' }}>
-                        Carregando...
-                    </div>
-                ) : isListEmpty ? (
+            <div
+                className={classNames(style.container, {
+                    [style.containerLoading]: showLoader
+                })}
+            >
+                {showLoader && <Loader />}
+                {isListEmpty ? (
                     <EmptyListMessage
                         onAddItemClick={() => toggleModal('isRegisterEventProcedureOpen', true)}
                         text="Hmm, está vazio por aqui!"
@@ -108,7 +141,7 @@ export default function EventProcedureList() {
                 ) : (
                     <>
                         <div className={style.header}>
-                            <span className={classNames(style.headerItem, 'textSemiBold')}>Categorias</span>
+                            <span className={classNames(style.headerItem, 'textSemiBold')}>Nome</span>
                             <div className="flexCenter">
                                 <span className={classNames(style.headerActive, 'textSemiBold')}>Ativo</span>
                                 <span className={style.headerEdit}>
@@ -148,7 +181,7 @@ export default function EventProcedureList() {
                                             <OptionIcon className={style.optionIcon} />
                                         </span>
                                         {selectedEventProcedureId === eventProcedure.id && (
-                                            <div className={style.options}>
+                                            <div className={style.options} ref={optionsRef}>
                                                 <div
                                                     className={classNames(style.optionsItem, {
                                                         [style.disabled]: !canView,
@@ -181,7 +214,9 @@ export default function EventProcedureList() {
                 )}
             </div>
 
-            {!isLoading && !isListEmpty && <Pagination />}
+            {!isListEmpty && <PlusButton handleClick={() => toggleModal('isRegisterEventProcedureOpen', true)} />}
+
+            {!isLoading && !isListEmpty && <Pagination pagination={pagination} handlePagination={handlePagination} />}
 
             {modals.isRegisterEventProcedureOpen && (
                 <EventProcedureModal onClose={onClose} eventProcedureId={eventProcedureToEdit} onEventChange={fetchListEventProcedures} />

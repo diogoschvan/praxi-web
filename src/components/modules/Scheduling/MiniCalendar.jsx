@@ -7,7 +7,7 @@ import ArrowFowardIcon from '@/assets/icons/ArrowFowardIcon'
 const BACKWARD = 'backward'
 const FORWARD = 'forward'
 
-export default function MiniCalendar({ data, setSelectDate }) {
+export default function MiniCalendar({ onSelectDate, data, setSelectDate }) {
     const [days, setDays] = useState([])
     const [month, setMonth] = useState(new Date().getMonth())
     const [year, setYear] = useState(new Date().getFullYear())
@@ -64,6 +64,7 @@ export default function MiniCalendar({ data, setSelectDate }) {
     }
 
     const handleDayClick = (day, month, year) => {
+        onSelectDate(`${day}/${month}/${year}`)
         setDaySelecionado(day)
         setMonthSelecionado(month)
         setYearSelecionado(year)
@@ -103,19 +104,19 @@ export default function MiniCalendar({ data, setSelectDate }) {
         }
         if (day.prev) {
             return (
-                <td onClick={handleClick} className={style.calendarDayCell} key={`row-${rowIndex}-col-${colIndex}`}>
+                <td onClick={() => handleClick()} className={style.calendarDayCell} key={`row-${rowIndex}-col-${colIndex}`}>
                     <div className={style.calendarDayContainerPrev}>{day.prev}</div>
                 </td>
             )
         } else if (day.aft) {
             return (
-                <td onClick={handleClick} className={style.calendarDayCell} key={`row-${rowIndex}-col-${colIndex}`}>
+                <td onClick={() => handleClick()} className={style.calendarDayCell} key={`row-${rowIndex}-col-${colIndex}`}>
                     <div className={style.calendarDayContainerAft}>{day.aft}</div>
                 </td>
             )
         } else {
             return (
-                <td onClick={handleClick} className={getDayStyle(day, month)} key={`row-${rowIndex}-col-${colIndex}`}>
+                <td onClick={() => handleClick()} className={getDayStyle(day, month)} key={`row-${rowIndex}-col-${colIndex}`}>
                     <div className={style.calendarDayContainer}>{day}</div>
                 </td>
             )
@@ -147,7 +148,7 @@ export default function MiniCalendar({ data, setSelectDate }) {
                     <ArrowBackIcon className={classNames(style.icon, 'colorIconDefault')} />
                 </span>
                 <div className="flexRow">
-                    <span>{`${monthNames[month]} ${year}`}</span>
+                    <span className='textSemiBold'>{`${monthNames[month]} ${year}`}</span>
                 </div>
                 <span onClick={() => handleNavigation(FORWARD)} className={style.containerIcon}>
                     <ArrowFowardIcon className={classNames(style.icon, 'colorIconDefault')} />

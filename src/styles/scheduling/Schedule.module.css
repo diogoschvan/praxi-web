@@ -3,6 +3,7 @@
     height: calc(100vh - 63px);
     display: flex;
     flex-direction: column;
+    overflow-y: hidden;
 }
 
 .scheduleHeader {
@@ -44,6 +45,7 @@
     box-sizing: border-box;
     border-radius: 8px;
     position: relative;
+    z-index: 1;
 }
 
 .containerDropdown:hover {

@@ -1,3 +1,9 @@
+.calendarContainer {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
 .calendar {
     display: flex;
     flex-direction: column;
@@ -21,12 +27,33 @@
 
 .item_header {
     display: flex;
-    align-items: center;
-    justify-content: start;
+    flex-direction: column;
+    gap: 5px;
+    align-items: baseline;
     background-color: #ffffff;
     border-left: 1px solid #e2e5ea;
-    padding-left: 20px;
-    height: 62px;
+    padding: 10px;
+}
+
+.dayDetailsContainer{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.holidayContainer{
+    width: 100%;
+    border-top: 1px solid #e2e5ea;
+}
+
+.holiday{
+    margin-top: 10px;
+    padding: 3px 5px 3px 5px;
+    border-radius: 6px;
+    width: 100%;
+    border-top: 1px solid #e2e5ea;
+    background-color: #7C83FD;
+    color: #FFFFFF;
 }
 
 .calendar_body {
@@ -100,7 +127,6 @@
     justify-content: center;
     align-items: center;
     border-radius: 8px;
-    margin-right: 5px;
 }
 
 .headerNumber {
@@ -115,12 +141,6 @@
 .today * {
     color: #ffffff;
     fill: #ffffff;
-}
-
-@media (max-width: 768px) {
-    .item_header {
-        flex-direction: column;
-    }
 }
 
 @media (max-width: 500px) {

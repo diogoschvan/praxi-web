@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import jwt from 'jsonwebtoken'
 import classNames from 'classnames'
 
+import usePhoneMask from "@/hooks/UsePhoneMask";
+
 import style from '@/styles/signup/Signup.module.css'
+import { signup } from '@/pages/api/signup'
 import { getUserPermissions } from '@/pages/api/Register/user'
 import { getPermissionsGroup } from '@/pages/api/Settings/group'
 import { listPermissions } from '@/pages/api/Core/core'
@@ -11,28 +14,42 @@ import BrandLogo from '@/assets/icons/logos/BrandLogo'
 import Link from 'next/link'
 
 export default function SignupForm() {
+    const router = useRouter()
+    const { query } = router
+
     const [step, setStep] = useState(1)
+    const [name, setName] = useState('')
     const [username, setUsername] = useState('')
-    const [phone, setPhone] = useState('')
+    const { phone, handlePhoneChange } = usePhoneMask();
     const [email, setEmail] = useState('')
     const [fantasyName, setFantasyName] = useState('')
     const [password, setPassword] = useState('')
+    const [selectedPlan, setSelectedPlan] = useState(null)
+    const [selectedModule, setSelectedModule] = useState([])
     const [dropDownState, setDropDownState] = useState({})
-    const [scheduleSettings, setScheduleSettings] = useState({
-        dom: { isWorkingDay: false, startTime: '08:00', endTime: '18:00' },
-        seg: { isWorkingDay: true, startTime: '08:00', endTime: '18:00' },
-        ter: { isWorkingDay: true, startTime: '08:00', endTime: '18:00' },
-        qua: { isWorkingDay: true, startTime: '08:00', endTime: '18:00' },
-        qui: { isWorkingDay: true, startTime: '08:00', endTime: '18:00' },
-        sex: { isWorkingDay: true, startTime: '08:00', endTime: '18:00' },
-        sab: { isWorkingDay: false, startTime: '08:00', endTime: '18:00' }
-    })
+    const [scheduleSettings, setScheduleSettings] = useState([
+        { day: 'dom', is_working_day: false, start_time: '08:00', end_time: '18:00' },
+        { day: 'seg', is_working_day: true, start_time: '08:00', end_time: '18:00' },
+        { day: 'ter', is_working_day: true, start_time: '08:00', end_time: '18:00' },
+        { day: 'qua', is_working_day: true, start_time: '08:00', end_time: '18:00' },
+        { day: 'qui', is_working_day: true, start_time: '08:00', end_time: '18:00' },
+        { day: 'sex', is_working_day: true, start_time: '08:00', end_time: '18:00' },
+        { day: 'sab', is_working_day: false, start_time: '08:00', end_time: '18:00' }
+    ])
     const [modifiedSettings, setModifiedSettings] = useState({})
     const [isModified, setIsModified] = useState(false)
-    const router = useRouter()
 
     const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'))
     const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'))
+
+    useEffect(() => {
+        if (query.mtk) {
+            const module = JSON.parse(query.mtk)
+            setSelectedModule([module.scheduling])
+        } else {
+            setSelectedPlan(1)
+        }
+    }, [query])
 
     const fetchUserPermissions = async (userId, groupId) => {
         try {
@@ -58,13 +75,83 @@ export default function SignupForm() {
         }
     }
 
-    const handleNextStep = () => {
-        setStep(step + 1)
+    const handleNextStep = () => setStep(step + 1)
+    const handleStepClick = (targetStep) => targetStep < step && setStep(targetStep)
+
+    const handleDropDown = (dayKey, field) => {
+        setDropDownState((prevState) => ({
+            ...prevState,
+            [`${dayKey}_${field}`]: !prevState[`${dayKey}_${field}`]
+        }))
     }
 
-    const handleStepClick = (targetStep) => {
-        if (targetStep < step) {
-            setStep(targetStep)
+    const toggleScheduleSettingStatus = (dayOfWeek) => {
+        setScheduleSettings((prevScheduleSettings) => {
+            const updatedScheduleSettings = prevScheduleSettings.map((setting) =>
+                setting.day === dayOfWeek ? { ...setting, is_working_day: !setting.is_working_day } : setting
+            )
+            setModifiedSettings(updatedScheduleSettings)
+            setIsModified(true)
+            return updatedScheduleSettings
+        })
+    }
+
+    const handleChangeHorario = (value, field, dayOfWeek) => {
+        setScheduleSettings((prevScheduleSettings) => {
+            const updatedScheduleSettings = prevScheduleSettings.map((setting) =>
+                setting.day === dayOfWeek ? { ...setting, [field]: value } : setting
+            )
+            setModifiedSettings(updatedScheduleSettings)
+            setIsModified(true)
+            return updatedScheduleSettings
+        })
+    }
+
+    const handleSelect = (field, value, dayOfWeek) => {
+        setScheduleSettings((prevScheduleSettings) => {
+            const updatedScheduleSettings = prevScheduleSettings.map((setting) =>
+                setting.day === dayOfWeek ? { ...setting, [field]: value } : setting
+            )
+            setModifiedSettings(updatedScheduleSettings)
+            setIsModified(true)
+            return updatedScheduleSettings
+        })
+    }
+
+    const handleSubmit = async (event) => {
+        event.preventDefault()
+        if (step < 3) {
+            handleNextStep()
+        } else {
+            try {
+                const userData = {
+                    plan_id: selectedPlan,
+                    modules: selectedModule,
+                    fantasy_name: fantasyName,
+                    username: username,
+                    name: name,
+                    email: email,
+                    phone_number: phone,
+                    password: password,
+                    days: scheduleSettings
+                }
+
+                const output = await signup(userData)
+                if (output?.data?.token) {
+                    const decoded = jwt.decode(output?.data?.token)
+                    const jsonDecoded = JSON.parse(decoded.sub)
+                    localStorage.setItem('token', output.data.token)
+                    localStorage.setItem('user_id', jsonDecoded.user_id)
+                    localStorage.setItem('company_id', jsonDecoded.company_id)
+                    localStorage.setItem('startSecion', new Date().toISOString())
+
+                    await fetchUserPermissions(jsonDecoded.user_id, jsonDecoded.group_id)
+
+                    router.push('/agenda')
+                }
+            } catch (error) {
+                console.error('Erro no handleSubmit:', error)
+            }
         }
     }
 
@@ -77,104 +164,6 @@ export default function SignupForm() {
         { label: 'Sexta-feira', key: 'sex' },
         { label: 'Sábado', key: 'sab' }
     ]
-
-    const handleDropDown = (dayKey, field) => {
-        setDropDownState((prevState) => ({
-            ...prevState,
-            [`${dayKey}_${field}`]: !prevState[`${dayKey}_${field}`]
-        }))
-    }
-
-    const toggleScheduleSettingStatus = (dayOfWeek) => {
-        setScheduleSettings((prevScheduleSettings) => {
-            const updatedScheduleSetting = {
-                ...prevScheduleSettings[dayOfWeek],
-                isWorkingDay: !prevScheduleSettings[dayOfWeek].isWorkingDay
-            }
-            setModifiedSettings((prevModifiedSettings) => ({
-                ...prevModifiedSettings,
-                [dayOfWeek]: updatedScheduleSetting
-            }))
-            setIsModified(true)
-            return {
-                ...prevScheduleSettings,
-                [dayOfWeek]: updatedScheduleSetting
-            }
-        })
-    }
-
-    const handleChangeHorario = (value, field, dayOfWeek) => {
-        setScheduleSettings((prevScheduleSettings) => {
-            const updatedScheduleSetting = {
-                ...prevScheduleSettings[dayOfWeek],
-                [field]: value
-            }
-            setModifiedSettings((prevModifiedSettings) => ({
-                ...prevModifiedSettings,
-                [dayOfWeek]: updatedScheduleSetting
-            }))
-            setIsModified(true)
-            return {
-                ...prevScheduleSettings,
-                [dayOfWeek]: updatedScheduleSetting
-            }
-        })
-    }
-
-    const handleSelect = (field, value, dayOfWeek) => {
-        setScheduleSettings((prevScheduleSettings) => {
-            const updatedScheduleSetting = {
-                ...prevScheduleSettings[dayOfWeek],
-                [field]: value
-            }
-            setModifiedSettings((prevModifiedSettings) => ({
-                ...prevModifiedSettings,
-                [dayOfWeek]: updatedScheduleSetting
-            }))
-            setIsModified(true)
-            return {
-                ...prevScheduleSettings,
-                [dayOfWeek]: updatedScheduleSetting
-            }
-        })
-    }
-
-    const handleSubmit = async (event) => {
-        event.preventDefault()
-        if (step < 3) {
-            handleNextStep()
-        } else {
-            try {
-                const userData = {
-                    username,
-                    phone,
-                    email,
-                    fantasyName,
-                    password,
-                    scheduleSettings
-                }
-                console.log(userData)
-                // const output = await signup(userData)
-                // if (output?.data?.token) {
-                //     // Decodifica o token para pegar user_id e group_id
-                //     const decoded = jwt.decode(output?.data?.token)
-                //     const jsonDecoded = JSON.parse(decoded.sub)
-
-                //     // Salva os dados principais no localStorage
-                //     localStorage.setItem('token', output.data.token)
-                //     localStorage.setItem('user_id', jsonDecoded.user_id)
-                //     localStorage.setItem('company_id', jsonDecoded.company_id)
-
-                //     // ⚡ Busca permissões e depois redireciona
-                //     await fetchUserPermissions(jsonDecoded.user_id, jsonDecoded.group_id)
-
-                //     router.push('/agenda')
-                // }
-            } catch (error) {
-                console.error('Erro no handleSubmit:', error)
-            }
-        }
-    }
 
     return (
         <div className={style.signupContainer}>
@@ -201,23 +190,14 @@ export default function SignupForm() {
                             {step === 1 && (
                                 <div className={style.stepContainer}>
                                     <div className={style.inputGroup}>
-                                        <span className={classNames('textSemiBold', style.inputLabel)}>Usuario</span>
+                                        <span className={classNames('textSemiBold', style.inputLabel)}>Nome</span>
                                         <input
                                             type="text"
-                                            value={username}
-                                            onChange={(e) => setUsername(e.target.value)}
-                                            placeholder="Username"
+                                            value={name}
+                                            onChange={(e) => setName(e.target.value)}
+                                            placeholder="Nome completo"
                                             className={style.inputField}
-                                        />
-                                    </div>
-                                    <div className={style.inputGroup}>
-                                        <span className={classNames('textSemiBold', style.inputLabel)}>Telefone</span>
-                                        <input
-                                            type="text"
-                                            value={phone}
-                                            onChange={(e) => setPhone(e.target.value)}
-                                            placeholder="Phone"
-                                            className={style.inputField}
+                                            required
                                         />
                                     </div>
                                     <div className={style.inputGroup}>
@@ -226,8 +206,31 @@ export default function SignupForm() {
                                             type="text"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            placeholder="Email"
+                                            placeholder="E-mail"
                                             className={style.inputField}
+                                            required
+                                        />
+                                    </div>
+                                    <div className={style.inputGroup}>
+                                        <span className={classNames('textSemiBold', style.inputLabel)}>Usuário</span>
+                                        <input
+                                            type="text"
+                                            value={username}
+                                            onChange={(e) => setUsername(e.target.value)}
+                                            placeholder="Escolha um nome de usuário"
+                                            className={style.inputField}
+                                            required
+                                        />
+                                    </div>
+                                    <div className={style.inputGroup}>
+                                        <span className={classNames('textSemiBold', style.inputLabel)}>Telefone</span>
+                                        <input
+                                            type="text"
+                                            value={phone}
+                                            onChange={handlePhoneChange}
+                                            placeholder="(99) 99999-9999"
+                                            className={style.inputField}
+                                            required
                                         />
                                     </div>
                                 </div>
@@ -240,8 +243,9 @@ export default function SignupForm() {
                                             type="text"
                                             value={fantasyName}
                                             onChange={(e) => setFantasyName(e.target.value)}
-                                            placeholder="Fantasy Name"
+                                            placeholder="Nome da empresa"
                                             className={style.inputField}
+                                            required
                                         />
                                     </div>
                                     <div className={style.inputGroup}>
@@ -250,8 +254,9 @@ export default function SignupForm() {
                                             type="password"
                                             value={password}
                                             onChange={(e) => setPassword(e.target.value)}
-                                            placeholder="Password"
+                                            placeholder="Crie uma senha"
                                             className={style.inputField}
+                                            required
                                         />
                                     </div>
                                 </div>
@@ -259,7 +264,7 @@ export default function SignupForm() {
                             {step === 3 && (
                                 <div className={style.scheduleContainer}>
                                     {daysOfWeek.map((day) => {
-                                        const scheduleSetting = scheduleSettings[day.key] || {}
+                                        const scheduleSetting = scheduleSettings.find((setting) => setting.day === day.key) || {}
                                         return (
                                             <div className={style.scheduleRow} key={day.key}>
                                                 <div className={style.scheduleDayWrapper}>
@@ -271,7 +276,7 @@ export default function SignupForm() {
                                                             <label className="switch">
                                                                 <input
                                                                     type="checkbox"
-                                                                    checked={scheduleSetting.isWorkingDay || false}
+                                                                    checked={scheduleSetting.is_working_day || false}
                                                                     onChange={() => toggleScheduleSettingStatus(day.key)}
                                                                 />
                                                                 <span className="slider round"></span>
@@ -286,10 +291,10 @@ export default function SignupForm() {
                                                                     [style.customSelectActive]: dropDownState[`${day.key}_start_time`]
                                                                 })}
                                                                 placeholder="Digite"
-                                                                value={scheduleSetting.startTime || ''}
+                                                                value={scheduleSetting.start_time || ''}
                                                                 maxLength={5}
                                                                 onClick={() => handleDropDown(day.key, 'start_time')}
-                                                                onChange={(e) => handleChangeHorario(e.target.value, 'startTime', day.key)}
+                                                                onChange={(e) => handleChangeHorario(e.target.value, 'start_time', day.key)}
                                                             />
                                                             {dropDownState[`${day.key}_start_time`] && (
                                                                 <div className={style.scheduleTimeContainer}>
@@ -299,13 +304,13 @@ export default function SignupForm() {
                                                                             <div
                                                                                 className={classNames(style.scheduleTimeValue, {
                                                                                     [style.scheduleTimeValueSelected]:
-                                                                                        (scheduleSetting.startTime || '').split(':')[0] === hour
+                                                                                        (scheduleSetting.start_time || '').split(':')[0] === hour
                                                                                 })}
                                                                                 key={hour}
                                                                                 onClick={() =>
                                                                                     handleSelect(
-                                                                                        'startTime',
-                                                                                        hour + ':' + (scheduleSetting.startTime || '').split(':')[1],
+                                                                                        'start_time',
+                                                                                        hour + ':' + (scheduleSetting.start_time || '').split(':')[1],
                                                                                         day.key
                                                                                     )
                                                                                 }
@@ -320,13 +325,13 @@ export default function SignupForm() {
                                                                             <div
                                                                                 className={classNames(style.scheduleTimeValue, {
                                                                                     [style.scheduleTimeValueSelected]:
-                                                                                        (scheduleSetting.startTime || '').split(':')[1] === minute
+                                                                                        (scheduleSetting.start_time || '').split(':')[1] === minute
                                                                                 })}
                                                                                 key={minute}
                                                                                 onClick={() =>
                                                                                     handleSelect(
-                                                                                        'startTime',
-                                                                                        (scheduleSetting.startTime || '').split(':')[0] +
+                                                                                        'start_time',
+                                                                                        (scheduleSetting.start_time || '').split(':')[0] +
                                                                                             ':' +
                                                                                             minute,
                                                                                         day.key
@@ -348,10 +353,10 @@ export default function SignupForm() {
                                                                     [style.customSelectActive]: dropDownState[`${day.key}_end_time`]
                                                                 })}
                                                                 placeholder="Digite"
-                                                                value={scheduleSetting.endTime || ''}
+                                                                value={scheduleSetting.end_time || ''}
                                                                 maxLength={5}
                                                                 onClick={() => handleDropDown(day.key, 'end_time')}
-                                                                onChange={(e) => handleChangeHorario(e.target.value, 'endTime', day.key)}
+                                                                onChange={(e) => handleChangeHorario(e.target.value, 'end_time', day.key)}
                                                             />
                                                             {dropDownState[`${day.key}_end_time`] && (
                                                                 <div className={style.scheduleTimeContainer}>
@@ -361,13 +366,13 @@ export default function SignupForm() {
                                                                             <div
                                                                                 className={classNames(style.scheduleTimeValue, {
                                                                                     [style.scheduleTimeValueSelected]:
-                                                                                        (scheduleSetting.endTime || '').split(':')[0] === hour
+                                                                                        (scheduleSetting.end_time || '').split(':')[0] === hour
                                                                                 })}
                                                                                 key={hour}
                                                                                 onClick={() =>
                                                                                     handleSelect(
-                                                                                        'endTime',
-                                                                                        hour + ':' + (scheduleSetting.endTime || '').split(':')[1],
+                                                                                        'end_time',
+                                                                                        hour + ':' + (scheduleSetting.end_time || '').split(':')[1],
                                                                                         day.key
                                                                                     )
                                                                                 }
@@ -382,15 +387,13 @@ export default function SignupForm() {
                                                                             <div
                                                                                 className={classNames(style.scheduleTimeValue, {
                                                                                     [style.scheduleTimeValueSelected]:
-                                                                                        (scheduleSetting.endTime || '').split(':')[1] === minute
+                                                                                        (scheduleSetting.end_time || '').split(':')[1] === minute
                                                                                 })}
                                                                                 key={minute}
                                                                                 onClick={() =>
                                                                                     handleSelect(
-                                                                                        'endTime',
-                                                                                        (scheduleSetting.endTime || '').split(':')[0] +
-                                                                                            ':' +
-                                                                                            minute,
+                                                                                        'end_time',
+                                                                                        (scheduleSetting.end_time || '').split(':')[0] + ':' + minute,
                                                                                         day.key
                                                                                     )
                                                                                 }

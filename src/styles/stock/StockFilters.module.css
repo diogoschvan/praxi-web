@@ -11,10 +11,17 @@
 }
 
 .container {
+    width: 100%;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    /* justify-content: center; */
+    justify-content: space-between;
+    gap: 5px;
+}
+
+.innerContainer {
+    display: flex;
+    justify-content: center;
     gap: 5px;
 }
 
@@ -120,17 +127,52 @@
     height: 42px;
     width: 100%;
     padding: 0 10px;
-    border: 1px solid #e2e5ea;
+    border: 2px solid #e2e5ea;
     border-radius: 8px;
     box-sizing: border-box; /* Adicionado */
 }
 
+/* Ajustes para telas menores que 1220px */
 @media (max-width: 1220px) {
     .containerFilter {
         width: 100%;
     }
 }
 
+/* Ajustes para telas menores que 1024px */
+@media (max-width: 1024px) {
+    .containerFilter {
+        flex-direction: column;
+        height: auto;
+        padding: 10px;
+    }
+
+    .container {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+    }
+
+    .innerContainer {
+        flex-direction: column;
+        align-items: flex-start; /* Alinha à esquerda */
+    }
+
+    .containerButton,
+    .selectedFilter,
+    .textInput {
+        width: 100%;
+    }
+
+    .dropDown {
+        width: 100%;
+    }
+
+    .textInput {
+        margin-bottom: 10px; /* Adiciona espaço abaixo do campo de busca */
+    }
+}
+
+/* Ajustes para telas menores que 690px */
 @media (max-width: 690px) {
     .contentContainer {
         width: 100%;
@@ -142,10 +184,10 @@
 
     .dropDown {
         width: 100%;
-        margin-left: 20px;
     }
 }
 
+/* Ajustes para telas menores que 450px */
 @media (max-width: 450px) {
     .dropDownOptionsContainer {
         width: 100%;
