@@ -10,6 +10,7 @@ import DropDown from '@/components/utilities/DropDown'
 import MiniCalendar from '../modules/Scheduling/MiniCalendar'
 import ModalClient from './ClientModal'
 import AlertModal from './AlertModal'
+import AlertMessage from '@/components/utilities/AlertMessage'
 
 export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onEventChange, formOptions }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
@@ -78,6 +79,8 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
         dateEnd: useRef(null),
         recurrence: useRef(null)
     };
+
+    const [alert, setAlert] = useState({ message: '', type: 'error', visible: false });
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -257,40 +260,73 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
 
     const handleSubmit = async (event) => {
         try {
-            try {
-                const [day, month, year] = event.date.split('/').map(Number)
-                const date = new Date(year, month - 1, day) // month - 1 porque os meses começam em 0
+            const clientId = clients?.find((client) => client.name === event.client)?.id;
+            const professionalId = professionals?.find((professional) => professional.name === event.professional)?.id;
+            const procedureId = procedures?.find((procedure) => procedure.name === event.procedure)?.id;
+            const statusId = status?.find((status) => status.name === event.status)?.id;
+            const colorId = colors?.find((color) => color.hash === event.color)?.id;
+            const recurrenceId = recurrences?.find((recurrence) => recurrence.name === event.recurrence)?.id;
 
-                const data = {
-                    event_type: event.type,
-                    client_id: clients?.find((client) => client.name === event.client)?.id,
-                    professional_id: professionals?.find((professional) => professional.name === event.professional)?.id,
-                    event_procedure_id: procedures?.find((procedure) => procedure.name === event.procedure)?.id,
-                    event_status_id: status?.find((status) => status.name === event.status)?.id,
-                    event_color_id: colors?.find((color) => color.hash === event.color)?.id,
-                    observations: event.observations,
-                    selected_day_index: date.getDay(),
-                    date: event.date.split('/').reverse().join('-'),
-                    start_event: event.startTime,
-                    end_event: event.endTime,
-                    event_recurrence_id: recurrences?.find((recurrence) => recurrence.name === event.recurrence)?.id
-                }
-
-                const output = eventToEdit ? await updateEvent(eventToEdit.id, data) : await postEvent(data)
-
-                onEventChange()
-            } catch (error) {
-                console.error('Erro:', error)
+            if (!clientId) {
+                setAlert({ message: 'Erro: Cliente precisa ser preenchido.', type: 'error', visible: true });
+                return;
+            }
+            if (!professionalId) {
+                setAlert({ message: 'Erro: Profissional precisa ser preenchido.', type: 'error', visible: true });
+                return;
+            }
+            if (!procedureId) {
+                setAlert({ message: 'Erro: Procedimento precisa ser preenchido.', type: 'error', visible: true });
+                return;
+            }
+            if (!event.observations) {
+                setAlert({ message: 'Erro: Observações precisam ser preenchidas.', type: 'error', visible: true });
+                return;
+            }
+            if (!event.date) {
+                setAlert({ message: 'Erro: Data precisa ser preenchida.', type: 'error', visible: true });
+                return;
+            }
+            if (!event.startTime) {
+                setAlert({ message: 'Erro: Hora de início precisa ser preenchida.', type: 'error', visible: true });
+                return;
+            }
+            if (!event.endTime) {
+                setAlert({ message: 'Erro: Hora de fim precisa ser preenchida.', type: 'error', visible: true });
+                return;
             }
 
-            onClose()
+            const [day, month, year] = event.date.split('/').map(Number);
+            const date = new Date(year, month - 1, day); // month - 1 porque os meses começam em 0
+
+            const data = {
+                event_type: event.type,
+                client_id: clientId,
+                professional_id: professionalId,
+                event_procedure_id: procedureId,
+                event_status_id: statusId,
+                event_color_id: colorId,
+                observations: event.observations,
+                selected_day_index: date.getDay(),
+                date: event.date.split('/').reverse().join('-'),
+                start_event: event.startTime,
+                end_event: event.endTime,
+                event_recurrence_id: recurrenceId
+            };
+
+            const output = eventToEdit ? await updateEvent(eventToEdit.id, data) : await postEvent(data);
+
+            onEventChange();
+            onClose();
         } catch (error) {
-            console.error('Erro ao salvar evento:', error)
+            setAlert({ message: 'Erro ao salvar evento: ' + error.message, type: 'error', visible: true });
+            console.error('Erro ao salvar evento:', error);
         }
     }
 
     return (
         <div className={style.overlayContainer}>
+            {alert.visible && <AlertMessage message={alert.message} type={alert.type} onClose={() => setAlert({ ...alert, visible: false })} />}
             <div className={style.modalBox}>
                 <div className={style.modalHeaderBar}>
                     <h2 className="textBoldTitle">{eventToEdit ? 'Editar Agendamento' : 'Novo Agendamento'}</h2>
@@ -328,7 +364,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                         customSelectOptions: { width: '337px' },
                                         customContent: { gap: '5px', padding: '0' }
                                     }}
-                                    label="Cliente"
+                                    label="Cliente*"
                                     selected={eventData.client}
                                     options={clients.names}
                                     isOpen={dropDownState.isDropDownClientOpen}
@@ -345,7 +381,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                         customSelectOptions: { width: '337px' },
                                         customContent: { gap: '5px', padding: '0' }
                                     }}
-                                    label="Profissional"
+                                    label="Profissional*"
                                     selected={eventData.professional}
                                     options={professionals.map(professional => professional.name)}
                                     isOpen={dropDownState.isDropDownProfessionalOpen}
@@ -363,7 +399,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                         customSelectOptions: { width: '337px' },
                                         customContent: { gap: '5px', padding: '0' }
                                     }}
-                                    label="Procedimentos"
+                                    label="Procedimentos*"
                                     selected={eventData.procedure}
                                     options={procedures.names}
                                     isOpen={dropDownState.isDropDownProceduresOpen}

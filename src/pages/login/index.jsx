@@ -136,16 +136,16 @@ export default function LoginForm() {
                                     required
                                 />
                             </div>
-                            <div className={style.forgotPassword}>
+                            {/* <div className={style.forgotPassword}>
                                 <Link href="forgot">Esqueci minha senha</Link>
-                            </div>
+                            </div> */}
                             <div className={style.submitContainer}>
                                 <button type="submit" className={style.submitButton}>
                                     Entrar
                                 </button>
-                                <span className={style.signupPrompt}>
+                                <span className={classNames('text', style.signupPrompt)}>
                                     Ainda não possui uma conta?{' '}
-                                    <Link className={style.link} href="/signup">
+                                    <Link className={classNames('textSemiBold', style.link)} href="/signup">
                                         Criar conta
                                     </Link>
                                 </span>

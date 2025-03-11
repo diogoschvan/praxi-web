@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken'
 import classNames from 'classnames'
 
 import usePhoneMask from '@/hooks/UsePhoneMask'
+import AlertMessage from '@/components/utilities/AlertMessage' // Import AlertMessage
 
 import style from '@/styles/signup/Signup.module.css'
 import { signup } from '@/pages/api/signup'
@@ -38,6 +39,7 @@ export default function SignupForm() {
     ])
     const [modifiedSettings, setModifiedSettings] = useState({})
     const [isModified, setIsModified] = useState(false)
+    const [alert, setAlert] = useState({ message: '', type: '' }) // State for alert
 
     const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'))
     const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'))
@@ -74,7 +76,25 @@ export default function SignupForm() {
         }
     }
 
-    const handleNextStep = () => setStep(step + 1)
+    const handleNextStep = () => {
+        if (step === 1) {
+            if (!name.includes(' ')) {
+                setAlert({ message: 'Por favor, insira seu nome completo.', type: 'error' })
+                return
+            }
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+            if (!emailRegex.test(email)) {
+                setAlert({ message: 'Por favor, insira um e-mail válido.', type: 'error' })
+                return
+            }
+            if (username.length < 5) {
+                setAlert({ message: 'O nome de usuário deve ter pelo menos 5 caracteres.', type: 'error' })
+                return
+            }
+        }
+        setStep(step + 1)
+    }
+
     const handleStepClick = (targetStep) => targetStep < step && setStep(targetStep)
 
     const handleDropDown = (dayKey, field) => {
@@ -174,6 +194,7 @@ export default function SignupForm() {
 
     return (
         <div className={style.signupContainer}>
+            {alert.message && <AlertMessage message={alert.message} type={alert.type} onClose={() => setAlert({ message: '', type: '' })} />}
             <div className={style.imageContainer}>
                 <img className={style.signupImage} src="/images/openart-image.jpg" />
             </div>
@@ -425,9 +446,9 @@ export default function SignupForm() {
                                 </button>
                             </div>
                             {step === 1 && (
-                                <span className={style.signupPrompt}>
+                                <span className={classNames('text', style.signupPrompt)}>
                                     Já possui uma conta?{' '}
-                                    <Link className={style.link} href="/login">
+                                    <Link className={classNames('textSemiBold', style.link)} href="/login">
                                         Entrar
                                     </Link>
                                 </span>
