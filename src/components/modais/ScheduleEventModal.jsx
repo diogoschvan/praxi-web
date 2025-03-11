@@ -574,7 +574,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                 </div>
                             </div>
                         </div>
-                        <div className={style.formRowLayout}>
+                        {/* <div className={style.formRowLayout}>
                             <div className={style.formFieldGroup}>
                                 <DropDown
                                     ref={dropdownRefs.recurrence}
@@ -592,7 +592,7 @@ export default function ScheduleEventModal({ onClose, newEvent, eventToEdit, onE
                                     onSelect={(recurrences) => handleSelect('recurrence', recurrences)}
                                 />
                             </div>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
 
