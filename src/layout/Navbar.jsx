@@ -60,10 +60,10 @@ export default function Navbar({ toggleSidebar }) {
             </div>
 
             <div className="flexCenter">
-                <div title="Central de ajuda" className={classNames(style.containerHelpCenter, 'hoverBgCursorOnly')}>
+                {/* <div title="Central de ajuda" className={classNames(style.containerHelpCenter, 'hoverBgCursorOnly')}>
                     <HelpIcon className="icon marginRight5 colorIconDefault" />
                     <span className="textSemiBold">Central de ajuda</span>
-                </div>
+                </div> */}
                 {/* <span onClick={handleNotificationClick} className="containerIcon hoverBgCursorOnly marginRight5">
                     <NotificationIcon title="Icone de notificação" className="icon colorIconDefault" />
                 </span> */}

@@ -43,6 +43,24 @@ export default function LoginForm() {
         }
     }
 
+    const determineRedirectRoute = (jsonDecoded) => {
+        const { end_trial, subscription_status, user_id } = jsonDecoded
+
+        if (!end_trial && !subscription_status && user_id !== 1) {
+            return '/assinatura'
+        }
+
+        if (end_trial && new Date() > new Date(end_trial)) {
+            return '/planos'
+        }
+
+        if (subscription_status === 'canceled') {
+            return '/planos?status=canceled'
+        }
+
+        return '/agenda'
+    }
+
     const handleSubmit = async (event) => {
         event.preventDefault()
         try {
@@ -62,6 +80,8 @@ export default function LoginForm() {
                 localStorage.setItem('user_id', jsonDecoded.user_id)
                 localStorage.setItem('company_id', jsonDecoded.company_id)
                 localStorage.setItem('startSecion', new Date().toISOString())
+                localStorage.setItem('subscription_id', jsonDecoded.subscription_id)
+                localStorage.setItem('subscription_status', jsonDecoded.subscription_status)
 
                 await fetchUserPermissions(jsonDecoded.user_id, jsonDecoded.group_id)
 
@@ -69,10 +89,9 @@ export default function LoginForm() {
                     localStorage.setItem('end_trial', jsonDecoded.end_trial)
                 }
 
-                if (new Date() > new Date(jsonDecoded.end_trial)) {
-                    router.push('/planos')
-                } else {
-                    router.push('/agenda')
+                const redirectRoute = determineRedirectRoute(jsonDecoded)
+                if (redirectRoute) {
+                    router.push(redirectRoute)
                 }
             }
         } catch (error) {

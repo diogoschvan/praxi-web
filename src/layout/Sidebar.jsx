@@ -102,7 +102,7 @@ export default function Sidebar({ isSidebarFull }) {
                             <span className={classNames(style.iconText, 'textSemiBold')}>Agenda</span>
                         </Link>
                     )}
-                    {(permissions.includes('stock.product.list') ||
+                    {/* {(permissions.includes('stock.product.list') ||
                         permissions.includes('stock.category.list') ||
                         permissions.includes('stock.supplier.list')) && (
                         <div
@@ -118,7 +118,7 @@ export default function Sidebar({ isSidebarFull }) {
                             </span>
                             <span className={classNames(style.iconText, 'textSemiBold')}>Estoque</span>
                         </div>
-                    )}
+                    )} */}
                     {(permissions.includes('system.user.list') ||
                         permissions.includes('scheduling.client.list') ||
                         permissions.includes('scheduling.eventProcedure.list')) && (
@@ -147,11 +147,13 @@ export default function Sidebar({ isSidebarFull }) {
                                 hoverBgCursorFill:
                                     pathname !== '/configuracoes/grupos' &&
                                     pathname !== '/configuracoes/horario-de-trabalho' &&
-                                    pathname !== '/configuracoes/procedimentos',
+                                    pathname !== '/configuracoes/procedimentos' &&
+                                    pathname !== '/configuracoes/assinatura',
                                 active:
                                     pathname === '/configuracoes/grupos' ||
                                     pathname === '/configuracoes/horario-de-trabalho' ||
-                                    pathname === '/configuracoes/procedimentos'
+                                    pathname === '/configuracoes/procedimentos' ||
+                                    pathname === '/configuracoes/assinatura'
                             })}
                             onClick={() => handleSubmenuVisibility('settings')}
                         >

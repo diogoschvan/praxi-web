@@ -1,0 +1,114 @@
+.container{
+  flex-grow: 1;
+  height: calc(100vh - 113px);
+  box-sizing: border-box;
+}
+
+/* Estilos atualizados */
+.subscriptionContainer {
+  margin: 0 auto;
+  padding: 40px;
+  border-radius: var(--border-radius);
+  box-sizing: border-box;
+}
+
+/* Banners */
+.trialBanner {
+  background: linear-gradient(90deg, #6a82fb 0%, #fc5c7d 100%);
+  border-radius: var(--border-radius);
+  padding: 30px;
+  text-align: center;
+  color: #fff;
+  box-sizing: border-box;
+}
+
+.activeBanner {
+  background: linear-gradient(90deg, #4a90e2 0%, #50e3c2 100%);
+  border-radius: var(--border-radius);
+  padding: 30px;
+  text-align: center;
+  color: #fff;
+  box-sizing: border-box;
+}
+
+/* Box de conteúdo */
+.contentBox {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  background-color: #fff;
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  padding: 40px;
+  text-align: center;
+  margin: 20px auto; /* Centraliza o box */
+  box-sizing: border-box;
+}
+
+/* Histórico de pagamentos */
+.historyBox {
+  background-color: #fff;
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 700px;
+  padding: 30px;
+  margin-top: 20px;
+}
+
+.historyTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.historyTable th,
+.historyTable td {
+  border-bottom: 1px solid #e0e0e0;
+  padding: 15px;
+  text-align: left;
+}
+
+/* Botões */
+.btnGreen {
+  background-color: #23db60;
+  border: none;
+  border-radius: 25px; /* Bordas mais arredondadas */
+  padding: 12px 25px;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+.btnGreen:hover {
+  background-color: #1bb84f;
+  transform: scale(1.05); /* Efeito de hover */
+}
+
+.btnCancel {
+  background-color: #ff4d4f;
+  border: none;
+  border-radius: 25px;
+  padding: 12px 25px;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+.btnCancel:hover {
+  background-color: #d63e40;
+  transform: scale(1.05);
+}
+
+.btnSupport {
+  background-color: #7c83fd;
+  border: none;
+  border-radius: 25px;
+  padding: 12px 25px;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+.btnSupport:hover {
+  background-color: #696efc;
+  transform: scale(1.05);
+}

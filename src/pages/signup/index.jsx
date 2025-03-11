@@ -3,7 +3,7 @@ import { useRouter } from 'next/router'
 import jwt from 'jsonwebtoken'
 import classNames from 'classnames'
 
-import usePhoneMask from "@/hooks/UsePhoneMask";
+import usePhoneMask from '@/hooks/UsePhoneMask'
 
 import style from '@/styles/signup/Signup.module.css'
 import { signup } from '@/pages/api/signup'
@@ -20,11 +20,11 @@ export default function SignupForm() {
     const [step, setStep] = useState(1)
     const [name, setName] = useState('')
     const [username, setUsername] = useState('')
-    const { phone, handlePhoneChange } = usePhoneMask();
+    const { phone, handlePhoneChange } = usePhoneMask()
     const [email, setEmail] = useState('')
     const [fantasyName, setFantasyName] = useState('')
     const [password, setPassword] = useState('')
-    const [selectedPlan, setSelectedPlan] = useState(null)
+    const [selectedPlan, setSelectedPlan] = useState(1)
     const [selectedModule, setSelectedModule] = useState([])
     const [dropDownState, setDropDownState] = useState({})
     const [scheduleSettings, setScheduleSettings] = useState([
@@ -46,8 +46,7 @@ export default function SignupForm() {
         if (query.mtk) {
             const module = JSON.parse(query.mtk)
             setSelectedModule([module.scheduling])
-        } else {
-            setSelectedPlan(1)
+            setSelectedPlan(null)
         }
     }, [query])
 
@@ -146,6 +145,14 @@ export default function SignupForm() {
                     localStorage.setItem('startSecion', new Date().toISOString())
 
                     await fetchUserPermissions(jsonDecoded.user_id, jsonDecoded.group_id)
+
+                    if (jsonDecoded.end_trial) {
+                        localStorage.setItem('end_trial', jsonDecoded.end_trial)
+                    }
+
+                    if (jsonDecoded.end_trial == undefined && jsonDecoded.subscription_status === null && jsonDecoded.user_id != 1) {
+                        router.push('/assinatura')
+                    }
 
                     router.push('/agenda')
                 }

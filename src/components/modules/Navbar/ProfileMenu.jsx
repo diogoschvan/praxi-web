@@ -48,12 +48,12 @@ export default function ProfileMenu({ isProfileMenuVisible, name, pathImage }) {
                 </div>
             )}
 
-            <div className={classNames(style.menuProfileOption, 'hoverBgCursorStroke')}>
+            {/* <div className={classNames(style.menuProfileOption, 'hoverBgCursorStroke')}>
                 <span className="containerIcon">
                     <LockIcon className="icon colorIconDefaultStroke" />
                 </span>
                 <span className="textSemiBold">Redefinir Senha</span>
-            </div>
+            </div> */}
             <div className={classNames(style.menuProfileOption, 'hoverBgCursorStroke')} onClick={handleExit}>
                 <span className="containerIcon">
                     <LogoutIcon className="icon colorIconDefault" />
