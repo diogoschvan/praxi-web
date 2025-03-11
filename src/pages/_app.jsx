@@ -4,51 +4,16 @@ import classNames from 'classnames'
 
 import Navbar from '@/layout/Navbar'
 import Sidebar from '@/layout/Sidebar'
-
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/router'
-import jwt from 'jsonwebtoken'
 import Loader from '@/components/Loader'
 
+import { useRouter } from 'next/router'
+import { useEffect, useState } from 'react'
+import jwt from 'jsonwebtoken'
+
 export default function MyApp({ Component, pageProps }) {
-    const [isSidebarFull, setIsSidebarFull] = useState(false)
-    const [loading, setLoading] = useState(true)
     const router = useRouter()
-
-    const validateToken = () => {
-        const token = localStorage.getItem('token')
-        const startSecion = localStorage.getItem('startSecion')
-
-        if (token && startSecion) {
-            const decoded = jwt.decode(token)
-            const currentTime = Math.floor(Date.now() / 1000)
-            const tokenExpiration = decoded.exp
-
-            if (currentTime < tokenExpiration) {
-                const jsonDecoded = JSON.parse(decoded.sub)
-                
-                if (new Date() > new Date(jsonDecoded.end_trial)) {
-                    router.push('/planos')
-                }
-
-                // Token válido, permanece no sistema
-                if (router.pathname === '/login' && router.pathname !== '/signup') {
-                    router.push('/agenda') // Redireciona para a página inicial
-                }
-                setLoading(false)
-            } else {
-                // Token expirou, redireciona para o login
-                localStorage.removeItem('token')
-                localStorage.removeItem('startSecion')
-                router.push('/login')
-            }
-        } else {
-            // Sem token, redireciona para o login
-            if (router.pathname !== '/login' && router.pathname !== '/signup') {
-                router.push('/login')
-            }
-        }
-    }
+    const [loading, setLoading] = useState(true)
+    const [isSidebarFull, setIsSidebarFull] = useState(false)
 
     const toggleSidebar = (state) => {
         if (typeof state === 'boolean') {
@@ -58,28 +23,91 @@ export default function MyApp({ Component, pageProps }) {
         }
     }
 
-    useEffect(() => {
-        validateToken()
-    }, [])
+    const determineRedirectRoute = () => {
+        const end_trial = localStorage.getItem('end_trial')
+        const subscription_status = localStorage.getItem('subscription_status')
+        const user_id = localStorage.getItem('user_id')
+
+        if (!end_trial && !subscription_status && user_id !== '1') {
+            return '/assinatura'
+        }
+
+        if (end_trial && new Date() > new Date(end_trial)) {
+            return '/planos'
+        }
+
+        if (subscription_status === 'canceled') {
+            return '/planos?status=canceled'
+        }
+
+        return null
+    }
+
+    const validateToken = () => {
+        const token = localStorage.getItem('token')
+        const startSecion = localStorage.getItem('startSecion')
+
+        if (token && startSecion) {
+            const decoded = jwt.decode(token)
+            if (!decoded) {
+                localStorage.removeItem('token')
+                localStorage.removeItem('startSecion')
+                return '/login'
+            }
+
+            const currentTime = Math.floor(Date.now() / 1000)
+            const tokenExpiration = decoded.exp
+
+            if (currentTime < tokenExpiration) {
+                const redirectRoute = determineRedirectRoute()
+                if (redirectRoute && router.pathname !== '/assinatura') {
+                    return redirectRoute
+                } else if (router.pathname === '/login' || router.pathname === '/signup' || router.pathname === '/') {
+                    return '/agenda'
+                }
+                return null
+            } else {
+                localStorage.removeItem('token')
+                localStorage.removeItem('startSecion')
+                return '/login'
+            }
+        } else {
+            if (router.pathname !== '/login' && router.pathname !== '/signup' && router.pathname !== '/assinatura') {
+                return '/login'
+            }
+            return null
+        }
+    }
 
     useEffect(() => {
-        if (router.pathname === '/login' || router.pathname === '/signup') {
+        if (typeof window === 'undefined') return
+
+        const redirect = validateToken()
+        // Se houver redirecionamento e não estiver na rota de destino, substitui a rota
+        if (redirect && router.pathname !== redirect) {
+            router.replace(redirect).then(() => setLoading(false))
+        } else {
             setLoading(false)
         }
     }, [router.pathname])
-
-    const isAuthRoute = router.pathname === '/login' || router.pathname === '/signup'
 
     if (loading) {
         return <Loader />
     }
 
+    const isPublicRoute = router.pathname === '/login' || router.pathname === '/signup' || router.pathname === '/assinatura'
+
     return (
         <>
-            {!isAuthRoute && <Navbar toggleSidebar={toggleSidebar} />}
+            {!isPublicRoute && <Navbar toggleSidebar={toggleSidebar} />}
             <div style={{ display: 'flex', position: 'relative' }}>
-                {!isAuthRoute && <Sidebar isSidebarFull={isSidebarFull} toggleSidebar={toggleSidebar} />}
-                <div className={classNames('flexCenter', 'naoSelecionavel', { flexAuto: isAuthRoute, app: !isAuthRoute })}>
+                {!isPublicRoute && <Sidebar isSidebarFull={isSidebarFull} toggleSidebar={toggleSidebar} />}
+                <div
+                    className={classNames('flexCenter', 'naoSelecionavel', {
+                        flexAuto: isPublicRoute,
+                        app: !isPublicRoute
+                    })}
+                >
                     <Component {...pageProps} />
                 </div>
             </div>

@@ -274,6 +274,7 @@
 }
 
 .activeStroke * {
+    cursor: pointer;
     stroke: #ffffff;
     color: #ffffff;
 }

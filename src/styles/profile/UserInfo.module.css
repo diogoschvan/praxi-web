@@ -54,6 +54,11 @@
     margin-left: 10px;
 }
 
+.editText{
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+}
+
 .icon {
     width: var(--icon-size);
     height: var(--icon-size);

@@ -199,6 +199,9 @@ input:checked + .slider:before {
 }
 
 .botao_assinar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: var(--color-active-bg);
     color: white;
     border: none;
@@ -214,4 +217,40 @@ input:checked + .slider:before {
 
 .botao_assinar:hover {
     background: #5a52d6;
+}
+
+@media (max-width: 768px) {
+    .planos_container {
+        height: 100%;
+        padding: 1rem;
+    }
+
+    .plans_section {
+        flex-direction: column;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .planos_layout {
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .text_section {
+        max-width: 100%;
+        text-align: center;
+        padding: 0 1rem; /* Added padding to ensure text fits within the screen */
+    }
+
+    .plano_card {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 1rem;
+        max-height: 90vh; /* Added to prevent height overflow */
+        overflow-y: auto; /* Added to enable scrolling if content overflows */
+    }
+
+    .toggle_switch {
+        justify-content: center;
+    }
 }

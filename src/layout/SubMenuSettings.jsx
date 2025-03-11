@@ -41,6 +41,15 @@ export default function SubMenuSettings({ isClosing }) {
                         <span className={classNames(style.iconTextSubMenu, 'textSemiBold')}>Horario de trabalho</span>
                     </Link>
                 )}
+                <Link
+                    href="/configuracoes/assinatura"
+                    className={classNames(style.containerOptionSubMenu, {
+                        hoverBgCursorFill: pathname != '/configuracoes/assinatura',
+                        active: pathname === '/configuracoes/assinatura'
+                    })}
+                >
+                    <span className={classNames(style.iconTextSubMenu, 'textSemiBold')}>Assinatura</span>
+                </Link>
             </div>
         </div>
     )
