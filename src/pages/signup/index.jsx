@@ -40,6 +40,7 @@ export default function SignupForm() {
     const [modifiedSettings, setModifiedSettings] = useState({})
     const [isModified, setIsModified] = useState(false)
     const [alert, setAlert] = useState({ message: '', type: '' }) // State for alert
+    const [loading, setLoading] = useState(false)
 
     const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'))
     const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'))
@@ -142,6 +143,7 @@ export default function SignupForm() {
         if (step < 3) {
             handleNextStep()
         } else {
+            setLoading(true)
             try {
                 const userData = {
                     plan_id: selectedPlan,
@@ -178,6 +180,8 @@ export default function SignupForm() {
                 }
             } catch (error) {
                 console.error('Erro no handleSubmit:', error)
+            } finally {
+                setLoading(false)
             }
         }
     }
@@ -441,8 +445,8 @@ export default function SignupForm() {
                                 </div>
                             )}
                             <div className={style.navigationButtons}>
-                                <button type="submit" className={style.nextButton}>
-                                    {step < 3 ? 'Próximo' : 'Cadastrar'}
+                                <button type="submit" className={style.nextButton} disabled={loading}>
+                                    {loading ? <div className={style.loader}></div> : step < 3 ? 'Próximo' : 'Cadastrar'}
                                 </button>
                             </div>
                             {step === 1 && (

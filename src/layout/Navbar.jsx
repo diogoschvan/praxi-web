@@ -38,6 +38,10 @@ export default function Navbar({ toggleSidebar }) {
         setisProfileMenuVisible(!isProfileMenuVisible)
     }
 
+    const handleProfileClose = () => {
+        setisProfileMenuVisible(false);
+    };
+
     // const handleNotificationClick = () => {
     //     setIsNotificationsListVisible(!isNotificationsListVisible)
     // }
@@ -45,6 +49,20 @@ export default function Navbar({ toggleSidebar }) {
     useEffect(() => {
         fetchUser()
     }, [])
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (menuRef.current && !menuRef.current.contains(event.target) && isMenuVisible) {
+                setisMenuVisible(false)
+                toggleSidebar()
+            }
+        }
+
+        document.addEventListener('mousedown', handleClickOutside)
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside)
+        }
+    }, [isMenuVisible])
 
     return (
         <div className={style.navbar} ref={menuRef}>
@@ -72,7 +90,12 @@ export default function Navbar({ toggleSidebar }) {
                 </span>
 
                 {/* <NotificationsList isNotificationsListVisible={isNotificationsListVisible} handleNotificationClick={handleNotificationClick} /> */}
-                <ProfileMenu isProfileMenuVisible={isProfileMenuVisible} name={user?.name} pathImage={user?.path_image} />
+                <ProfileMenu 
+                    isProfileMenuVisible={isProfileMenuVisible} 
+                    name={user?.name} 
+                    pathImage={user?.path_image} 
+                    onClose={handleProfileClose} 
+                />
             </div>
         </div>
     )

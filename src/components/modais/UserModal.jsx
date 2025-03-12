@@ -212,7 +212,7 @@ export default function UserModal({ onClose, userId, onEventChange }) {
     useEffect(() => {
         fetchGetGroups()
         fetchListPermissions()
-        setTimeout(() => setShowLoader(false), 400)
+        setTimeout(() => setShowLoader(false), 1000)
     }, [])
 
     const localPermissions = JSON.parse(localStorage.getItem('user_permissions'))

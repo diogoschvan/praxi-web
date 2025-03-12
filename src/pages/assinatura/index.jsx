@@ -21,6 +21,7 @@ const stripePromise = loadStripe(stripePublicKey)
 
 function AssinaturaComponent() {
     const [user, setUser] = useState({ name: '', email: '' })
+    const [loading, setLoading] = useState(false)
     const stripe = useStripe()
     const elements = useElements()
     const router = useRouter()
@@ -56,6 +57,8 @@ function AssinaturaComponent() {
             return
         }
 
+        setLoading(true) // Set loading to true when form submission starts
+
         try {
             const cardElement = elements.getElement(CardNumberElement)
             if (!cardElement) return
@@ -63,6 +66,7 @@ function AssinaturaComponent() {
             const { token, error } = await stripe.createToken(cardElement)
             if (error) {
                 console.error('Erro ao gerar token:', error)
+                setLoading(false) // Set loading to false if there's an error
                 return
             }
 
@@ -83,6 +87,8 @@ function AssinaturaComponent() {
             }
         } catch (error) {
             console.error('Erro ao processar pagamento:', error)
+        } finally {
+            setLoading(false) // Set loading to false after form submission is complete
         }
     }
 
@@ -141,8 +147,8 @@ function AssinaturaComponent() {
                         </div>
 
                         {/* Botão de Assinar */}
-                        <button type="submit" className={style.submitButton}>
-                            Assinar
+                        <button type="submit" className={style.submitButton} disabled={loading}>
+                            {loading ? <span className={style.loader}></span> : 'Assinar'}
                         </button>
                     </form>
                 </div>

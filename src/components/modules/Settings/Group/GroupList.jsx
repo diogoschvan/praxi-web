@@ -106,7 +106,7 @@ export default function GroupList({ setFilterState }) {
 
     useEffect(() => {
         fetchListGroups()
-        setTimeout(() => setShowLoader(false), 300)
+        setTimeout(() => setShowLoader(false), 1000)
     }, [])
 
     const isListEmpty = groups.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
