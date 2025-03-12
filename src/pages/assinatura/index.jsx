@@ -6,6 +6,7 @@ import { Elements, CardNumberElement, CardExpiryElement, CardCvcElement, useStri
 import { getUser } from '@/pages/api/Register/user'
 import { subscription } from '@/pages/api/Payments/Stripe/stripe'
 import classNames from 'classnames'
+import AlertMessage from '@/components/utilities/AlertMessage'
 
 const stripePublicKey =
     process.env.NEXT_PUBLIC_ENVIROMENT === 'development'
@@ -27,6 +28,7 @@ function AssinaturaComponent() {
     const router = useRouter()
     const { query } = router
     const [selectedModule, setSelectedModule] = useState()
+    const [alert, setAlert] = useState({ message: '', type: '' })
 
     useEffect(() => {
         const fetchGetUser = async () => {
@@ -57,6 +59,11 @@ function AssinaturaComponent() {
             return
         }
 
+        if (!selectedModule) {
+            setAlert({ message: 'Módulo não selecionado.', type: 'error' })
+            return
+        }
+
         setLoading(true) // Set loading to true when form submission starts
 
         try {
@@ -66,6 +73,7 @@ function AssinaturaComponent() {
             const { token, error } = await stripe.createToken(cardElement)
             if (error) {
                 console.error('Erro ao gerar token:', error)
+                setAlert({ message: 'Erro ao gerar token.', type: 'error' })
                 setLoading(false) // Set loading to false if there's an error
                 return
             }
@@ -87,6 +95,7 @@ function AssinaturaComponent() {
             }
         } catch (error) {
             console.error('Erro ao processar pagamento:', error)
+            setAlert({ message: 'Erro ao processar pagamento.', type: 'error' })
         } finally {
             setLoading(false) // Set loading to false after form submission is complete
         }
@@ -94,6 +103,13 @@ function AssinaturaComponent() {
 
     return (
         <div className={style.subscriptionContainer}>
+            {alert.message && (
+                <AlertMessage
+                    message={alert.message}
+                    type={alert.type}
+                    onClose={() => setAlert({ message: '', type: '' })}
+                />
+            )}
             {/* Botão de Voltar */}
             <button onClick={() => router.back()} className={style.backButton}>
                 ← Voltar
