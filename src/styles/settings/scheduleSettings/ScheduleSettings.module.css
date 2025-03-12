@@ -1,5 +1,6 @@
 .container {
-    width: 1112px;
+    width: 100%;
+    margin: 0 auto; /* Center the container */
 }
 
 .row {
@@ -8,8 +9,8 @@
     height: 63px;
     width: 100%;
     box-sizing: border-box;
-    align-items: center;
-    /* justify-content: space-between; */
+    justify-content: space-between; /* Align items with space between */
+    padding: 0 15px; /* Add padding for better spacing */
 }
 
 .row:hover {
@@ -24,23 +25,23 @@
     height: 63px;
 }
 
-.rowEdit{
+.rowEdit {
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.textInput{
+.textInput {
     height: 42px;
     width: 100%;
     padding: 0 10px;
     border: 2px solid #e2e5ea;
     border-radius: 8px;
-    box-sizing: border-box; /* Added */
+    box-sizing: border-box;
     transition: border 0.3s linear;
 }
 
-.textInput:focus{
+.textInput:focus {
     border: 2px solid #7C83FD;
     outline: none;
 }
@@ -64,6 +65,7 @@
     gap: 5px;
     align-items: center;
     overflow-y: auto;
+    background-color: #ffffff;
 }
 
 .timeLabel {
@@ -117,7 +119,11 @@
     align-items: center;
     padding: 0 10px;
     border-radius: 6px;
-    box-sizing: border-box; /* Added */
+    box-sizing: border-box;
+}
+
+.categoryInputWrapper{
+    position: relative;
 }
 
 .customSelect,
@@ -131,7 +137,7 @@
     padding: 0 10px;
     border: 2px solid #e2e5ea;
     border-radius: 8px;
-    box-sizing: border-box; /* Added */
+    box-sizing: border-box;
 }
 
 .customSelectStatus {
@@ -174,6 +180,11 @@
     border: none;
     cursor: pointer;
     font-weight: 600;
+    transition: background-color 0.3s ease; /* Add transition for hover effect */
+}
+
+.primaryActionButton:hover {
+    background-color: #5a63d8; /* Darker shade for hover effect */
 }
 
 .disabled {
@@ -181,3 +192,91 @@
     color: #a0a0a0;
     cursor: not-allowed;
 }
+
+@media (max-width: 750px) {
+    .container {
+        width: 100%;
+        padding: 0 10px;
+    }
+
+    .row {
+        height: auto;
+        padding: 10px 0;
+    }
+
+    .rowActive, .rowEdit {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .textInput {
+        width: calc(100% - 20px);
+    }
+
+    .timeContainer {
+        width: calc(100% - 20px);
+    }
+
+    .customSelect, .customSelectStatus, .customSelectColor {
+        width: 100%;
+    }
+
+    .modalActionsBar {
+        flex-direction: column;
+        height: auto;
+        padding: 10px 0;
+    }
+
+    .primaryActionButton {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        width: 100%;
+        padding: 0 5px;
+    }
+
+    .row {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0;
+    }
+
+    .rowActive {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .rowEdit {
+        width: 100%;
+        align-items: flex-start;
+    }
+
+    .textInput {
+        width: 100%;
+        margin-bottom: 8px;
+    }
+
+    .timeContainer {
+        width: 100%;
+    }
+
+    .customSelect, .customSelectStatus, .customSelectColor {
+        width: 100%;
+    }
+
+    .modalActionsBar {
+        flex-direction: column;
+        height: auto;
+        padding: 10px 0;
+    }
+
+    .primaryActionButton {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+

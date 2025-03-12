@@ -16,6 +16,7 @@ export default function LoginForm() {
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
     const [alert, setAlert] = useState({ message: '', type: '' })
+    const [loading, setLoading] = useState(false)
     const router = useRouter()
 
     const fetchUserPermissions = async (userId, groupId) => {
@@ -63,6 +64,7 @@ export default function LoginForm() {
 
     const handleSubmit = async (event) => {
         event.preventDefault()
+        setLoading(true)
         try {
             const output = await login({ username, password })
 
@@ -98,6 +100,8 @@ export default function LoginForm() {
             // Verifica se o erro possui uma mensagem vinda do backend
             const errorMessage = error.response?.data?.mensagem || 'Ocorreu um erro inesperado.'
             setAlert({ message: errorMessage, type: 'error' })
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -140,8 +144,8 @@ export default function LoginForm() {
                                 <Link href="forgot">Esqueci minha senha</Link>
                             </div> */}
                             <div className={style.submitContainer}>
-                                <button type="submit" className={style.submitButton}>
-                                    Entrar
+                                <button type="submit" className={style.submitButton} disabled={loading}>
+                                    {loading ? <div className={style.loader}></div> : 'Entrar'}
                                 </button>
                                 <span className={classNames('text', style.signupPrompt)}>
                                     Ainda não possui uma conta?{' '}

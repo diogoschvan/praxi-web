@@ -107,7 +107,7 @@ export default function EventProcedureList({ filterState, setFilterState }) {
         setFilterState((prev) => ({ ...prev, page: 1 }))
         fetchListEventProcedures({ ...filterState, page: 1 })
         setShowLoader(true)
-        setTimeout(() => setShowLoader(false), 300)
+        setTimeout(() => setShowLoader(false), 1000)
     }, [filterState.filter, filterState.searchQuery])
 
     useEffect(() => {
@@ -115,7 +115,7 @@ export default function EventProcedureList({ filterState, setFilterState }) {
     }, [filterState.page, filterState.perPage, filterState.url])
 
     useEffect(() => {
-        setTimeout(() => setShowLoader(false), 300)
+        setTimeout(() => setShowLoader(false), 1000)
     }, [])
 
     const isListEmpty = eventProcedures.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando

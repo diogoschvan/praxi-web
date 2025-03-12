@@ -117,7 +117,7 @@ export default function ClientModal({ onClose, clientId, onEventChange }) {
     }, [clientId])
 
     useEffect(() => {
-        setTimeout(() => setShowLoader(false), 400)
+        setTimeout(() => setShowLoader(false), 1000)
     }, [])
 
     const canCreate = permissions.includes('scheduling.client.store')

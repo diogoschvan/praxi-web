@@ -107,7 +107,7 @@ export default function UserList({ filterState, setFilterState }) {
         setFilterState((prev) => ({ ...prev, page: 1 }))
         fetchListUsers({ ...filterState, page: 1 })
         setShowLoader(true)
-        setTimeout(() => setShowLoader(false), 300)
+        setTimeout(() => setShowLoader(false), 1000)
     }, [filterState.filter, filterState.searchQuery])
 
     useEffect(() => {
@@ -115,7 +115,7 @@ export default function UserList({ filterState, setFilterState }) {
     }, [filterState.page, filterState.perPage, filterState.url])
 
     useEffect(() => {
-        setTimeout(() => setShowLoader(false), 300)
+        setTimeout(() => setShowLoader(false), 1000)
     }, [])
 
     const isListEmpty = users.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
@@ -156,7 +156,7 @@ export default function UserList({ filterState, setFilterState }) {
                             <div key={user.id} className={style.row}>
                                 <span className={classNames(style.inputItem, 'text')}>{user.name}</span>
                                 <div className="flexCenter">
-                                    <span className={classNames(style.input, 'text')}>{user.email}</span>
+                                    <span className={classNames(style.input, 'text', style.email, 'truncate')} title={user.email}>{user.email}</span>
                                     <span className={classNames(style.input, 'text')}>{user.phone_number}</span>
 
                                     <span className={classNames(style.inputActive, 'text')}>

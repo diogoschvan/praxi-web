@@ -164,3 +164,63 @@
     justify-content: center;
     height: 100%;
 }
+
+.mobileOverlayContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+}
+
+.mobileModalBox {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.mobileModalHeaderBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+}
+
+.mobileModalBody {
+    padding: 10px 0;
+}
+
+.mobilePrimaryActionButton {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .modalBox {
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .modalHeaderBar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+    }
+
+    .modalBody {
+        padding: 10px 0;
+        overflow-x: hidden;
+    }
+
+    .primaryActionButton {
+        width: 100%;
+        padding: 10px;
+        box-sizing: border-box;
+    }
+}

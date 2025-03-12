@@ -56,4 +56,19 @@
         overflow-y: auto; /* 🔹 Ativa a rolagem interna */
         padding: 0px 20px 20px 20px;
     }
+
+    .wrapper {
+        width: 100%;
+        padding: 10px;
+    }
+
+    .contentContainer {
+        width: 100%;
+        padding: 0 10px;
+    }
+
+    .sectionHeader {
+        width: 100%;
+        padding: 10px 0;
+    }
 }

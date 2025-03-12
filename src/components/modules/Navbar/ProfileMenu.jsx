@@ -1,4 +1,5 @@
 import style from '@/styles/layout/navbar/ProfileMenu.module.css'
+import { useRef, useEffect } from 'react';
 
 import Link from 'next/link'
 import ProfileIcon from '@/assets/icons/ProfileIcon'
@@ -6,8 +7,9 @@ import LockIcon from '@/assets/icons/LockIcon'
 import LogoutIcon from '@/assets/icons/LogoutIcon'
 import classNames from 'classnames'
 
-export default function ProfileMenu({ isProfileMenuVisible, name, pathImage }) {
+export default function ProfileMenu({ isProfileMenuVisible, name, pathImage, onClose }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions')) || []
+    const menuRef = useRef(null);
 
     const canAccessProfile = permissions.includes('system.user.show')
     const handleExit = () => {
@@ -15,8 +17,22 @@ export default function ProfileMenu({ isProfileMenuVisible, name, pathImage }) {
         window.location.reload()
     }
 
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (menuRef.current && !menuRef.current.contains(event.target) && isProfileMenuVisible) {
+                onClose();
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [isProfileMenuVisible, onClose]);
+
     return (
         <div
+            ref={menuRef}
             className={classNames(style.menuProfileContainer, {
                 [style.hidden]: !isProfileMenuVisible
             })}
@@ -30,7 +46,7 @@ export default function ProfileMenu({ isProfileMenuVisible, name, pathImage }) {
             <span className={classNames(style.separator, 'marginTop10', 'marginBottom5')}></span>
 
             {canAccessProfile ? (
-                <Link href="/perfil" className={classNames(style.menuProfileOption, 'hoverBgCursorFill')}>
+                <Link href="/perfil" className={classNames(style.menuProfileOption, 'hoverBgCursorFill')} onClick={onClose}>
                     <span className="containerIcon">
                         <ProfileIcon className="icon colorIconDefault" />
                     </span>

@@ -108,7 +108,7 @@ export default function ClientList({ filterState, setFilterState }) {
         setFilterState((prev) => ({ ...prev, page: 1 }))
         fetchListClient({ ...filterState, page: 1 })
         setShowLoader(true)
-        setTimeout(() => setShowLoader(false), 300)
+        setTimeout(() => setShowLoader(false), 1000)
     }, [filterState.filter, filterState.searchQuery])
 
     useEffect(() => {
@@ -116,7 +116,7 @@ export default function ClientList({ filterState, setFilterState }) {
     }, [filterState.page, filterState.perPage, filterState.url])
 
     useEffect(() => {
-        setTimeout(() => setShowLoader(false), 300)
+        setTimeout(() => setShowLoader(false), 1000)
     }, [])
 
     const isListEmpty = clients.length === 0 && !isLoading // Verifica se a lista está vazia quando não está carregando
