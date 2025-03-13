@@ -9,15 +9,18 @@ import { listEventProcedures } from '@/pages/api/Scheduling/eventProcedure'
 import { getEventStatus } from '@/pages/api/Scheduling/eventStatus'
 import { getEventColors } from '@/pages/api/Scheduling/eventColor'
 import { getEventRecurrences } from '@/pages/api/Scheduling/eventRecurrence'
+import { listConfigSchedule } from '@/pages/api/Settings/scheduleSettings' // Import listConfigSchedule
 import ScheduleEventModal from '@/components/modais/ScheduleEventModal'
 import style from '@/styles/scheduling/Day.module.css'
 import Loader from '@/components/Loader' // Import the Loader component
+import AlertModal from '@/components/modais/AlertModal' // Import AlertModal
 
 export default function Day({ dados, filters }) {
     const permissions = JSON.parse(localStorage.getItem('user_permissions'))
 
-    const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+    const dayNames = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 
+    const [config, setConfig] = useState(null)
     const [day, setDay] = useState(null)
     const [month, setMonth] = useState(null)
     const [year, setYear] = useState(null)
@@ -38,6 +41,8 @@ export default function Day({ dados, filters }) {
         recurrences: []
     })
     const [loading, setLoading] = useState(true) // Add loading state
+    const [showAlertModal, setShowAlertModal] = useState(false) // State for AlertModal
+    const [outsideWorkingHoursEvent, setOutsideWorkingHoursEvent] = useState(null) // State to store event details
 
     const generateTimeSlots = (interval) => {
         const slots = []
@@ -53,6 +58,16 @@ export default function Day({ dados, filters }) {
 
     const hours = generateTimeSlots(30) // Gerando os horários
     const dataTime = generateTimeSlots(15) // Gerando os horários menores
+
+    const fetchGetConfig = async () => {
+        try {
+            const output = await listConfigSchedule()
+            setConfig(output.data)
+            console.log('Config:', output.data)
+        } catch (error) {
+            console.error('Erro:', error)
+        }
+    }
 
     const fetchGetEvents = async () => {
         try {
@@ -139,16 +154,33 @@ export default function Day({ dados, filters }) {
     }
 
     const handleMouseUp = (hora) => {
-        setEventoNovo({
+        const newEvent = {
             date: `${day}/${month + 1}/${year}`,
             start: startCell.hora < hora ? startCell.hora : hora,
             end: hora < startCell.hora ? startCell.hora : hora
-        })
+        }
 
-        setIsModalOpen(true)
+        const isWorkingDay = config?.some((item) => item.day_of_week === dayNames[new Date(year, month, day).getDay()] && item.is_working_day)
+        const isStartWorkingHour = config?.some((item) => startCell.hora >= item.start_time && startCell.hora <= item.end_time)
+        const isEndWorkingHour = config?.some((item) => hora >= item.start_time && hora <= item.end_time)
+
+        if (!isWorkingDay || !isStartWorkingHour || !isEndWorkingHour) {
+            setOutsideWorkingHoursEvent(newEvent)
+            setShowAlertModal(true)
+        } else {
+            setEventoNovo(newEvent)
+            setIsModalOpen(true)
+        }
+
         setStartCell(null)
         setDraggedCells([])
         setEventToEdit(null)
+    }
+
+    const handleProceedWithEvent = () => {
+        setEventoNovo(outsideWorkingHoursEvent)
+        setIsModalOpen(true)
+        setShowAlertModal(false)
     }
 
     const editEvent = (event) => {
@@ -255,10 +287,19 @@ export default function Day({ dados, filters }) {
 
     useEffect(() => {
         fetchFormOptions()
+        fetchGetConfig()
     }, []) // Only run once on mount
 
     const canEdit = permissions.includes('scheduling.event.show')
-    
+
+    const isWorkingHour = (hour) => {
+        const dayOfWeek = dayNames[new Date(year, month, day).getDay()].toLowerCase()
+        const isWorkingDay = config?.some((item) => item.day_of_week === dayOfWeek && item.is_working_day)
+        const isWithinWorkingHours = config?.some((item) => {
+            return item.day_of_week === dayOfWeek && hour >= item.start_time && hour <= item.end_time
+        })
+        return isWorkingDay && isWithinWorkingHours
+    }
 
     return (
         <div className={style.calendarContainer}>
@@ -302,7 +343,8 @@ export default function Day({ dados, filters }) {
                                     [style.event_cell]: handleLoadCellContent(style, hourIndex, hour, eventos, draggedCells, editEvent).cellContent,
                                     [style.draggedCells]: handleLoadCellContent(style, hourIndex, hour, eventos, draggedCells, editEvent)
                                         .isCellDragged,
-                                    [style.calendar_cell]: true
+                                    [style.calendar_cell]: isWorkingHour(hour),
+                                    [style.calendar_cell_non_working_hour]: !isWorkingHour(hour)
                                 })}
                                 key={`${hourIndex}`}
                                 data-time={hour}
@@ -323,6 +365,15 @@ export default function Day({ dados, filters }) {
                         eventToEdit={eventToEdit}
                         onEventChange={handleEventChange}
                         formOptions={formOptions}
+                    />
+                )}
+                {showAlertModal && (
+                    <AlertModal
+                        onClose={() => setShowAlertModal(false)}
+                        text="Evento fora do horário de trabalho"
+                        subText="Você tem certeza que deseja criar um evento fora do horário de trabalho?"
+                        type="data"
+                        proceed={handleProceedWithEvent}
                     />
                 )}
             </div>

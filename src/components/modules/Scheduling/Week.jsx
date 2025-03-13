@@ -13,6 +13,7 @@ import { getEventRecurrences } from '@/pages/api/Scheduling/eventRecurrence'
 import ScheduleEventModal from '@/components/modais/ScheduleEventModal'
 import style from '@/styles/scheduling/Week.module.css'
 import Loader from '@/components/Loader' // Import the Loader component
+import AlertModal from '@/components/modais/AlertModal' // Import AlertModal
 
 const generateTimeSlots = (interval) => {
     const slots = []
@@ -28,7 +29,7 @@ const generateTimeSlots = (interval) => {
 
 const hours = generateTimeSlots(30) // Gerando os horários
 const dataTime = generateTimeSlots(15) // Gerando os horários menores
-const weekDays = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
+const weekDays = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab']
 
 const isHoliday = (holiday, day, month, year) => {
     return holiday.day === day && holiday.month === month + 1 && holiday.year === year
@@ -69,6 +70,8 @@ export default function Week({ dados, onSelectDay, filters }) {
         recurrences: []
     })
     const [loading, setLoading] = useState(true) // Add loading state
+    const [showAlertModal, setShowAlertModal] = useState(false) // State for AlertModal
+    const [outsideWorkingHoursEvent, setOutsideWorkingHoursEvent] = useState(null) // State to store event details
 
     const fetchGetConfig = async () => {
         try {
@@ -194,16 +197,33 @@ export default function Week({ dados, onSelectDay, filters }) {
     }
 
     const handleMouseUp = (date, hora) => {
-        setEventoNovo({
+        const newEvent = {
             date: date + '/' + (month + 1) + '/' + year,
             start: startCell.hora < hora ? startCell.hora : hora,
             end: hora < startCell.hora ? startCell.hora : hora
-        })
+        }
 
-        setIsModalOpen(true)
+        const isWorkingDay = config?.some((item) => item.day_of_week === weekDays[new Date(year, month, date).getDay()] && item.is_working_day)
+        const isStartWorkingHour = config?.some((item) => startCell.hora >= item.start_time && startCell.hora <= item.end_time)
+        const isEndWorkingHour = config?.some((item) => hora >= item.start_time && hora <= item.end_time)
+
+        if (!isWorkingDay || !isStartWorkingHour || !isEndWorkingHour) {
+            setOutsideWorkingHoursEvent(newEvent)
+            setShowAlertModal(true)
+        } else {
+            setEventoNovo(newEvent)
+            setIsModalOpen(true)
+        }
+
         setStartCell(null)
         setDraggedCells([])
         setEventToEdit(null)
+    }
+
+    const handleProceedWithEvent = () => {
+        setEventoNovo(outsideWorkingHoursEvent)
+        setIsModalOpen(true)
+        setShowAlertModal(false)
     }
 
     const editEvent = (event) => {
@@ -384,6 +404,16 @@ export default function Week({ dados, onSelectDay, filters }) {
                         eventToEdit={eventToEdit}
                         onEventChange={handleEventChange}
                         formOptions={formOptions}
+                        scheduleConfig={config}
+                    />
+                )}
+                {showAlertModal && (
+                    <AlertModal
+                        onClose={() => setShowAlertModal(false)}
+                        text="Evento fora do horário de trabalho"
+                        subText="Você tem certeza que deseja criar um evento fora do horário de trabalho?"
+                        type="data"
+                        proceed={handleProceedWithEvent}
                     />
                 )}
             </div>

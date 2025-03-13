@@ -187,7 +187,7 @@ export default function ScheduleSidebar({ onSelectDate, onSelectViewMode, select
                     <div className={style.containerOptions}>
                         <FilterDropDown
                             ref={dropdownRefs.professional}
-                            label="Profisional"
+                            label="Profisionais"
                             selected={selectedItem.professional}
                             options={professionals.names || []}
                             isOpen={dropDownState.isProfissionalDropDownOpen}
@@ -209,7 +209,7 @@ export default function ScheduleSidebar({ onSelectDate, onSelectViewMode, select
                     <div className={style.containerOptions}>
                         <FilterDropDown
                             ref={dropdownRefs.procedure}
-                            label="Procedimento"
+                            label="Procedimentos"
                             selected={selectedItem.procedure}
                             options={procedures.names || []}
                             isOpen={dropDownState.isProcedimentoDropDownOpen}
