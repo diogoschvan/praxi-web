@@ -81,6 +81,16 @@
     position: relative;
 }
 
+.calendar_cell {
+    background-color: #ffffff;
+    border-right: 1px solid #e2e5ea;
+    position: relative;
+}
+
+.calendar_cell_non_working_hour {
+    background-color: transparent;
+}
+
 .calendar_cell_half,
 .calendar_cell_half_non_working_hour {
     background-color: #ffffff;

@@ -47,7 +47,11 @@ export default function AlertModal({ onClose, text, subText, type, proceed }) {
                     <button className={classNames('text', style.deleteModalCancelButton)} onClick={onClose}>
                         Cancelar
                     </button>
-                    <button className={classNames('text', style.deleteModalConfirmButton)} style={{ backgroundColor: currentTypeConfig.color }}>
+                    <button
+                        className={classNames('text', style.deleteModalConfirmButton)}
+                        style={{ backgroundColor: currentTypeConfig.color }}
+                        onClick={proceed} // Fix the onClick handler to call proceed
+                    >
                         {type === 'critical' ? 'Deletar Permanentemente' : 'Prosseguir'}
                     </button>
                 </div>
