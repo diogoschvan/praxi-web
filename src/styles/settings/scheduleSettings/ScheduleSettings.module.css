@@ -181,9 +181,10 @@
     cursor: pointer;
     font-weight: 600;
     transition: background-color 0.3s ease; /* Add transition for hover effect */
+    margin-right: 10px; /* Add margin to separate buttons */
 }
 
-.primaryActionButton:hover {
+.primaryActionButton:hover:not(.disabled) {
     background-color: #5a63d8; /* Darker shade for hover effect */
 }
 
