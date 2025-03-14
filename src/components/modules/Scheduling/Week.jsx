@@ -196,13 +196,26 @@ export default function Week({ dados, onSelectDay, filters }) {
         }
     }
 
-    const handleMouseUp = (date, hora) => {
+    const handleMouseUp = (date, hora, dayIndex) => {
         const newEvent = {
             date: date + '/' + (month + 1) + '/' + year,
             start: startCell.hora < hora ? startCell.hora : hora,
             end: hora < startCell.hora ? startCell.hora : hora
         }
 
+        // Verifica se já existe um evento para o mesmo dia e horário de início
+        const overlappingEvent = eventos.find((evento) => evento.selected_day_index === dayIndex && evento.start_time === newEvent.start)
+
+        if (overlappingEvent) {
+            // Se existir, abre o modal para editar o evento existente
+            setEventToEdit(overlappingEvent)
+            setIsModalOpen(true)
+            setStartCell(null)
+            setDraggedCells([])
+            return
+        }
+
+        // Verifica se o novo evento está fora do horário de trabalho
         const isWorkingDay = config?.some((item) => item.day_of_week === weekDays[new Date(year, month, date).getDay()] && item.is_working_day)
         const isStartWorkingHour = config?.some((item) => startCell.hora >= item.start_time && startCell.hora <= item.end_time)
         const isEndWorkingHour = config?.some((item) => hora >= item.start_time && hora <= item.end_time)
@@ -388,7 +401,7 @@ export default function Week({ dados, onSelectDay, filters }) {
                                         data-time={hour}
                                         onMouseDown={() => handleMouseDown(hourIndex, hour, dayIndex)}
                                         onMouseEnter={() => handleMouseEnter(hourIndex, dayIndex)}
-                                        onMouseUp={() => handleMouseUp(days[dayIndex], hour)}
+                                        onMouseUp={() => handleMouseUp(days[dayIndex], hour, dayIndex)}
                                     >
                                         {cellContent}
                                     </div>
